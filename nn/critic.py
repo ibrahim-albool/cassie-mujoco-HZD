@@ -23,7 +23,7 @@ class FF_V(FF_Base, V):
   A class inheriting from FF_Base and V
   which implements a feedforward value function.
   """
-  def __init__(self, input_dim, layers=(256, 256), env_name=None):
+  def __init__(self, input_dim, layers=(32, 32, 32, 32), env_name=None):
     FF_Base.__init__(self, input_dim, layers, F.relu)
     V.__init__(self, layers[-1], env_name)
 

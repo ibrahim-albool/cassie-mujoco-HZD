@@ -42,12 +42,15 @@ class Net(nn.Module):
     for normalizing states using the new state, online.
     """
     state = torch.Tensor(state)
-
+    #print("inside normalize_state")
+    #print("state " + str(state.shape))
+    #print("state_n " + str(self.state_n))
     if self.state_n == 1:
       self.state_mean = torch.zeros(state.size(-1))
       self.state_mean_diff = torch.ones(state.size(-1))
 
     if update:
+      #print("len(state.size()) " + str(len(state.size())))
       if len(state.size()) == 1: # if we get a single state vector 
         state_old = self.state_mean
         self.state_mean += (state - state_old) / self.state_n
@@ -69,6 +72,7 @@ class FF_Base(Net):
   def __init__(self, in_dim, layers, nonlinearity):
     super(FF_Base, self).__init__()
     self.layers       = create_layers(nn.Linear, in_dim, layers)
+    #print("layers: " + str(self.layers))
     self.nonlinearity = nonlinearity
 
   def _base_forward(self, x):

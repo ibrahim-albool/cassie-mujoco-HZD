@@ -39,10 +39,10 @@ if __name__ == "__main__":
     from algos.extract import run_experiment
 
     parser.add_argument("--policy", "-p", default=None,           type=str)
-    parser.add_argument("--layers",       default="256,256",      type=str) 
+    parser.add_argument("--layers",       default="32,32,32,32",      type=str) 
     parser.add_argument("--logdir",       default='logs/extract', type=str)
 
-    parser.add_argument("--workers",      default=4,              type=int)
+    parser.add_argument("--workers",      default=12,              type=int)
     parser.add_argument("--points",       default=5000,           type=int)
     parser.add_argument("--batch_size",   default=16,             type=int)
     parser.add_argument("--epochs",       default=500,            type=int)
@@ -74,13 +74,13 @@ if __name__ == "__main__":
 
     parser.add_argument("--batch_size",         default=64,            type=int)   # batch size for policy update
     parser.add_argument("--epochs",             default=3,             type=int)   # number of updates per iter
-    parser.add_argument("--workers",            default=4,             type=int)   # how many workers to use for exploring in parallel
+    parser.add_argument("--workers",            default=12,             type=int)   # how many workers to use for exploring in parallel
     parser.add_argument("--seed",               default=0,             type=int)   # random seed for reproducibility
     parser.add_argument("--traj_len",           default=1000,          type=int)   # max trajectory length for environment
     parser.add_argument("--prenormalize_steps", default=10000,         type=int)   # number of samples to get normalization stats 
     parser.add_argument("--sample",             default=5000,          type=int)   # how many samples to do every iteration
 
-    parser.add_argument("--layers",             default="128,128",     type=str)   # hidden layer sizes in policy
+    parser.add_argument("--layers",             default="32,32,32,32",     type=str)   # hidden layer sizes in policy
     parser.add_argument("--save_actor",         default=None,          type=str)   # where to save the actor (default=logdir)
     parser.add_argument("--save_critic",        default=None,          type=str)   # where to save the critic (default=logdir)
     parser.add_argument("--logdir",             default="./logs/ppo/", type=str)   # where to store log information

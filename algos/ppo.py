@@ -163,7 +163,7 @@ class PPO_Worker:
         if hasattr(critic, 'init_hidden_state'):
           critic.init_hidden_state()
 
-        while not done and traj_len < max_traj_len:
+        while not done: #and traj_len < max_traj_len:
             state = torch.Tensor(state)
             action = actor(state, False)
             value = critic(state)
@@ -324,8 +324,8 @@ def run_experiment(args):
     layers     = [int(x) for x in args.layers.split(',')]
 
     # Set seeds
-    torch.manual_seed(args.seed)
-    np.random.seed(args.seed)
+    # torch.manual_seed(args.seed)
+    # np.random.seed(args.seed)
 
     if args.recurrent:
       policy = LSTM_Stochastic_Actor(obs_dim, action_dim,\
