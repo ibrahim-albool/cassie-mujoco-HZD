@@ -71,8 +71,10 @@ class CassieEnv:
     self.joints_upper_limit = np.array([0.401,0.418,1.42,-0.609,-0.454,0.27,0.418,1.42,-0.609,-0.454])
     self.joints_lower_limit = np.array([-0.27,-0.418,-0.899,-2.9,-2.51,-0.401,-0.418,-0.899,-2.9,-2.51])
     self.max_joint_speed = np.array([15., 10., 30., 50.]).reshape(-1,1)
-    self.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51, -0.401, -0.418, -0.899, -2.9, -2.51]).reshape(1,-1)
-    self.joint_gain = np.array([0.671, 0.836, 2.319, 2.291, 2.056, 0.671, 0.836, 2.319, 2.291, 2.056]).reshape(1,-1)
+    #self.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51, -0.401, -0.418, -0.899, -2.9, -2.51]).reshape(-1,1)
+    #self.joint_gain = np.array([0.671, 0.836, 2.319, 2.291, 2.056, 0.671, 0.836, 2.319, 2.291, 2.056]).reshape(-1,1)
+    self.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1,1)
+    self.joint_gain = np.array([0.54, 0.836, 2.319, 2.291, 2.056]).reshape(-1,1)
     
     
     #self.P = np.array([100,  100,  88,  96,  50])
@@ -82,10 +84,12 @@ class CassieEnv:
     self.D_max = np.array([55.0, 45.0, 55.0, 40.0, 35.0])
     
     self.Kfp = np.array([15.0, 6.0, 19.0, 2.0])
-    self.Kfp_max = np.array([20.0, 10.0, 25.0, 10.0])
+    #self.Kfp_max = np.array([20.0, 10.0, 25.0, 10.0])
+    self.Kfp_max = np.array([45.0, 30.0, 50.0, 30.0])
     
     self.Kt = np.array([9.0, 9.0, 9.0, 9.0])
-    self.Kt_max = np.array([15.0, 15.0, 15.0, 15.0])
+    #self.Kt_max = np.array([15.0, 15.0, 15.0, 15.0])
+    self.Kt_max = np.array([45.0, 45.0, 45.0, 45.0])
     
     self.delta_sw_hpitch = 0.
     self.delta_sw_hroll = 0.
@@ -93,28 +97,28 @@ class CassieEnv:
     self.u_st_hpitch = 0.
     self.gamma_sw_foot = 0.
     
+
+    self.v_x_sum = 0.
+    self.v_y_sum = 0.
+    self.v_x_e_sum = 0.
+    self.v_y_e_sum = 0.
+    self.v_x_sums = []
+    self.v_y_sums = []
+    self.v_x_e_sums = []
+    self.v_y_e_sums = []
     
-    self.v_x_desired = 0.
+    self.v_x_desired = 1.
     self.v_y_desired = 0.
     self.v_x_avg = 0.
     self.v_y_avg = 0.
     self.e_v_x_avg = 0.
     self.e_v_y_avg = 0.
-    self.v_x_avg_tmp = 0.
-    self.v_y_avg_tmp = 0.
-    self.v_x_avg_tmp_prv = 0.
-    self.v_y_avg_tmp_prv = 0.
 
-    self.avg_counter = 0.
     
     self.v_x_k = 0.
     self.v_y_k = 0.
     self.v_x_k_1 = 0. 
     self.v_y_k_1 = 0.
-    self.v_x_k_tmp = 0.
-    self.v_y_k_tmp = 0.
-    self.v_x_k_tmp_prv = 0.
-    self.v_y_k_tmp_prv = 0.
     
     self.v_k_counter = 0.
     
@@ -294,13 +298,13 @@ class CassieEnv:
     # the same as above
     # (same configuration for all legs)
     
-    if self.left_leg_swinging == False:
-        alphas[:2] = 1.0 - alphas[:2]
-        alphas[:4] *= self.joint_gain[:,5:-1]
-        alphas[:4] += self.joint_offset[:,5:-1]
-    else:
-        alphas[:4] *= self.joint_gain[:,:4]
-        alphas[:4] += self.joint_offset[:,:4]
+    # if self.left_leg_swinging == False:
+    #     alphas[:2] = 1.0 - alphas[:2]
+    #     alphas[:4] *= self.joint_gain[5:-1,:]
+    #     alphas[:4] += self.joint_offset[5:-1,:]
+    # else:
+    alphas[:4] *= self.joint_gain[:4,:]
+    alphas[:4] += self.joint_offset[:4,:]
     
     alphas[4:] *= 2*self.max_joint_speed
     alphas[4:] -= self.max_joint_speed
@@ -317,7 +321,7 @@ class CassieEnv:
     # 8) Knee Vel
     self.ref_traj_sw_leg = np.dot(alphas,taws).reshape(-1)
     
-    #print("taw pitch: " + str([taw,self.ref_traj_sw_leg[2]]))
+    #print("taw,swr,str: " + str([taw,self.ref_traj_sw_leg[0],self.ref_traj_st_leg[0]]))
     
     #stance leg will have the mirrored pos and vel trajectories for 
     #hip (roll, pitch and yaw)
@@ -334,46 +338,51 @@ class CassieEnv:
   # Kt length of 4
   def process_pd_gains(self,pd_gains):
     self.D = pd_gains[:5] * self.D_max
-    self.Kfp = pd_gains[5:9] * self.Kfp_max *0.
-    self.Kt = pd_gains[9:] * self.Kt_max *0.
+    self.Kfp = pd_gains[5:9] * self.Kfp_max
+    self.Kt = pd_gains[9:] * self.Kt_max
     # self.D[2] *= 1.8
-      
-  def process_averages(self):
+
+
     # calculate the average of :
     # self.v_x_avg
     # self.v_y_avg
     # self.e_v_x_avg
     # self.e_v_y_avg
-    if self.taw == 0:
-        self.v_x_avg = self.v_x_avg_tmp
-        self.v_y_avg = self.v_y_avg_tmp
-        self.v_x_avg_tmp_prv = 0
-        self.v_y_avg_tmp_prv = 0
-        self.avg_counter = 0
+  def process_averages(self):
+    qvel = np.copy(self.sim.qvel())
+    
+    self.v_x_sum += qvel[0]
+    self.v_x_sums.append(qvel[0])
+    if len(self.v_x_sums) > int(self.step_time*1000.0):
+        self.v_x_sum -= self.v_x_sums.pop(0)
+    self.v_x_avg = self.v_x_sum/len(self.v_x_sums)
+
+    self.v_y_sum += qvel[1]
+    self.v_y_sums.append(qvel[1])
+    if len(self.v_y_sums) > int(self.step_time*1000.0):
+        self.v_y_sum -= self.v_y_sums.pop(0)
+    self.v_y_avg = self.v_y_sum/len(self.v_y_sums)
+
+    
+    self.v_x_e_sum += self.v_x_desired - self.v_x_avg
+    self.v_x_e_sums.append(self.v_x_desired - self.v_x_avg)
+    if len(self.v_x_e_sums) > int(self.step_time*1000.0):
+        self.v_x_e_sum -= self.v_x_e_sums.pop(0)
+    self.e_v_x_avg = self.v_x_e_sum/len(self.v_x_e_sums)
+
+    self.v_y_e_sum += self.v_y_desired - self.v_y_avg
+    self.v_y_e_sums.append(self.v_y_desired - self.v_y_avg)
+    if len(self.v_y_e_sums) > int(self.step_time*1000.0):
+        self.v_y_e_sum -= self.v_y_e_sums.pop(0)
+    self.e_v_y_avg = self.v_y_e_sum/len(self.v_y_e_sums)
+    
         
-    elif self.taw == 0.5:
+    if self.taw == 0.5:
         self.v_x_k_1 = self.v_x_k
         self.v_y_k_1 = self.v_y_k
-        self.v_x_k = self.v_x_k_tmp
-        self.v_y_k = self.v_y_k_tmp
-        
-        self.v_x_k_tmp_prv = 0
-        self.v_y_k_tmp_prv = 0
-        self.v_k_counter = 0
-        
-    self.e_v_x_avg = self.v_x_desired - self.v_x_avg
-    self.e_v_y_avg = self.v_y_desired - self.v_y_avg
-    self.avg_counter += 1
-    self.v_x_avg_tmp += (self.sim.qvel()[0] - self.v_x_avg_tmp_prv)/self.avg_counter
-    self.v_y_avg_tmp += (self.sim.qvel()[1] - self.v_y_avg_tmp_prv)/self.avg_counter
-    self.v_x_avg_tmp_prv = self.v_x_avg_tmp
-    self.v_y_avg_tmp_prv = self.v_y_avg_tmp
+        self.v_x_k = self.v_x_avg
+        self.v_y_k = self.v_y_avg
     
-    self.v_k_counter += 1
-    self.v_x_k_tmp += (self.sim.qvel()[0] - self.v_x_k_tmp_prv)/self.v_k_counter
-    self.v_y_k_tmp += (self.sim.qvel()[1] - self.v_y_k_tmp_prv)/self.v_k_counter
-    self.v_x_k_tmp_prv = self.v_x_k_tmp
-    self.v_y_k_tmp_prv = self.v_y_k_tmp
     
     
   def hzd_regulations(self):
@@ -489,7 +498,7 @@ class CassieEnv:
         self.u.rightLeg.motorPd.pTarget[i]  = np.clip(self.u.rightLeg.motorPd.pTarget[i],self.joints_lower_limit[i+5],self.joints_upper_limit[i+5])
         self.u.rightLeg.motorPd.dTarget[i]  = np.clip(self.u.rightLeg.motorPd.dTarget[i],-self.max_joint_speed[i],self.max_joint_speed[i])
     
-    #qpos = np.copy(self.sim.qpos()).reshape(-1,1)[self.pos_idx]
+    # qpos = np.copy(self.sim.qpos()).reshape(-1,1)[self.pos_idx]
     # print("qpos lp,lk,rp,rk: " + str([qpos[[2,3,7,8]]]))
     # print("swing:r,y,p,k,speeds, dswr,dswp: " + str([self.ref_traj_sw_leg,self.delta_sw_hroll,self.delta_sw_hpitch]))
     
@@ -512,19 +521,19 @@ class CassieEnv:
     
     #----------------------------------------------------------------------------change this before training
     # if self.first_tick_:
-    self.qpossss = np.copy(self.sim.qpos()).reshape(-1,1)[self.pos_idx]
+    # self.qpossss = np.copy(self.sim.qpos()).reshape(-1,1)[self.pos_idx]
     self.calculate_phi_theta_psi()
     self.process_trajectories(alphas)
     self.process_pd_gains(pd_gains)
     self.process_averages()
     self.hzd_regulations()
-    self.first_tick_ = False
+    # self.first_tick_ = False
     
     #self.P = np.array([100,  100,  88,  96,  50])
-    self.P = np.array([250,  280,  120,  250,  100])
+    # self.P = np.array([250,  280,  120,  250,  100])
     #self.D = np.array([3.0, 12.0, 20.0, 0.1, 5.0])
     #self.D = np.array([2.58561313,7.32490808, 45.0,3.82002443,  3.99056321])
-    self.D = np.array([45.0,35.0, 45.0,20.0,  20.0])
+    # self.D = np.array([45.0,35.0, 45.0,20.0,  20.0])
 
     
     for _ in range(self.simrate):
@@ -556,18 +565,18 @@ class CassieEnv:
     
     
     # this is for evaluation
-    if done:
-        self.countert +=1
-        done = False
-        if self.countert>5000:
-            self.countert = 0
-            done = True
-            print("done,t,r:" + str(self.sim.time()) + ", " + str(reward))
+    # if done:
+    #     self.countert +=1
+    #     done = False
+    #     if self.countert>5000:
+    #         self.countert = 0
+    #         done = True
+    #         print("done,t,r:" + str(self.sim.time()) + ", " + str(reward))
     
     # if reward < 0.3:
     #     done = True
     #print("step:rwrd,done,times,time,#stps: " + str([reward,done,self.time,self.sim.time(),self.steps_counter]))
-    #print("D,Kfp,Kt: " + str([self.D,self.Kfp,self.Kt]))
+    # print("D,Kfp,Kt: " + str([self.D,self.Kfp,self.Kt]))
     #print("rwrd,done,#stps: " + str([reward,done,self.steps_counter]))
     
     # print("knee trq l,r: " + str([self.cassie_state.motor.torque[3],self.cassie_state.motor.torque[8]]))
@@ -669,12 +678,12 @@ class CassieEnv:
     self.sim.set_const()
     
     self.cassie_state = self.sim.step_pd(self.u)
-    # if np.random.rand() > 0.35:
-    #     self.v_x_desired = np.random.uniform(-0.5, 1.0)
-    #     self.v_y_desired = 0.
-    # else:
-    #     self.v_x_desired = 0.
-    #     self.v_y_desired = np.random.uniform(-0.3, 0.3)
+    if np.random.rand() > 0.4:
+        self.v_x_desired = np.random.uniform(-0.5, 1.0)
+        self.v_y_desired = 0.
+    else:
+        self.v_x_desired = 0.
+        self.v_y_desired = np.random.uniform(-0.3, 0.3)
     
     #print("Robot state is reset")
     self.left_leg_swinging = False
@@ -686,23 +695,21 @@ class CassieEnv:
     self.v_y_avg = 0.
     self.e_v_x_avg = 0.
     self.e_v_y_avg = 0.
-    self.v_x_avg_tmp = 0.
-    self.v_y_avg_tmp = 0.
-    self.v_x_avg_tmp_prv = 0.
-    self.v_y_avg_tmp_prv = 0.
-
-    self.avg_counter = 0.
-    
+        
     self.v_x_k = 0.
     self.v_y_k = 0.
     self.v_x_k_1 = 0. 
     self.v_y_k_1 = 0.
-    self.v_x_k_tmp = 0.
-    self.v_y_k_tmp = 0.
-    self.v_x_k_tmp_prv = 0.
-    self.v_y_k_tmp_prv = 0.
-    
-    self.v_k_counter = 0.
+
+    self.v_x_sum = 0.
+    self.v_y_sum = 0.
+    self.v_x_e_sum = 0.
+    self.v_y_e_sum = 0.
+    self.v_x_sums = []
+    self.v_y_sums = []
+    self.v_x_e_sums = []
+    self.v_y_e_sums = []
+
     
     # print("reset")
     
