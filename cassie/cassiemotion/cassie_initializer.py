@@ -1,0 +1,354 @@
+import numpy as np
+import os
+
+
+class CassieInitializer:
+    def __init__(self, cassie_env, dynamics_randomization=False):
+        self.env = cassie_env
+        self.initialize(dynamics_randomization)
+
+    def initialize(self, dynamics_randomization):
+        env = self.env
+        # env.qpos_init = np.array([0.01824432937461524, 0.023536021008619942, 0.9333537063854062, 0.9998259291411065, -0.006777101908908436, -0.0014508282842173978, 0.0173227423963236, -0.017115896894295123, -0.0011233820964704083, 0.5656183660869899, 0.9530991151021644, -0.015597232027114792, 0.0281264212414247, -0.30094469188326584, -1.366518214210608, -0.04017815987834945, 1.678878274450741, -0.023206070872703904, -1.6054905443732872, 1.5870637319609255, -1.712534553676562, -0.015110090663128446, -0.0005643037760569305, 0.534524983664151, 0.9547754738439156, 0.003304725280159095, -0.023702471381278886, -0.29636306481639874, -1.362150009224686, -0.0336184464980323, 1.6687013673030602, -0.026308818462933474, -1.5748349133716681, 1.5564118333150707, -1.6820320565971276])
+        # env.qvel_init = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+
+        env.qpos_init = np.array(env.sim.qpos())
+        env.qvel_init = np.array(env.sim.qvel())
+
+        # env.sim.set_qpos(env.qpos_init)
+        # env.sim.set_qvel(env.qvel_init)
+
+        env.dynamics_randomization = dynamics_randomization
+
+        # state_est_size = 46
+        # clock_size     = 2
+        # speed_size     = 1
+        state_est_size = 12
+
+        # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
+        env.observation_space = np.zeros(state_est_size)
+        env.action_space = np.zeros(45)
+
+        dirname = os.path.dirname(__file__)
+
+        # traj_path = os.path.join(dirname, "trajectory", "stepdata.bin")
+
+        env.simrate = 2  # simulate X mujoco steps with same pd target
+        # 2 brings simulation from 2000Hz to 1000Hz
+        env.time = 0  # number of time steps in current episode
+        # env.phase = 0  # portion of the phase the robot is in
+        env.counter = 0  # number of phase cycles completed in episode
+
+        # NOTE: a reference trajectory represents ONE phase cycle
+        # env.phaselen = floor(len(env.trajectory) / env.simrate) - 1
+
+        # see include/cassiemujoco.h for meaning of these indices
+        env.pos_idx = [7, 8, 9, 14, 20, 21, 22, 23, 28, 34]
+        env.vel_idx = [6, 7, 8, 12, 18, 19, 20, 21, 25, 31]
+        env.speed = 0
+        env.phase_add = 1
+
+        # Record default dynamics parameters
+        env.default_damping = env.sim.get_dof_damping()
+        env.default_mass = env.sim.get_body_mass()
+        env.default_ipos = env.sim.get_body_ipos()
+
+        env.step_time = 0.35  # 350ms
+        env.step_start_time = 0.0
+
+        env.start_traj_sw_leg = np.zeros((8, 1))
+        env.end_traj_sw_leg = np.zeros((8, 1))
+        env.left_leg_swinging = False
+
+        env.joints_upper_limit = np.array([0.27, 0.418, 1.42, -0.609, -0.454, 0.27, 0.418, 1.42, -0.609, -0.454])
+        env.joints_lower_limit = np.array([-0.27, -0.418, -0.899, -2.9, -2.51, -0.27, -0.418, -0.899, -2.9, -2.51])
+        env.max_joint_speed = np.array([15., 10., 30., 50.]).reshape(-1, 1)
+        # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51, -0.401, -0.418, -0.899, -2.9, -2.51]).reshape(-1,1)
+        # env.joint_gain = np.array([0.671, 0.836, 2.319, 2.291, 2.056, 0.671, 0.836, 2.319, 2.291, 2.056]).reshape(-1,1)
+        env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)
+        env.joint_gain = np.array([0.54, 0.836, 2.319, 2.291, 2.056]).reshape(-1, 1)
+
+        # env.P = np.array([100,  100,  88,  96,  50])
+        env.P = np.array([250, 280, 153, 250, 200])
+        # env.D = np.array([3.0, 12.0, 20.0, 0.1, 5.0])
+        env.D = np.array([45.0, 35.0, 30.0, 20.0, 30.0])
+        env.D_max = np.array([55.0, 45.0, 55.0, 40.0, 35.0])
+
+        # Kpx:-, Kdx:-/+, Kpy:-, Kdy:-/+
+        env.Kfp = np.array([-0.5, 0.5, -0.5, 0.5])
+        # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
+        env.Kfp_gain = np.array([-5.0, 10.0, -5.0, 10.0])
+        env.Kfp_offset = np.array([0.0, -5.0, 0.0, -5.0])
+
+        # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
+        env.Kt = np.array([250, 45.0, -120, -45.0])
+        # env.Kt_max = np.array([15.0, 15.0, 15.0, 15.0])
+        env.Kt_max = np.array([300.0, 55.0, -300.0, -55.0])
+
+        env.delta_sw_hpitch = 0.
+        env.delta_sw_hroll = 0.
+        env.u_st_hroll = 0.
+        env.u_st_hpitch = 0.
+        env.gamma_sw_foot = 0.
+
+        env.v_x_sum = 0.
+        env.v_y_sum = 0.
+        env.v_x_e_sum = 0.
+        env.v_y_e_sum = 0.
+        env.v_x_sums = np.zeros((350,)).tolist()
+        env.v_y_sums = np.zeros((350,)).tolist()
+        env.v_x_e_sums = np.zeros((350,)).tolist()
+        env.v_y_e_sums = np.zeros((350,)).tolist()
+
+        env.vx_ref = 0.5
+        env.vy_ref = 0.
+        env.v_x_desired = 0.
+        env.v_y_desired = 0.
+        env.v_x_avg = 0.
+        env.v_y_avg = 0.
+        env.e_v_x_avg = 0.
+        env.e_v_y_avg = 0.
+
+        env.v_x_k = 0.
+        env.v_y_k = 0.
+        env.v_x_k_1 = 0.
+        env.v_y_k_1 = 0.
+
+        env.v_k_counter = 0.
+
+        env.phi_desired = 0.
+        env.phi_rate_desired = 0.
+        env.theta_desired = 0.
+        env.theta_rate_desired = 0.
+
+        # roll
+        env.phi = 0.
+
+        # pitch
+        env.theta = 0.
+
+        # yaw
+        env.psi = 0.
+
+        env.ref_traj_sw_leg = np.zeros((8,))
+        env.ref_traj_st_leg = np.zeros((8,))
+
+        env.impact_filter_alpha = 0.9
+        env.impact_filter_thrshld = 0.7
+        env.impact_left_filter_mmry = 0.
+        env.impact_right_filter_mmry = 0.
+
+        env.impact_delay_timer_active = False
+        env.impact_delay_timer_counter = 0
+        env.impact_delay_timer_buffer = False
+        env.impact_delay_timer_count = 5
+
+        env.steps_counter = 0
+
+        env.states_normal_bias = np.array([
+            -0.25,
+            0.0,
+            -0.5,
+            0.0,
+            -0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+        ])
+
+        env.states_normal_multp = np.array([
+            0.666666667,
+            1.666666667,
+            0.333333333,
+            0.833333333,
+            0.222222222,
+            0.5,
+            1.0,  # 0.159154943,
+            1.0,  # 0.318309886,
+            1.0,  # 0.159154943,
+            1.0,  # 0.033333333,
+            1.0,  # 0.025,
+            1.0  # 0.033333333
+        ])
+
+        env.states_normal_up_clip = np.array([
+            1.0,
+            0.3,
+            2.0,
+            0.6,
+            2.5,
+            1.0,
+            0.5,  # np.pi,
+            0.5,  # np.pi/2,
+            0.5,  # np.pi,
+            2.0,  # 15.0,
+            2.0,  # 20.0,
+            2.0  # 15.0
+        ])
+
+        env.states_normal_low_clip = np.array([
+            -0.5,
+            -0.3,
+            -1.0,
+            -0.6,
+            -2.0,
+            -1.0,
+            -0.5,  # np.pi,
+            -0.5,  # np.pi/2,
+            -0.5,  # np.pi,
+            -2.0,  # 15.0,
+            -2.0,  # 20.0,
+            -2.0  # 15.0
+        ])
+
+        env.countert = 0
+        env.first_tick = True
+
+        env.first_tick_ = True
+
+        env.taw = 0.
+
+        env.foot_rest_counter = 0.
+
+        # env.cycle_in = 0.25
+        # env.traj_pos = np.concatenate((np.arange(-0.899,1.42,0.001/env.cycle_in), np.arange(1.42,-0.899,-0.001/env.cycle_in)))
+        # env.traj_vel = (env.traj_pos - np.concatenate((np.array([-0.899]),env.traj_pos[:-1])))/0.001
+
+        # env.cntt_ = 0
+
+    def reset(self):
+        env = self.env
+        # env.phase = random.randint(0, env.phaselen)
+        env.time = 0
+        env.counter = 0
+
+        qpos = env.qpos_init
+        qvel = env.qvel_init
+
+        env.sim.set_qpos(qpos)
+        env.sim.set_qvel(qvel)
+
+        env.steps_counter = 0
+
+        env.first_tick = True
+
+        env.foot_rest_counter = 0.
+
+        # Randomize dynamics:
+        if env.dynamics_randomization:
+            damp = env.default_damping
+            weak_factor = 0.5
+            strong_factor = 1.5
+            pelvis_damp_range = [[damp[0], damp[0]],
+                                 [damp[1], damp[1]],
+                                 [damp[2], damp[2]],
+                                 [damp[3], damp[3]],
+                                 [damp[4], damp[4]],
+                                 [damp[5], damp[5]]]  # 0->5
+
+            hip_damp_range = [[damp[6] * weak_factor, damp[6] * strong_factor],
+                              [damp[7] * weak_factor, damp[7] * strong_factor],
+                              [damp[8] * weak_factor, damp[8] * strong_factor]]  # 6->8 and 19->21
+
+            achilles_damp_range = [[damp[9] * weak_factor, damp[9] * strong_factor],
+                                   [damp[10] * weak_factor, damp[10] * strong_factor],
+                                   [damp[11] * weak_factor, damp[11] * strong_factor]]  # 9->11 and 22->24
+
+            knee_damp_range = [[damp[12] * weak_factor, damp[12] * strong_factor]]  # 12 and 25
+            shin_damp_range = [[damp[13] * weak_factor, damp[13] * strong_factor]]  # 13 and 26
+            tarsus_damp_range = [[damp[14], damp[14]]]  # 14 and 27
+            heel_damp_range = [[damp[15], damp[15]]]  # 15 and 28
+            fcrank_damp_range = [[damp[16] * weak_factor, damp[16] * strong_factor]]  # 16 and 29
+            prod_damp_range = [[damp[17], damp[17]]]  # 17 and 30
+            foot_damp_range = [[damp[18] * weak_factor, damp[18] * strong_factor]]  # 18 and 31
+
+            side_damp = hip_damp_range + achilles_damp_range + knee_damp_range + shin_damp_range + tarsus_damp_range + heel_damp_range + fcrank_damp_range + prod_damp_range + foot_damp_range
+            damp_range = pelvis_damp_range + side_damp + side_damp
+            damp_noise = [np.random.uniform(a, b) for a, b in damp_range]
+
+            hi = 1.3
+            lo = 0.7
+            m = env.default_mass
+            pelvis_mass_range = [[lo * m[1], hi * m[1]]]  # 1
+            hip_mass_range = [[lo * m[2], hi * m[2]],  # 2->4 and 14->16
+                              [lo * m[3], hi * m[3]],
+                              [lo * m[4], hi * m[4]]]
+
+            achilles_mass_range = [[lo * m[5], hi * m[5]]]  # 5 and 17
+            knee_mass_range = [[lo * m[6], hi * m[6]]]  # 6 and 18
+            knee_spring_mass_range = [[lo * m[7], hi * m[7]]]  # 7 and 19
+            shin_mass_range = [[lo * m[8], hi * m[8]]]  # 8 and 20
+            tarsus_mass_range = [[lo * m[9], hi * m[9]]]  # 9 and 21
+            heel_spring_mass_range = [[lo * m[10], hi * m[10]]]  # 10 and 22
+            fcrank_mass_range = [[lo * m[11], hi * m[11]]]  # 11 and 23
+            prod_mass_range = [[lo * m[12], hi * m[12]]]  # 12 and 24
+            foot_mass_range = [[lo * m[13], hi * m[13]]]  # 13 and 25
+
+            side_mass = hip_mass_range + achilles_mass_range \
+                        + knee_mass_range + knee_spring_mass_range \
+                        + shin_mass_range + tarsus_mass_range \
+                        + heel_spring_mass_range + fcrank_mass_range \
+                        + prod_mass_range + foot_mass_range
+
+            mass_range = [[0, 0]] + pelvis_mass_range + side_mass + side_mass
+            mass_noise = [np.random.uniform(a, b) for a, b in mass_range]
+
+            delta_y_min, delta_y_max = env.default_ipos[4] - 0.07, env.default_ipos[4] + 0.07
+            delta_z_min, delta_z_max = env.default_ipos[5] - 0.04, env.default_ipos[5] + 0.04
+            com_noise = [0, 0, 0] + [np.random.uniform(-0.25, 0.06)] + [np.random.uniform(delta_y_min, delta_y_max)] + [
+                np.random.uniform(delta_z_min, delta_z_max)] + list(env.default_ipos[6:])
+
+            env.sim.set_dof_damping(np.clip(damp_noise, 0, None))
+            env.sim.set_body_mass(np.clip(mass_noise, 0, None))
+            env.sim.set_body_ipos(com_noise)
+        else:
+            env.sim.set_dof_damping(env.default_damping)
+            env.sim.set_body_mass(env.default_mass)
+            env.sim.set_body_ipos(env.default_ipos)
+
+        env.sim.set_const()
+
+        # env.cassie_state = env.sim.step_pd(env.u)
+        env.cassie_state = env.sim.step_pd_(env.u)
+        if np.random.rand() > 0.4:
+            env.vx_ref = np.random.uniform(-0.5, 1.0)
+            env.vy_ref = 0.
+        else:
+            env.vx_ref = 0.
+            env.vy_ref = np.random.uniform(-0.3, 0.3)
+
+        env.v_x_desired = 0.
+        env.v_y_desired = 0.
+
+        # print("Robot state is reset")
+        env.left_leg_swinging = False
+        env.D = np.array([45.0, 35.0, 45.0, 20.0, 20.0])
+        env.Kfp = np.array([-6.0, 6.0, -6.0, 6.0])
+        env.Kt = np.array([250, 45.0, -120, -45.0])
+
+        env.v_x_avg = 0.
+        env.v_y_avg = 0.
+        env.e_v_x_avg = 0.
+        env.e_v_y_avg = 0.
+
+        env.v_x_k = 0.
+        env.v_y_k = 0.
+        env.v_x_k_1 = 0.
+        env.v_y_k_1 = 0.
+
+        env.v_x_sum = 0.
+        env.v_y_sum = 0.
+        env.v_x_e_sum = 0.
+        env.v_y_e_sum = 0.
+        env.v_x_sums = np.zeros((350,)).tolist()
+        env.v_y_sums = np.zeros((350,)).tolist()
+        env.v_x_e_sums = np.zeros((350,)).tolist()
+        env.v_y_e_sums = np.zeros((350,)).tolist()
+
+        # print("reset")
+
+        return env.get_full_state()

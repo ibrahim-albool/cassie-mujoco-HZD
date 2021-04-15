@@ -1,0 +1,173 @@
+import numpy as np
+
+
+class CassieRewardProcessor:
+    def __init__(self, cassie_env):
+        self.env = cassie_env
+
+    def compute_reward(self):
+        env = self.env
+        qpos = np.copy(env.sim.qpos())
+        qvel = np.copy(env.sim.qvel())
+
+        ref_pos = np.zeros((10,))
+        ref_vel = np.zeros((10,))
+        u = np.zeros((10,))
+        for i in range(5):
+            ref_pos[i] = env.u.leftLeg.motorPd.pTarget[i]
+            ref_vel[i] = env.u.leftLeg.motorPd.dTarget[i]
+            ref_pos[i + 5] = env.u.rightLeg.motorPd.pTarget[i]
+            ref_vel[i + 5] = env.u.rightLeg.motorPd.dTarget[i]
+
+            u[i] = env.u_.torque[i]
+            u[i + 5] = env.u_.torque[i + 5]
+
+        # each joint pos
+        weight = np.array([0.15, 0.15, 0.1, 0.05, 0.05, 0.15, 0.15, 0.1, 0.05, 0.05])
+
+        if env.left_leg_swinging:
+            weight[[5, 7, 9]] = 0.
+        else:
+            weight[[0, 2, 4]] = 0.
+
+        # print(weight)
+        joint_error = np.sum(weight * np.square(ref_pos - qpos[env.pos_idx]))
+        joint_vel_error = np.sum(weight * np.square(ref_vel - qvel[env.vel_idx]))
+
+        # joint_error *= 0.8
+        joint_error += 0.15 * np.square(env.phi - env.phi_desired) + 0.15 * np.square(env.theta - env.theta_desired)
+
+        # joint_vel_error *= 0.8
+        joint_vel_error += 0.15 * np.square(env.sim.qvel()[3] - env.phi_rate_desired) + 0.15 * np.square(
+            env.sim.qvel()[4] - env.theta_rate_desired)
+
+        # print("ref,act pos: " + str(ref_pos) + ", " + str(qpos[env.pos_idx]))
+
+        # print("swr,swp,str,stp: "+str(np.array([env.delta_sw_hroll,env.delta_sw_hpitch,env.u_st_hroll,env.u_st_hpitch])))
+
+        weight_u = np.array([0.15, 0.15, 0.1, 0.05, 0.05, 0.15, 0.15, 0.1, 0.05, 0.05])
+
+        u_punishment = np.sum(weight_u * np.square(u))
+
+        # forward_diff = 15.0 * np.abs(qvel[0] - env.v_x_desired)
+        # forward_diff = np.square(qvel[0] - env.v_x_desired)
+        forward_diff = np.square(env.e_v_x_avg)
+        if forward_diff < 0.05:
+            forward_diff = 0
+
+        # lateral_diff = 100.0 * np.abs(qvel[1] - env.v_y_desired)
+        lateral_diff = np.square(env.e_v_y_avg)
+        if lateral_diff < 0.03:
+            lateral_diff = 0
+
+            # straight_diff = np.abs(qpos[1])
+        # if straight_diff < 0.05:
+        #   straight_diff = 0
+
+        # foot placement reward
+        ft_pos = np.zeros((6,))
+        env.sim.foot_pos(ft_pos)
+        foot_distance = np.linalg.norm(ft_pos[:2] - ft_pos[3:5])
+        foot_distance_error = 0.
+        if foot_distance > 0.4:
+            foot_distance_error = (foot_distance - 0.4) ** 2
+        elif foot_distance < 0.2:
+            foot_distance_error = 30.0 * (foot_distance - 0.2) ** 2
+        # foot_distance_error *= 1500.0
+        # else:
+        #     foot_distance_error = 0*(foot_distance-0.3)**2
+
+        # print("foot_distance: " + str(foot_distance))
+
+        # pelvis height reward
+        pelvis_height = qpos[2]
+        pelvis_height_error = 0.
+        if pelvis_height < 0.90:
+            pelvis_height_error = (pelvis_height - 0.90) ** 2
+        elif pelvis_height > 1.05:
+            pelvis_height_error = (pelvis_height - 1.05) ** 2
+        # pelvis_height_error *= 1500.0
+
+        # COM reward
+        distance = 0.1
+        s = (ft_pos[:2] + ft_pos[3:5]) / 2
+        r = np.linalg.norm(s - qpos[:2])
+        if r < distance:
+            COM_reward = np.clip(0.05 / (r + np.finfo(float).eps), 0., 1.)
+        else:
+            COM_reward = np.clip(0.03 / (r + np.finfo(float).eps), 0., 1.)
+
+        # for i, j in enumerate(env.pos_idx):
+        #     target = ref_pos[j]
+        #     actual = qpos[j]
+
+        #     joint_error += 30 * weight[i] * (target - actual) ** 2
+
+        # straight_diff = np.abs(qpos[1])
+        # if straight_diff < 0.05:
+        #   straight_diff = 0
+
+        # actual_q = qpos[3:7]
+        # target_q = [1, 0, 0, 0]
+        # orientation_error = 5 * (1 - np.inner(actual_q, target_q) ** 2)
+
+        # # left and right shin springs
+        # for i in [15, 29]:
+        #     target = ref_pos[i]
+        #     actual = qpos[i]
+
+        #     spring_error += 1000 * (target - actual) ** 2
+
+        # print("r:avel,a,vx,vy,fd,com,h,u" + str(np.array([joint_vel_error,joint_error,forward_diff,lateral_diff,foot_distance_error,COM_reward,pelvis_height_error,motor_torques_punishment])))
+        # print("err:fd,com,h" + str(np.array([foot_distance,r,pelvis_height])))
+
+        # print("u_punishment: " + str(u_punishment))
+
+        errors = np.array([u_punishment,  # 0.008
+                           joint_vel_error,  # 3.0
+                           joint_error,  # 30.0
+                           forward_diff,  # 15.0
+                           lateral_diff,  # 100.0
+                           foot_distance_error,  # 1500.0
+                           COM_reward,  # 1500.0
+                           pelvis_height_error])  # 1500.0
+
+        errors_weights = np.array([0.00008,  # 0.008,
+                                   0.7,  # 3.0,
+                                   1.0,  # 10.0, #30.0,
+                                   0.3,  # 5.0, #15.0,
+                                   5.0,
+                                   1.0,  # 1500.0,
+                                   1.0,  # 1500.0,
+                                   50.0])  # 1500.0]) * 0.5
+
+        exp_weights = np.array([0.100,
+                                0.100,
+                                0.250,
+                                0.200,
+                                0.150,
+                                0.075,
+                                0.075,
+                                0.050])
+
+        reward = exp_weights * np.exp(- errors * errors_weights)
+
+        # print("r,s : " + str(reward) + ", " + str(np.sum(reward)))
+        # print("fv,fe : " + str(env.v_x_avg) + ", " + str(forward_diff))
+
+        reward = np.sum(reward)
+
+        # reward = 0.000 + \
+        #          0.100 * np.exp(-motor_torques_punishment) + \
+        #          0.100 * np.exp(-joint_vel_error) + \
+        #          0.200 * np.exp(-joint_error) +       \
+        #          0.200 * np.exp(-forward_diff) +      \
+        #          0.200 * np.exp(-lateral_diff) +      \
+        #          0.075 * np.exp(-foot_distance_error) + \
+        #          0.075 * np.exp(-COM_reward) + \
+        #          0.050 * np.exp(-pelvis_height_error)
+
+        # print("r: " + str(reward))
+        # print("errors: " + str(errors))
+
+        return reward

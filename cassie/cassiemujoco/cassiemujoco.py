@@ -41,6 +41,27 @@ class CassieSim:
         y = state_out_t()
         cassie_sim_step_pd(self.c, y, u)
         return y
+    
+    def step_pd_(self, u):
+        y = cassie_out_t()
+        u_ = cassie_user_in_t()
+        qpos = cassie_sim_qpos(self.c)
+        qvel = cassie_sim_qvel(self.c)
+        
+        u_.torque[0] = u.leftLeg.motorPd.torque[0] + u.leftLeg.motorPd.pGain[0] * (u.leftLeg.motorPd.pTarget[0] - qpos[7]) + u.leftLeg.motorPd.dGain[0] * (u.leftLeg.motorPd.dTarget[0] - qvel[6]) 
+        u_.torque[1] = u.leftLeg.motorPd.torque[1] + u.leftLeg.motorPd.pGain[1] * (u.leftLeg.motorPd.pTarget[1] - qpos[8]) + u.leftLeg.motorPd.dGain[1] * (u.leftLeg.motorPd.dTarget[1] - qvel[7])
+        u_.torque[2] = u.leftLeg.motorPd.torque[2] + u.leftLeg.motorPd.pGain[2] * (u.leftLeg.motorPd.pTarget[2] - qpos[9]) + u.leftLeg.motorPd.dGain[2] * (u.leftLeg.motorPd.dTarget[2] - qvel[8])
+        u_.torque[3] = u.leftLeg.motorPd.torque[3] + u.leftLeg.motorPd.pGain[3] * (u.leftLeg.motorPd.pTarget[3] - qpos[14]) + u.leftLeg.motorPd.dGain[3] * (u.leftLeg.motorPd.dTarget[3] - qvel[12]) 
+        u_.torque[4] = u.leftLeg.motorPd.torque[4] + u.leftLeg.motorPd.pGain[4] * (u.leftLeg.motorPd.pTarget[4] - qpos[20]) + u.leftLeg.motorPd.dGain[4] * (u.leftLeg.motorPd.dTarget[4] - qvel[18]) 
+
+        u_.torque[5] = u.rightLeg.motorPd.torque[0] + u.rightLeg.motorPd.pGain[0] * (u.rightLeg.motorPd.pTarget[0] - qpos[21]) + u.rightLeg.motorPd.dGain[0] * (u.rightLeg.motorPd.dTarget[0] - qvel[19]) 
+        u_.torque[6] = u.rightLeg.motorPd.torque[1] + u.rightLeg.motorPd.pGain[1] * (u.rightLeg.motorPd.pTarget[1] - qpos[22]) + u.rightLeg.motorPd.dGain[1] * (u.rightLeg.motorPd.dTarget[1] - qvel[20]) 
+        u_.torque[7] = u.rightLeg.motorPd.torque[2] + u.rightLeg.motorPd.pGain[2] * (u.rightLeg.motorPd.pTarget[2] - qpos[23]) + u.rightLeg.motorPd.dGain[2] * (u.rightLeg.motorPd.dTarget[2] - qvel[21]) 
+        u_.torque[8] = u.rightLeg.motorPd.torque[3] + u.rightLeg.motorPd.pGain[3] * (u.rightLeg.motorPd.pTarget[3] - qpos[28]) + u.rightLeg.motorPd.dGain[3] * (u.rightLeg.motorPd.dTarget[3] - qvel[25]) 
+        u_.torque[9] = u.rightLeg.motorPd.torque[4] + u.rightLeg.motorPd.pGain[4] * (u.rightLeg.motorPd.pTarget[4] - qpos[34]) + u.rightLeg.motorPd.dGain[4] * (u.rightLeg.motorPd.dTarget[4] - qvel[31]) 
+        
+        cassie_sim_step(self.c, y, u_)
+        return y,u_
 
     def get_state(self):
         s = CassieState()

@@ -399,6 +399,10 @@ def run_experiment(args):
         
         if args.save_critic is not None:
           torch.save(algo.critic, args.save_critic)
+          
+      if logger is not None:
+          save_crnt_actor = os.path.join(logger.dir, 'actor_current.pt')
+          torch.save(algo.actor, save_crnt_actor)
 
       if logger is not None:
         logger.add_scalar('cassie/kl', kl, itr)
