@@ -1,0 +1,150 @@
+import numpy as np
+
+from . import CassieInitializer, CassieHZD, CassieLowStepProcessor, CassieRewardProcessor
+from ..cassiemujoco import pd_in_t, state_out_t
+from ..trajectory import CassieTrajectory
+
+
+class CassieControlEngine:
+    def __init__(self, cassie_env, dynamics_randomization):
+        self.env = cassie_env
+        self.initializer = CassieInitializer(cassie_env, dynamics_randomization)
+        self.trajectory = CassieTrajectory(cassie_env)
+        self.hzd = CassieHZD(cassie_env)
+        self.step_proc = CassieLowStepProcessor(cassie_env)
+        self.reward_proc = CassieRewardProcessor(cassie_env)
+        cassie_env.u = pd_in_t()
+        cassie_env.cassie_state = state_out_t()
+
+    def processStep(self, action):
+        env = self.env
+        # print("min,max actions: " + str(np.max(action)) + ", " + str(np.min(action)))
+        action = np.clip(action, 0., 1.)
+        alphas = action[:32]
+        pd_gains = action[32:]
+        # self.check_legs_impact()
+
+        # ----------------------------------------------------------------------------change this before training
+        # if self.first_tick_:
+        # self.qpossss = np.copy(self.sim.qpos()).reshape(-1,1)[self.pos_idx]
+        self.step_proc.calculate_phi_theta_psi()
+        self.trajectory.process_trajectories(alphas)
+        self.step_proc.process_pd_gains(pd_gains)
+        self.trajectory.process_averages()
+        self.hzd.hzd_regulations()
+        # env.first_tick_ = False
+
+        # env.D = np.array([45.0,35.0, 45.0,20.0,  20.0])
+        # env.Kfp = np.array([15.0, 6.0, 19.0, 2.0])
+        # env.Kt = np.array([9.0, 9.0, -6.39108513, -6.513])
+        # env.D[3] = 10.
+        # env.P[3] = 50.
+
+        for _ in range(env.simrate):
+            self.step_proc.step_simulation()
+
+        height = env.sim.qpos()[2]
+
+        env.time += 1
+        # env.phase += env.phase_add
+
+        # if env.phase > env.phaselen:
+        #     env.phase = 0
+        #     env.counter += 1
+
+        ft_pos = np.zeros((6,))
+        env.sim.foot_pos(ft_pos)
+        foot_distance = np.linalg.norm(ft_pos[:2] - ft_pos[3:5])
+
+        # Early termination
+        done = not (height > 0.75 and height < 1.1) or \
+               not (foot_distance > 0.05) or \
+               not (np.abs(env.psi) < 0.5) or \
+               not (np.abs(env.phi) < 0.5) or \
+               not (np.abs(env.theta) < 0.5) or \
+               not (env.steps_counter < 10000)
+
+        # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
+
+        reward = self.reward_proc.compute_reward()
+
+        # this is for evaluation
+        # if done:
+        #     env.countert +=1
+        #     done = False
+        #     if env.countert>5000:
+        #         env.countert = 0
+        #         done = True
+        #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
+
+        # if reward < 0.3:
+        #     done = True
+        # print("step:rwrd,done,times,time,#stps: " + str([reward,done,env.time,env.sim.time(),env.steps_counter]))
+        # print("D,Kfp,Kt: " + str([env.D,env.Kfp,env.Kt]))
+        # print("rwrd,done,#stps: " + str([reward,done,env.steps_counter]))
+
+        # print("knee trq l,r: " + str([env.cassie_state.motor.torque[3],env.cassie_state.motor.torque[8]]))
+
+        # print("roll,yaw,pitch,nr,ny,np: " + str([env.phi,env.psi,env.theta,env.get_full_state()[6],env.get_full_state()[8],env.get_full_state()[7]]))
+
+        if env.steps_counter == 9900:
+            print("Successfully walked for 9900 steps.")
+
+        return self.get_full_state(), reward, done, {}
+
+    def get_full_state(self):
+        env = self.env
+        qpos = np.copy(env.sim.qpos())
+        qvel = np.copy(env.sim.qvel())
+
+        states = np.array([
+            env.v_x_desired,
+            env.v_y_desired,
+            env.v_x_avg,
+            env.v_y_avg,
+            env.e_v_x_avg,
+            env.e_v_y_avg,
+            env.phi,
+            env.theta,
+            env.psi,
+            qvel[3],
+            qvel[4],
+            qvel[5]
+        ])
+
+        states = np.clip(states, env.states_normal_low_clip, env.states_normal_up_clip)
+        states += env.states_normal_bias
+        states *= env.states_normal_multp
+
+        # clip at -0.5 to 1.0
+        # env.v_x_desired
+
+        # clip at -0.3 to 0.3
+        # env.v_y_desired
+
+        # clip at -1.0 to 2.0
+        # env.v_x_avg
+
+        # clip at -0.6 to 0.6
+        # env.v_y_avg
+
+        # clip at -2.0 to 2.5
+        # env.e_v_x_avg
+
+        # clip at -1.0 to 1.0
+        # env.e_v_y_avg
+
+        # roll: range form -pi to pi
+        # env.phi
+
+        # pitch range from -pi/2 to pi/2
+        # env.theta
+
+        # yaw: range from -pi to pi
+        # env.psi
+
+        # qvel[3] clip at 15
+        # qvel[4] clip at 20.0
+        # qvel[5] clip at 15.0
+
+        return states

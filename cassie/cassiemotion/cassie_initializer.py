@@ -351,4 +351,4 @@ class CassieInitializer:
 
         # print("reset")
 
-        return env.get_full_state()
+        return env.control_engine.get_full_state()
