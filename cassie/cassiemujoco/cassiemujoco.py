@@ -91,6 +91,7 @@ class CassieSim:
         qposp = cassie_sim_qpos(self.c)
         for i in range(min(len(qpos), self.nq)):
             qposp[i] = qpos[i]
+            # print("qposp[" + str(i) + "]=" + str(qposp[i]))
 
     def set_qvel(self, qvel):
         qvelp = cassie_sim_qvel(self.c)

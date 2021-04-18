@@ -9,14 +9,18 @@ class CassieInitializer:
 
     def initialize(self, dynamics_randomization):
         env = self.env
-        # env.qpos_init = np.array([0.01824432937461524, 0.023536021008619942, 0.9333537063854062, 0.9998259291411065, -0.006777101908908436, -0.0014508282842173978, 0.0173227423963236, -0.017115896894295123, -0.0011233820964704083, 0.5656183660869899, 0.9530991151021644, -0.015597232027114792, 0.0281264212414247, -0.30094469188326584, -1.366518214210608, -0.04017815987834945, 1.678878274450741, -0.023206070872703904, -1.6054905443732872, 1.5870637319609255, -1.712534553676562, -0.015110090663128446, -0.0005643037760569305, 0.534524983664151, 0.9547754738439156, 0.003304725280159095, -0.023702471381278886, -0.29636306481639874, -1.362150009224686, -0.0336184464980323, 1.6687013673030602, -0.026308818462933474, -1.5748349133716681, 1.5564118333150707, -1.6820320565971276])
-        # env.qvel_init = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+
+        env.sim.set_const()
 
         env.qpos_init = np.array(env.sim.qpos())
         env.qvel_init = np.array(env.sim.qvel())
 
-        # env.sim.set_qpos(env.qpos_init)
-        # env.sim.set_qvel(env.qvel_init)
+        env.qpos_init[7] = -0.0325
+        env.qpos_init[21] = 0.0325
+
+        # print(env.qpos_init[14])
+
+        env.sim.set_qpos(env.qpos_init.tolist())
 
         env.dynamics_randomization = dynamics_randomization
 
@@ -27,7 +31,8 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(45)
+        #env.action_space = np.zeros(45)
+        env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
 
@@ -53,6 +58,7 @@ class CassieInitializer:
         env.default_mass = env.sim.get_body_mass()
         env.default_ipos = env.sim.get_body_ipos()
 
+
         env.step_time = 0.35  # 350ms
         env.step_start_time = 0.0
 
@@ -60,8 +66,9 @@ class CassieInitializer:
         env.end_traj_sw_leg = np.zeros((8, 1))
         env.left_leg_swinging = False
 
-        env.joints_upper_limit = np.array([0.27, 0.418, 1.42, -0.609, -0.454, 0.27, 0.418, 1.42, -0.609, -0.454])
-        env.joints_lower_limit = np.array([-0.27, -0.418, -0.899, -2.9, -2.51, -0.27, -0.418, -0.899, -2.9, -2.51])
+        env.joints_upper_limit = np.array([0.01, 0.1, 1.42, -0.609, -0.454, 0.075, 0., 1.42, -0.609, -0.454])
+        env.joints_lower_limit = np.array([-0.075, 0., 0., -2.9, -2.51, -0.01, -0.1, 0., -2.9, -2.51])
+        env.alpha1_margin = np.array([0.02, 0.1, 0.1, 0.])
         env.max_joint_speed = np.array([15., 10., 30., 50.]).reshape(-1, 1)
         # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51, -0.401, -0.418, -0.899, -2.9, -2.51]).reshape(-1,1)
         # env.joint_gain = np.array([0.671, 0.836, 2.319, 2.291, 2.056, 0.671, 0.836, 2.319, 2.291, 2.056]).reshape(-1,1)
@@ -69,7 +76,8 @@ class CassieInitializer:
         env.joint_gain = np.array([0.54, 0.836, 2.319, 2.291, 2.056]).reshape(-1, 1)
 
         # env.P = np.array([100,  100,  88,  96,  50])
-        env.P = np.array([250, 280, 153, 250, 200])
+        # env.P = np.array([250, 280, 153, 250, 200])
+        env.P = np.array([150, 150, 153, 150, 120])
         # env.D = np.array([3.0, 12.0, 20.0, 0.1, 5.0])
         env.D = np.array([45.0, 35.0, 30.0, 20.0, 30.0])
         env.D_max = np.array([55.0, 45.0, 55.0, 40.0, 35.0])
@@ -81,9 +89,9 @@ class CassieInitializer:
         env.Kfp_offset = np.array([0.0, -5.0, 0.0, -5.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
-        env.Kt = np.array([250, 45.0, -120, -45.0])
-        # env.Kt_max = np.array([15.0, 15.0, 15.0, 15.0])
-        env.Kt_max = np.array([300.0, 55.0, -300.0, -55.0])
+        env.Kt = np.array([250., 45., -153, -55])
+        # env.Kt_max = np.array([5.0, 2.5, -5.0, -2.5])
+        env.Kt_max = np.array([300.0, 55.0, -200.0, -55.0])
 
         env.delta_sw_hpitch = 0.
         env.delta_sw_hroll = 0.
@@ -100,14 +108,18 @@ class CassieInitializer:
         env.v_x_e_sums = np.zeros((350,)).tolist()
         env.v_y_e_sums = np.zeros((350,)).tolist()
 
-        env.vx_ref = 0.5
-        env.vy_ref = 0.
-        env.v_x_desired = 0.
+        # env.vx_ref = 0.5
+        # env.vy_ref = 0.
+        env.v_x_desired = 0.5
         env.v_y_desired = 0.
         env.v_x_avg = 0.
         env.v_y_avg = 0.
+        env.v_x_avg_i = 0.
+        env.v_y_avg_i = 0.
         env.e_v_x_avg = 0.
         env.e_v_y_avg = 0.
+        env.e_v_x_avg_i = 0.
+        env.e_v_y_avg_i = 0.
 
         env.v_x_k = 0.
         env.v_y_k = 0.
@@ -141,7 +153,7 @@ class CassieInitializer:
         env.impact_delay_timer_active = False
         env.impact_delay_timer_counter = 0
         env.impact_delay_timer_buffer = False
-        env.impact_delay_timer_count = 5
+        env.impact_delay_timer_count = 200
 
         env.steps_counter = 0
 
@@ -205,6 +217,7 @@ class CassieInitializer:
             -2.0  # 15.0
         ])
 
+        env.trigger_swinging = False
         env.countert = 0
         env.first_tick = True
 
@@ -219,6 +232,8 @@ class CassieInitializer:
         # env.traj_vel = (env.traj_pos - np.concatenate((np.array([-0.899]),env.traj_pos[:-1])))/0.001
 
         # env.cntt_ = 0
+        env.trajectories = np.zeros((12, 350))
+
 
     def reset(self):
         env = self.env
@@ -229,14 +244,20 @@ class CassieInitializer:
         qpos = env.qpos_init
         qvel = env.qvel_init
 
+        env.sim.set_const()
+
         env.sim.set_qpos(qpos)
-        env.sim.set_qvel(qvel)
+        # env.sim.set_qvel(qvel)
 
         env.steps_counter = 0
 
         env.first_tick = True
 
         env.foot_rest_counter = 0.
+
+        env.trigger_swinging = False
+
+        env.trajectories = np.zeros((12, 350))
 
         # Randomize dynamics:
         if env.dynamics_randomization:
@@ -310,30 +331,36 @@ class CassieInitializer:
             env.sim.set_body_mass(env.default_mass)
             env.sim.set_body_ipos(env.default_ipos)
 
-        env.sim.set_const()
+
 
         # env.cassie_state = env.sim.step_pd(env.u)
-        env.cassie_state = env.sim.step_pd_(env.u)
-        if np.random.rand() > 0.4:
-            env.vx_ref = np.random.uniform(-0.5, 1.0)
-            env.vy_ref = 0.
-        else:
-            env.vx_ref = 0.
-            env.vy_ref = np.random.uniform(-0.3, 0.3)
+        env.cassie_state, env.u_ = env.sim.step_pd_(env.u)
+        # if np.random.rand() > 0.4:
+        #     env.v_x_desired = np.random.uniform(-0.5, 1.0)
+        #     env.v_y_desired = 0.
+        # else:
+        #     env.v_x_desired = 0.
+        #     env.v_y_desired = np.random.uniform(-0.3, 0.3)
 
-        env.v_x_desired = 0.
-        env.v_y_desired = 0.
+        # env.v_x_desired = 0.
+        # env.v_y_desired = 0.
 
         # print("Robot state is reset")
-        env.left_leg_swinging = False
+        #if the robot is moving to the left, the first step is the left one
+        env.left_leg_swinging = env.v_y_desired > 0
         env.D = np.array([45.0, 35.0, 45.0, 20.0, 20.0])
         env.Kfp = np.array([-6.0, 6.0, -6.0, 6.0])
-        env.Kt = np.array([250, 45.0, -120, -45.0])
+        # env.Kt = np.array([0.5, 0.1, -0.5, -0.1])
+        env.Kt = np.array([250., 45., -153, -55])
 
         env.v_x_avg = 0.
         env.v_y_avg = 0.
+        env.v_x_avg_i = 0.
+        env.v_y_avg_i = 0.
         env.e_v_x_avg = 0.
         env.e_v_y_avg = 0.
+        env.e_v_x_avg_i = 0.
+        env.e_v_y_avg_i = 0.
 
         env.v_x_k = 0.
         env.v_y_k = 0.

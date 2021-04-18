@@ -1,6 +1,6 @@
 import numpy as np
 
-from . import CassieInitializer, CassieHZD, CassieLowStepProcessor, CassieRewardProcessor
+from . import CassieInitializer, CassieHZD, CassieLowStepProcessor, CassieRewardProcessor, CassieStatePlotter
 from ..cassiemujoco import pd_in_t, state_out_t
 from ..trajectory import CassieTrajectory
 
@@ -13,6 +13,7 @@ class CassieControlEngine:
         self.hzd = CassieHZD(cassie_env)
         self.step_proc = CassieLowStepProcessor(cassie_env)
         self.reward_proc = CassieRewardProcessor(cassie_env)
+        self.state_plotter = CassieStatePlotter(cassie_env)
         cassie_env.u = pd_in_t()
         cassie_env.cassie_state = state_out_t()
 
@@ -20,25 +21,39 @@ class CassieControlEngine:
         env = self.env
         # print("min,max actions: " + str(np.max(action)) + ", " + str(np.min(action)))
         action = np.clip(action, 0., 1.)
-        alphas = action[:32]
-        pd_gains = action[32:]
+        #alphas = action[:32]
+        #pd_gains = action[32:]
+        alphas = action[:16]
+        pd_gains = action[16:]
         # self.check_legs_impact()
-
         # ----------------------------------------------------------------------------change this before training
         # if self.first_tick_:
         # self.qpossss = np.copy(self.sim.qpos()).reshape(-1,1)[self.pos_idx]
         self.step_proc.calculate_phi_theta_psi()
-        self.trajectory.process_trajectories(alphas)
-        self.step_proc.process_pd_gains(pd_gains)
         self.trajectory.process_averages()
-        self.hzd.hzd_regulations()
-        # env.first_tick_ = False
+        self.step_proc.check_legs_impact()
+        self.step_proc.process_pd_gains(pd_gains)
+        env.Kt = np.array([150., 45., -153, -55])
+        if env.counter == 0 and env.trigger_swinging or env.first_tick:
+            self.hzd.periodic_process()
+            self.trajectory.process_trajectories(alphas)
+        self.hzd.instantaneous_process()
+        self.trajectory.get_current_location()
+
+        # print("trigger_swinging, counter, swng_leg: " + str([env.trigger_swinging, env.counter, env.left_leg_swinging]))
+        # if env.first_tick:
+        #     print(env.ref_traj_sw_leg)
+        env.first_tick = False
 
         # env.D = np.array([45.0,35.0, 45.0,20.0,  20.0])
         # env.Kfp = np.array([15.0, 6.0, 19.0, 2.0])
         # env.Kt = np.array([9.0, 9.0, -6.39108513, -6.513])
-        # env.D[3] = 10.
-        # env.P[3] = 50.
+
+        # print(env.Kt)
+        # print(env.D)
+        env.P = np.array([150, 150, 220, 150, 120])
+        env.D[2] = 40.
+        env.D[3] = 20.
 
         for _ in range(env.simrate):
             self.step_proc.step_simulation()
@@ -76,6 +91,10 @@ class CassieControlEngine:
         #         env.countert = 0
         #         done = True
         #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
+
+        if done:
+            self.state_plotter.plot_trajectories(plot_roll=True, plot_yaw=True, plot_pitch=True, plot_knee=True)
+        #     self.state_plotter.plot_trajectories()
 
         # if reward < 0.3:
         #     done = True
@@ -148,3 +167,5 @@ class CassieControlEngine:
         # qvel[5] clip at 15.0
 
         return states
+
+
