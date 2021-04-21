@@ -33,10 +33,12 @@ class CassieControlEngine:
         self.trajectory.process_averages()
         self.step_proc.check_legs_impact()
         self.step_proc.process_pd_gains(pd_gains)
-        env.Kt = np.array([150., 45., -153, -55])
         if env.counter == 0 and env.trigger_swinging or env.first_tick:
+            # if env.first_tick:
             self.hzd.periodic_process()
             self.trajectory.process_trajectories(alphas)
+        # env.Kt = np.array([150., 30., -153, -30])
+        # env.Kt = np.array([200., 25., -200, -25])
         self.hzd.instantaneous_process()
         self.trajectory.get_current_location()
 
@@ -48,15 +50,20 @@ class CassieControlEngine:
         # env.D = np.array([45.0,35.0, 45.0,20.0,  20.0])
         # env.Kfp = np.array([15.0, 6.0, 19.0, 2.0])
         # env.Kt = np.array([9.0, 9.0, -6.39108513, -6.513])
+        env.D = np.array([15.0, 30.0, 15.0, 15., 5.0])
+        env.P = np.array([250, 250, 1500., 1500., 200])
 
-        # print(env.Kt)
-        # print(env.D)
-        env.P = np.array([150, 150, 220, 150, 120])
-        env.D[2] = 40.
-        env.D[3] = 20.
+        # env.P[3] = 96.
+        # env.D[3] = 12.
+        # env.P[0] = 400.
+        # env.D[0] = 40.
+
+        # env.P[3] = 300.
+        # env.D[3] = 35.
 
         for _ in range(env.simrate):
             self.step_proc.step_simulation()
+        self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True)
 
         height = env.sim.qpos()[2]
 
@@ -83,6 +90,10 @@ class CassieControlEngine:
 
         reward = self.reward_proc.compute_reward()
 
+        # print(env.left_leg_swinging)
+        # print(env.counter)
+        # print(env.Kt)
+
         # this is for evaluation
         # if done:
         #     env.countert +=1
@@ -92,9 +103,9 @@ class CassieControlEngine:
         #         done = True
         #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
 
-        if done:
-            self.state_plotter.plot_trajectories(plot_roll=True, plot_yaw=True, plot_pitch=True, plot_knee=True)
-        #     self.state_plotter.plot_trajectories()
+        # if done or env.counter >= env.ref_traj_sw_leg_raw.shape[1] - 1:
+        #     self.state_plotter.plot_swing_trajectories(plot_roll=True, plot_yaw=False, plot_pitch=True, plot_knee=True)
+            # self.state_plotter.plot_stance_trajectories(plot_roll=True, plot_pitch=True)
 
         # if reward < 0.3:
         #     done = True

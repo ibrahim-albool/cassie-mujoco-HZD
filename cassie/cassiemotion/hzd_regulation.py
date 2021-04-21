@@ -43,11 +43,12 @@ class CassieHZD:
         # print("phi,hroll_p,phi_d,hroll_d = " + str([env.phi, env.u_st_hroll_p, env.sim.qvel()[3], env.u_st_hroll_d]))
         # print("psi,psi_d = " + str(env.psi) + "," + str(env.sim.qvel()[5]))
 
-        # legPitch = 0.
+        foot_theta = 0.
 
-        # if env.left_leg_swinging:
-        #     legPitch = np.copy(env.sim.qpos())[env.pos_idx[2]]
-        # else:
-        #     legPitch = np.copy(env.sim.qpos())[env.pos_idx[7]]
+        if env.left_leg_swinging:
+            foot_theta = env.theta_fl
+        else:
+            foot_theta = env.theta_fr
 
-        env.gamma_sw_foot = env.theta - 1.099557429
+        # env.gamma_sw_foot = env.theta - 1.099557429
+        env.gamma_sw_foot = env.P[4] * foot_theta

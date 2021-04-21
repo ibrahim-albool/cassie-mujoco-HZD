@@ -18,6 +18,27 @@ class CassieInitializer:
         env.qpos_init[7] = -0.0325
         env.qpos_init[21] = 0.0325
 
+        # env.qpos_init = np.array([0.00000000e+00, -2.59340312e-02, 1.02381778e+00, 9.99719679e-01,#3
+        #                           -4.99183731e-03, 1.94684230e-02, 1.24493800e-02, -0.0325, #7
+        #                           -4.56671370e-03, 3.55475724e-01, 9.58797753e-01, -1.60141736e-02, #11
+        #                           2.64181495e-02, -2.82398582e-01, -9.15456176e-01, -8.37604925e-02,#15
+        #                           1.37208855e+00, -5.86858764e-02, -1.45635295e+00, 1.43799675e+00,#19
+        #                           -1.56174064e+00, 0.0325, -1.30443918e-02, 3.55475724e-01, #23
+        #                           9.94348824e-01, 4.47761500e-03, -6.22220710e-03, -1.05870359e-01,#27
+        #                           -9.15456176e-01, -8.37604925e-02, 1.37208855e+00, -5.86858764e-02,#31
+        #                           -1.45635295e+00, 1.43799675e+00, -1.56174064e+00])
+        # env.qpos_init = np.array([-0.00779758, -0.0190532, 0.99243959, 0.99954639, 0.01332504, -0.01370424,
+        #                           0.02327332, -0.07644728, -0.01144959, 0.45314114, 0.97883712, -0.0168216,
+        #                           0.01748186, -0.2031977, -1.16709336, -0.03337355, 1.46926259, -0.02059909,
+        #                           -1.51136696, 1.49290978, -1.62221148, -0.00988426, -0.01887042, 0.42789558,
+        #                           0.97747343, 0.00410192, -0.01533971, -0.21046036, -1.17674792, -0.03865482,
+        #                           1.50265306, -0.03078945, -1.50301469, 1.48455558, -1.61382779])
+
+        # env.qpos_init[7] = -0.0325
+        # env.qpos_init[21] = 0.0325
+        # env.qpos_init[9] = env.qpos_init[23]
+        # env.qpos_init[14:21] = env.qpos_init[28:35]
+
         # print(env.qpos_init[14])
 
         env.sim.set_qpos(env.qpos_init.tolist())
@@ -76,11 +97,16 @@ class CassieInitializer:
         env.joint_gain = np.array([0.54, 0.836, 2.319, 2.291, 2.056]).reshape(-1, 1)
 
         # env.P = np.array([100,  100,  88,  96,  50])
-        # env.P = np.array([250, 280, 153, 250, 200])
-        env.P = np.array([150, 150, 153, 150, 120])
-        # env.D = np.array([3.0, 12.0, 20.0, 0.1, 5.0])
-        env.D = np.array([45.0, 35.0, 30.0, 20.0, 30.0])
-        env.D_max = np.array([55.0, 45.0, 55.0, 40.0, 35.0])
+        env.P = np.array([250, 250, 250, 250, 200])
+        # env.P = np.array([100, 100, 88, 96, 50])
+        # env.D ranges:
+        # Roll : 5 to 25
+        # Yaw : 2 to 25
+        # Pitch : 5 to 30
+        # Knee : 5 to 20
+        env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
+        # env.D_max = np.array([25.0, 25.0, 32.0, 25.0, 20.0])
+        env.D_max = np.array([55.0, 55.0, 55.0, 45.0, 20.0])
 
         # Kpx:-, Kdx:-/+, Kpy:-, Kdy:-/+
         env.Kfp = np.array([-0.5, 0.5, -0.5, 0.5])
@@ -89,9 +115,10 @@ class CassieInitializer:
         env.Kfp_offset = np.array([0.0, -5.0, 0.0, -5.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
-        env.Kt = np.array([250., 45., -153, -55])
+        env.Kt = np.array([100., 10., -88, -10])
         # env.Kt_max = np.array([5.0, 2.5, -5.0, -2.5])
-        env.Kt_max = np.array([300.0, 55.0, -200.0, -55.0])
+        # env.Kt_max = np.array([120.0, 55.0, -120.0, -55.0])
+        env.Kt_max = np.array([300.0, 55.0, -300.0, -55.0])
 
         env.delta_sw_hpitch = 0.
         env.delta_sw_hroll = 0.
@@ -110,7 +137,7 @@ class CassieInitializer:
 
         # env.vx_ref = 0.5
         # env.vy_ref = 0.
-        env.v_x_desired = 0.5
+        env.v_x_desired = 0.
         env.v_y_desired = 0.
         env.v_x_avg = 0.
         env.v_y_avg = 0.
@@ -143,10 +170,10 @@ class CassieInitializer:
         env.psi = 0.
 
         env.ref_traj_sw_leg = np.zeros((8,))
-        env.ref_traj_st_leg = np.zeros((8,))
+        env.ref_traj_st_leg = None #np.zeros((8,))
 
-        env.impact_filter_alpha = 0.9
-        env.impact_filter_thrshld = 0.7
+        env.impact_filter_alpha = 0.015
+        env.impact_filter_thrshld = -80.
         env.impact_left_filter_mmry = 0.
         env.impact_right_filter_mmry = 0.
 
@@ -232,7 +259,24 @@ class CassieInitializer:
         # env.traj_vel = (env.traj_pos - np.concatenate((np.array([-0.899]),env.traj_pos[:-1])))/0.001
 
         # env.cntt_ = 0
-        env.trajectories = np.zeros((12, 350))
+        # env.trajectories = np.zeros((12, 350))
+        env.trajectories_sw = np.zeros((12, 2000))
+        env.trajectories_sw_cnt = 0
+
+        env.trajectories_sw_ref = np.zeros((8, 2000))
+
+        #left  roll,
+        #      pitch,
+        #right roll,
+        #      pitch,
+        #left  roll_rate,
+        #      pitch_rate,
+        #right roll_rate,
+        #      pitch_rate
+        env.trajectories_st = np.zeros((8, 350))
+        env.trajectories_st_cnt = 0
+
+        env.go_on_sweet_heart = False
 
 
     def reset(self):
@@ -257,7 +301,16 @@ class CassieInitializer:
 
         env.trigger_swinging = False
 
-        env.trajectories = np.zeros((12, 350))
+        # env.trajectories = np.zeros((12, 350))
+        env.trajectories_sw = np.zeros((12, 2000))
+        env.trajectories_sw_ref = np.zeros((8, 2000))
+        env.trajectories_st = np.zeros((8, 350))
+        env.trajectories_st_cnt = 0
+        env.trajectories_sw_cnt = 0
+
+        env.go_on_sweet_heart = False
+
+        env.ref_traj_st_leg = None
 
         # Randomize dynamics:
         if env.dynamics_randomization:
@@ -333,8 +386,8 @@ class CassieInitializer:
 
 
 
-        # env.cassie_state = env.sim.step_pd(env.u)
-        env.cassie_state, env.u_ = env.sim.step_pd_(env.u)
+        env.cassie_state = env.sim.step_pd(env.u)
+        # env.cassie_state, env.u_ = env.sim.step_pd_(env.u)
         # if np.random.rand() > 0.4:
         #     env.v_x_desired = np.random.uniform(-0.5, 1.0)
         #     env.v_y_desired = 0.
@@ -348,10 +401,10 @@ class CassieInitializer:
         # print("Robot state is reset")
         #if the robot is moving to the left, the first step is the left one
         env.left_leg_swinging = env.v_y_desired > 0
-        env.D = np.array([45.0, 35.0, 45.0, 20.0, 20.0])
+        env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
         env.Kfp = np.array([-6.0, 6.0, -6.0, 6.0])
         # env.Kt = np.array([0.5, 0.1, -0.5, -0.1])
-        env.Kt = np.array([250., 45., -153, -55])
+        env.Kt = np.array([100., 10., -88, -10])
 
         env.v_x_avg = 0.
         env.v_y_avg = 0.

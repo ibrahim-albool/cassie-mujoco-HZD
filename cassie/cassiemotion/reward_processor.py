@@ -16,14 +16,15 @@ class CassieRewardProcessor:
         ref_pos = np.zeros((10,))
         ref_vel = np.zeros((10,))
         u = np.zeros((10,))
+
         for i in range(5):
             ref_pos[i] = env.u.leftLeg.motorPd.pTarget[i]
             ref_vel[i] = env.u.leftLeg.motorPd.dTarget[i]
             ref_pos[i + 5] = env.u.rightLeg.motorPd.pTarget[i]
             ref_vel[i + 5] = env.u.rightLeg.motorPd.dTarget[i]
 
-            u[i] = env.u_.torque[i]
-            u[i + 5] = env.u_.torque[i + 5]
+            u[i] = env.cassie_state.motor.torque[i]
+            u[i + 5] = env.cassie_state.motor.torque[i + 5]
 
         # each joint pos
         weight = np.array([0.15, 0.15, 0.1, 0.05, 0.05, 0.15, 0.15, 0.1, 0.05, 0.05])
@@ -142,7 +143,7 @@ class CassieRewardProcessor:
 
         reward = np.sum(reward)
         # print(reward)
-        return reward + 2000.0
+        return reward + 1200.0
 
     def compute_exp_reward(self):
         env = self.env
