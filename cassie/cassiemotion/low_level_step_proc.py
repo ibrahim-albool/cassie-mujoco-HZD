@@ -169,9 +169,6 @@ class CassieLowStepProcessor:
                 env.u.leftLeg.motorPd.pTarget[i] = env.ref_traj_st_leg[i]  # env.end_traj_sw_leg[i] #
                 env.u.leftLeg.motorPd.dTarget[i] = env.ref_traj_st_leg[i + 4]  # 0. #
 
-            env.u.rightLeg.motorPd.pTarget[0] = -0.1
-            env.u.rightLeg.motorPd.dTarget[0] = 0.
-
             env.u.leftLeg.motorPd.pGain[0] = 0
             env.u.leftLeg.motorPd.dGain[0] = 0
             env.u.leftLeg.motorPd.pGain[2] = 0

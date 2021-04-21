@@ -87,6 +87,9 @@ class CassieInitializer:
         env.end_traj_sw_leg = np.zeros((8, 1))
         env.left_leg_swinging = False
 
+        env.ref_traj_sw_leg = np.zeros((8,))
+        env.ref_traj_st_leg = np.zeros((8,))
+
         env.joints_upper_limit = np.array([0.01, 0.1, 1.42, -0.609, -0.454, 0.075, 0., 1.42, -0.609, -0.454])
         env.joints_lower_limit = np.array([-0.075, 0., 0., -2.9, -2.51, -0.01, -0.1, 0., -2.9, -2.51])
         env.alpha1_margin = np.array([0.02, 0.1, 0.1, 0.])
@@ -137,7 +140,7 @@ class CassieInitializer:
 
         # env.vx_ref = 0.5
         # env.vy_ref = 0.
-        env.v_x_desired = 0.
+        env.v_x_desired = 0.5
         env.v_y_desired = 0.
         env.v_x_avg = 0.
         env.v_y_avg = 0.
@@ -169,8 +172,7 @@ class CassieInitializer:
         # yaw
         env.psi = 0.
 
-        env.ref_traj_sw_leg = np.zeros((8,))
-        env.ref_traj_st_leg = None #np.zeros((8,))
+
 
         env.impact_filter_alpha = 0.015
         env.impact_filter_thrshld = -80.
@@ -310,7 +312,7 @@ class CassieInitializer:
 
         env.go_on_sweet_heart = False
 
-        env.ref_traj_st_leg = None
+        env.ref_traj_st_leg = np.zeros((8,))
 
         # Randomize dynamics:
         if env.dynamics_randomization:

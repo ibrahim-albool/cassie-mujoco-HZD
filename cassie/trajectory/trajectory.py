@@ -13,8 +13,7 @@ class CassieTrajectory:
         qvel = np.copy(env.sim.qvel()).reshape(-1, 1)[env.vel_idx]
         if not env.left_leg_swinging:
             # the first execution
-            if env.ref_traj_st_leg is None:
-                env.ref_traj_st_leg = np.zeros((8,))
+            if env.first_tick:
                 env.start_traj_sw_leg[:4] = qpos[5:-1]
                 env.ref_traj_st_leg[:4] = qpos[:4].reshape(-1, )
             else:
@@ -27,14 +26,10 @@ class CassieTrajectory:
                                                            0.,
                                                            env.delta_sw_hpitch,
                                                            0.]).reshape(4, 1)
-            # env.end_traj_sw_leg[:4] = qpos[:4]
             env.end_traj_sw_leg[:4] = self.left_to_right_transform(env.end_traj_sw_leg[:4])
-
-            # env.end_traj_sw_leg[4:] = qvel[:4]
         else:
             # the first execution
-            if env.ref_traj_st_leg is None:
-                env.ref_traj_st_leg = np.zeros((8,))
+            if env.first_tick:
                 env.start_traj_sw_leg[:4] = qpos[:4]
                 env.ref_traj_st_leg[:4] = qpos[5:-1].reshape(-1, )[:4]
             else:
@@ -47,10 +42,7 @@ class CassieTrajectory:
                                                              0.,
                                                              env.delta_sw_hpitch,
                                                              0.]).reshape(4, 1)
-            # env.end_traj_sw_leg[:4] = qpos[5:-1]
             env.end_traj_sw_leg[:4] = self.right_to_left_transform(env.end_traj_sw_leg[:4])
-
-            # env.end_traj_sw_leg[4:] = qvel[5:-1]
 
         env.ref_traj_st_leg[4:] = 0.
 
