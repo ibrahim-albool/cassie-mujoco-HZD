@@ -90,6 +90,8 @@ class CassieLowStepProcessor:
             else:
                 if env.left_leg_swinging:
                     env.trigger_swinging = True
+            env.left_impacts_has_occurred = True
+            env.both_impacts_has_occurred = env.left_impacts_has_occurred and env.right_impacts_has_occurred
             # print("Left Leg Impact")
 
         if right_filter_out <= env.impact_filter_thrshld < env.impact_right_filter_mmry:
@@ -101,6 +103,8 @@ class CassieLowStepProcessor:
                 if not env.left_leg_swinging:
                     env.trigger_swinging = True
                     # _sleep(2)
+            env.right_impacts_has_occurred = True
+            env.both_impacts_has_occurred = env.left_impacts_has_occurred and env.right_impacts_has_occurred
             # print("Right Leg Impact")
             # _sleep(2)
 
@@ -131,7 +135,6 @@ class CassieLowStepProcessor:
             env.u.rightLeg.motorPd.dGain[4] = 0
             env.u.leftLeg.motorPd.pGain[4] = 0
             env.u.leftLeg.motorPd.dGain[4] = 0
-
             env.u.leftLeg.motorPd.torque[4] = env.gamma_sw_foot
 
             for i in range(4):
@@ -141,19 +144,10 @@ class CassieLowStepProcessor:
                 env.u.rightLeg.motorPd.pTarget[i] = env.ref_traj_st_leg[i]
                 env.u.rightLeg.motorPd.dTarget[i] = env.ref_traj_st_leg[i + 4]
 
-            env.u.rightLeg.motorPd.pGain[0] = 0
-            env.u.rightLeg.motorPd.dGain[0] = 0
-            env.u.rightLeg.motorPd.pGain[2] = 0
-            env.u.rightLeg.motorPd.dGain[2] = 0
-            env.u.rightLeg.motorPd.torque[0] = env.u_st_hroll
-            env.u.rightLeg.motorPd.torque[2] = env.u_st_hpitch
-            # if not env.trigger_swinging:
-            #     env.u.leftLeg.motorPd.pGain[0] = 0
-            #     env.u.leftLeg.motorPd.dGain[0] = 0
-            #     env.u.leftLeg.motorPd.pGain[2] = 0
-            #     env.u.leftLeg.motorPd.dGain[2] = 0
-            #     env.u.leftLeg.motorPd.torque[0] = env.u_st_hroll
-            #     env.u.leftLeg.motorPd.torque[2] = env.u_st_hpitch
+            env.u.rightLeg.motorPd.pTarget[0] += env.u_st_hroll_p
+            env.u.rightLeg.motorPd.dTarget[0] += env.u_st_hroll_d
+            env.u.rightLeg.motorPd.pTarget[2] += env.u_st_hpitch_p
+            env.u.rightLeg.motorPd.dTarget[2] += env.u_st_hpitch_d
 
         else:
             env.u.leftLeg.motorPd.pGain[4] = 0
@@ -169,20 +163,10 @@ class CassieLowStepProcessor:
                 env.u.leftLeg.motorPd.pTarget[i] = env.ref_traj_st_leg[i]  # env.end_traj_sw_leg[i] #
                 env.u.leftLeg.motorPd.dTarget[i] = env.ref_traj_st_leg[i + 4]  # 0. #
 
-            env.u.leftLeg.motorPd.pGain[0] = 0
-            env.u.leftLeg.motorPd.dGain[0] = 0
-            env.u.leftLeg.motorPd.pGain[2] = 0
-            env.u.leftLeg.motorPd.dGain[2] = 0
-            env.u.leftLeg.motorPd.torque[0] = env.u_st_hroll
-            env.u.leftLeg.motorPd.torque[2] = env.u_st_hpitch
-            # if not env.trigger_swinging:
-            #     env.u.rightLeg.motorPd.pGain[0] = 0
-            #     env.u.rightLeg.motorPd.dGain[0] = 0
-            #     env.u.rightLeg.motorPd.pGain[2] = 0
-            #     env.u.rightLeg.motorPd.dGain[2] = 0
-            #     env.u.rightLeg.motorPd.torque[0] = env.u_st_hroll
-            #     env.u.rightLeg.motorPd.torque[2] = env.u_st_hpitch
-
+            env.u.leftLeg.motorPd.pTarget[0] += env.u_st_hroll_p
+            env.u.leftLeg.motorPd.dTarget[0] += env.u_st_hroll_d
+            env.u.leftLeg.motorPd.pTarget[2] += env.u_st_hpitch_p
+            env.u.leftLeg.motorPd.dTarget[2] += env.u_st_hpitch_d
 
         env.cassie_state = env.sim.step_pd(env.u)
         # print("knee right pos, vel: " + str([env.u.rightLeg.motorPd.pTarget[3], env.u.rightLeg.motorPd.dTarget[3], qpos[8][0]]))

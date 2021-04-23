@@ -143,7 +143,7 @@ class CassieRewardProcessor:
 
         reward = np.sum(reward)
         # print(reward)
-        return reward + 1200.0
+        return reward + 2500.0
 
     def compute_exp_reward(self):
         env = self.env

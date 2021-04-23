@@ -85,6 +85,8 @@ class CassieInitializer:
 
         env.start_traj_sw_leg = np.zeros((8, 1))
         env.end_traj_sw_leg = np.zeros((8, 1))
+        env.start_traj_st_leg = np.zeros((8, 1))
+        env.end_traj_st_leg = np.zeros((8, 1))
         env.left_leg_swinging = False
 
         env.ref_traj_sw_leg = np.zeros((8,))
@@ -107,21 +109,22 @@ class CassieInitializer:
         # Yaw : 2 to 25
         # Pitch : 5 to 30
         # Knee : 5 to 20
-        env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
+        # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
+        env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])
         # env.D_max = np.array([25.0, 25.0, 32.0, 25.0, 20.0])
         env.D_max = np.array([55.0, 55.0, 55.0, 45.0, 20.0])
 
         # Kpx:-, Kdx:-/+, Kpy:-, Kdy:-/+
-        env.Kfp = np.array([-0.5, 0.5, -0.5, 0.5])
+        env.Kfp = np.array([-0.3, -0.5, -0.5, -0.5])
         # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
-        env.Kfp_gain = np.array([-5.0, 10.0, -5.0, 10.0])
-        env.Kfp_offset = np.array([0.0, -5.0, 0.0, -5.0])
+        env.Kfp_gain = np.array([-2.0, 2.5, -2.0, 2.5])
+        env.Kfp_offset = np.array([0.0, -2.0, 0.0, -2.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
-        env.Kt = np.array([100., 10., -88, -10])
+        env.Kt = np.array([1.0, 1.0, -1.0, -3.5])
         # env.Kt_max = np.array([5.0, 2.5, -5.0, -2.5])
         # env.Kt_max = np.array([120.0, 55.0, -120.0, -55.0])
-        env.Kt_max = np.array([300.0, 55.0, -300.0, -55.0])
+        env.Kt_max = np.array([10.0, 10.0, -10.0, -10.0])
 
         env.delta_sw_hpitch = 0.
         env.delta_sw_hroll = 0.
@@ -140,7 +143,7 @@ class CassieInitializer:
 
         # env.vx_ref = 0.5
         # env.vy_ref = 0.
-        env.v_x_desired = 0.5
+        env.v_x_desired = 0.
         env.v_y_desired = 0.
         env.v_x_avg = 0.
         env.v_y_avg = 0.
@@ -279,6 +282,9 @@ class CassieInitializer:
         env.trajectories_st_cnt = 0
 
         env.go_on_sweet_heart = False
+        env.both_impacts_has_occurred = False
+        env.left_impacts_has_occurred = False
+        env.right_impacts_has_occurred = False
 
 
     def reset(self):
@@ -311,6 +317,9 @@ class CassieInitializer:
         env.trajectories_sw_cnt = 0
 
         env.go_on_sweet_heart = False
+        env.both_impacts_has_occurred = False
+        env.left_impacts_has_occurred = False
+        env.right_impacts_has_occurred = False
 
         env.ref_traj_st_leg = np.zeros((8,))
 
@@ -403,10 +412,11 @@ class CassieInitializer:
         # print("Robot state is reset")
         #if the robot is moving to the left, the first step is the left one
         env.left_leg_swinging = env.v_y_desired > 0
-        env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
-        env.Kfp = np.array([-6.0, 6.0, -6.0, 6.0])
+        # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
+        env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])
+        env.Kfp = np.array([-0.3, -0.5, -0.5, -0.5])
         # env.Kt = np.array([0.5, 0.1, -0.5, -0.1])
-        env.Kt = np.array([100., 10., -88, -10])
+        env.Kt = np.array([1.0, 1.0, -1.0, -3.5])
 
         env.v_x_avg = 0.
         env.v_y_avg = 0.

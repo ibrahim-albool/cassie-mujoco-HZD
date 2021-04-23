@@ -7,52 +7,56 @@ class CassieTrajectory:
         self.alphas = np.zeros((4, 6))
         self.env = cassie_env
 
-    def process_trajectories(self, alphas):
+    def process_trajectories(self, alphas_sw):
         env = self.env
         qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]
         qvel = np.copy(env.sim.qvel()).reshape(-1, 1)[env.vel_idx]
         if not env.left_leg_swinging:
             # the first execution
-            if env.first_tick:
-                env.start_traj_sw_leg[:4] = qpos[5:-1]
-                env.ref_traj_st_leg[:4] = qpos[:4].reshape(-1, )
-            else:
-                env.start_traj_sw_leg[[0, 2]] = qpos[[5, 7]]
-                env.start_traj_sw_leg[[1, 3], 0] = env.ref_traj_st_leg[[1, 3]]
-                env.ref_traj_st_leg[[0, 2]] = qpos[[0, 2]].reshape(-1, )
-                env.ref_traj_st_leg[[1, 3]] = env.end_traj_sw_leg[[1, 3], 0]
-
+            if not env.both_impacts_has_occurred:
+                env.end_traj_st_leg[:4] = qpos[5:-1]
+                env.end_traj_sw_leg[:4] = qpos[:4]
+                return None
+            env.start_traj_sw_leg[0:4] = env.end_traj_st_leg[0:4]
+            env.start_traj_st_leg[0:4] = env.end_traj_sw_leg[0:4]
             env.end_traj_sw_leg[:4] = qpos[:4] + np.array([env.delta_sw_hroll,
                                                            0.,
                                                            env.delta_sw_hpitch,
                                                            0.]).reshape(4, 1)
             env.end_traj_sw_leg[:4] = self.left_to_right_transform(env.end_traj_sw_leg[:4])
+            env.end_traj_st_leg[:4] = qpos[5:-1] - np.array([env.delta_sw_hroll,
+                                                             0.,
+                                                             env.delta_sw_hpitch,
+                                                             0.]).reshape(4, 1)
+            env.end_traj_st_leg[:4] = self.right_to_left_transform(env.end_traj_st_leg[:4])
+
         else:
             # the first execution
-            if env.first_tick:
-                env.start_traj_sw_leg[:4] = qpos[:4]
-                env.ref_traj_st_leg[:4] = qpos[5:-1].reshape(-1, )[:4]
-            else:
-                env.start_traj_sw_leg[[0, 2]] = qpos[[0, 2]]
-                env.start_traj_sw_leg[[1, 3], 0] = env.ref_traj_st_leg[[1, 3]]
-                env.ref_traj_st_leg[[0, 2]] = qpos[[5, 7]].reshape(-1, )
-                env.ref_traj_st_leg[[1, 3]] = env.end_traj_sw_leg[[1, 3], 0]
-
+            if not env.both_impacts_has_occurred:
+                env.end_traj_st_leg[:4] = qpos[:4]
+                env.end_traj_sw_leg[:4] = qpos[5:-1]
+                return None
+            env.start_traj_sw_leg[0:4] = env.end_traj_st_leg[0:4]
+            env.start_traj_st_leg[0:4] = env.end_traj_sw_leg[0:4]
             env.end_traj_sw_leg[:4] = qpos[5:-1] + np.array([env.delta_sw_hroll,
                                                              0.,
                                                              env.delta_sw_hpitch,
                                                              0.]).reshape(4, 1)
             env.end_traj_sw_leg[:4] = self.right_to_left_transform(env.end_traj_sw_leg[:4])
-
-        env.ref_traj_st_leg[4:] = 0.
+            env.end_traj_st_leg[:4] = qpos[:4] - np.array([env.delta_sw_hroll,
+                                                           0.,
+                                                           env.delta_sw_hpitch,
+                                                           0.]).reshape(4, 1)
+            env.end_traj_st_leg[:4] = self.left_to_right_transform(env.end_traj_st_leg[:4])
+        env.start_traj_st_leg[4:, 0] = 0.
+        env.end_traj_st_leg[4:, 0] = 0.
 
         # print("qpos: " + str(env.start_traj_sw_leg[:4]))
         # print("start traj: " + str(env.start_traj_sw_leg))
         # print("end traj: " + str(env.end_traj_sw_leg))
 
-        alphas = alphas.reshape(4, -1)
+        alphas_sw = alphas_sw.reshape(4, -1)
         # alphas 4x4
-        # first four raws are for position
         # 1) Roll (different configuration)
         # 2) Yaw  (different configuration)
         # 3) Pitch (same configuration)
@@ -66,9 +70,12 @@ class CassieTrajectory:
 
         # alphas[4:] *= 2 * env.max_joint_speed
         # alphas[4:] -= env.max_joint_speed
-        alphas = np.concatenate((env.start_traj_sw_leg[:4, :], alphas, env.end_traj_sw_leg[:4, :]), axis=1)
+        alphas_st = np.concatenate((env.start_traj_st_leg[:4, :], np.zeros_like(alphas_sw), env.end_traj_st_leg[:4, :]),
+                                   axis=1)
+        alphas_sw = np.concatenate((env.start_traj_sw_leg[:4, :], alphas_sw, env.end_traj_sw_leg[:4, :]), axis=1)
 
-        self.fill_in_alphas(alphas)
+        self.fill_in_alphas_st(alphas_st)
+        self.fill_in_alphas_sw(alphas_sw)
 
         # print(alphas[2])
 
@@ -97,40 +104,42 @@ class CassieTrajectory:
         # 8) Knee Vel
         # alphas[2] = np.array([0.4973007, 0.4973007, 0.4973007, 0.4973007, 0.4973007, 0.4973007])
         # alphas[3] = np.array([-1.19969972, -0.85, -1.0 , -2.2, -1.3 ,-1.19969972])
-        ref_traj_pos = np.dot(alphas, taws)
-        ref_traj_vel = (ref_traj_pos - np.concatenate((np.zeros((4, 1)), ref_traj_pos[:, :-1]), axis=1)) / 0.001
-        ref_traj_vel[:, 0] = ref_traj_vel[:, 1]
+        ref_traj_sw_pos = np.dot(alphas_sw, taws)
+        ref_traj_sw_vel = (ref_traj_sw_pos - np.concatenate((np.zeros((4, 1)), ref_traj_sw_pos[:, :-1]), axis=1)) / 0.001
+        ref_traj_sw_vel[:, 0] = ref_traj_sw_vel[:, 1]
+        env.ref_traj_sw_leg_raw = np.concatenate((ref_traj_sw_pos, ref_traj_sw_vel), axis=0)
 
-        env.ref_traj_sw_leg_raw = np.concatenate((ref_traj_pos, ref_traj_vel), axis=0)
+        ref_traj_st_pos = np.dot(alphas_st, taws)
+        ref_traj_st_vel = (ref_traj_st_pos - np.concatenate((np.zeros((4, 1)), ref_traj_st_pos[:, :-1]), axis=1)) / 0.001
+        ref_traj_st_vel[:, 0] = ref_traj_st_vel[:, 1]
+        env.ref_traj_st_leg_raw = np.concatenate((ref_traj_st_pos, ref_traj_st_vel), axis=0)
+
 
         # import matplotlib.pyplot as plt
         # fig, axs = plt.subplots(2)
         # fig.suptitle('Vertically stacked subplots')
-        # axs[0].plot(np.arange(ref_traj_pos.shape[1]), ref_traj_pos[2])
-        # axs[1].plot(np.arange(ref_traj_vel.shape[1]), ref_traj_vel[2])
-        # # print(ref_traj_pos[0][-10:])
-        # # print(ref_traj_vel[2][-10:])
+        # axs[0].plot(np.arange(ref_traj_sw_pos.shape[1]), ref_traj_sw_pos[2])
+        # axs[1].plot(np.arange(ref_traj_sw_vel.shape[1]), ref_traj_sw_vel[2])
+        # # print(ref_traj_sw_pos[0][-10:])
+        # # print(ref_traj_sw_vel[2][-10:])
         # plt.show()
-
-        # print(ref_traj_vel)
-        # print(ref_traj_vel)
-        # env.ref_traj_sw_leg = np.dot(self.alphas, taws)
-        # print(env.ref_traj_sw_leg.shape)
-        # print(env.ref_traj_sw_leg)
 
     # Generates speed and position trajectories basically for all the motors of the swinging leg except for the ankle's motor.
     # The function also generates the trajectory for the hip motors (roll and pitch) of the stance leg in the reverse direction
     # of the swing leg.
     def get_current_location(self):
         env = self.env
-
         # if env.foot_rest_counter < 100.:
         #     env.foot_rest_counter += 1.
         #     env.counter = 0
         # else:
         #     env.foot_rest_counter = 0.
-
+        if not env.both_impacts_has_occurred:
+            env.ref_traj_sw_leg = env.end_traj_st_leg[:, 0]
+            env.ref_traj_st_leg = env.end_traj_sw_leg[:, 0]
+            return None
         env.ref_traj_sw_leg = env.ref_traj_sw_leg_raw[:, env.counter]
+        env.ref_traj_st_leg = env.ref_traj_st_leg_raw[:, env.counter]
 
         if env.trigger_swinging:
             env.counter += 1
@@ -145,8 +154,14 @@ class CassieTrajectory:
             env.ref_traj_sw_leg[4:] = 0.
             env.counter = 0
 
+    def fill_in_alphas_st(self, alphas):
+        env = self.env
+        alphas[[0, 2], 1:3] = alphas[[0, 2], 0:1]
+        alphas[[0, 2], 3] = (alphas[[0, 2], 0] + alphas[[0, 2], 5]) / 2.
+        alphas[[0, 2], 4] = alphas[[0, 2], 5]
+        alphas[[1, 3], 1:6] = alphas[[1, 3], 0:1]
 
-    def fill_in_alphas(self, alphas):
+    def fill_in_alphas_sw(self, alphas):
         env = self.env
         # pitch alphas
         alphas[2, 1] = alphas[2, 0] + alphas[2, 1] * -0.6  # scale of alpha 1 the push down leaning before going up
@@ -255,4 +270,3 @@ class CassieTrajectory:
             env.v_y_avg = env.v_y_avg_i
             env.e_v_x_avg = env.e_v_x_avg_i
             env.e_v_y_avg = env.e_v_y_avg_i
-

@@ -9,6 +9,8 @@ class CassieStatePlotter:
 
     def capture_sample_for_plotting(self, include_stance=False, include_swing=False):
         env = self.env
+        if not env.both_impacts_has_occurred:
+            return None
         # torques = np.array([env.cassie_state.leftLeg.hipRollDrive.torque,
         #                     env.cassie_state.leftLeg.hipYawDrive.torque,
         #                     env.cassie_state.leftLeg.hipPitchDrive.torque,

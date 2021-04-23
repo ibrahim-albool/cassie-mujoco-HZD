@@ -32,10 +32,10 @@ class CassieHZD:
         # Kproll, Kdroll = 55.5,10.5
         # print("Kppitch,Kppitch: " + str([Kppitch,Kdpitch]))
 
-        env.u_st_hroll = Kproll * (env.phi - env.phi_desired) + Kdroll * (env.sim.qvel()[3] - env.phi_rate_desired)
+        env.u_st_hroll_p, env.u_st_hroll_d = Kproll * (env.phi - env.phi_desired), Kdroll * (env.sim.qvel()[3] - env.phi_rate_desired)
         # env.u_st_hroll_d = Kdroll * (env.sim.qvel()[3] - env.phi_rate_desired)
 
-        env.u_st_hpitch = Kppitch * (env.theta - env.theta_desired) + Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
+        env.u_st_hpitch_p, env.u_st_hpitch_d = Kppitch * (env.theta - env.theta_desired) , Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
         # env.u_st_hpitch_d = Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
 
         # print("e_theta = " + str(env.theta - env.theta_desired))
