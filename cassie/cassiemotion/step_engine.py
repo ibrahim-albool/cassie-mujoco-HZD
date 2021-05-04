@@ -33,14 +33,18 @@ class CassieControlEngine:
         self.trajectory.process_averages()
         self.step_proc.check_legs_impact()
         self.step_proc.process_pd_gains(pd_gains)
-        if env.counter == 0 and env.trigger_swinging or env.first_tick:
+        if env.counter == 0 and env.trigger_swinging and not env.robot_is_initializing or env.first_tick:
             # if env.first_tick:
-            # env.Kfp = np.array([-0.3, -0.5, -0.5, -0.5])
-            env.Kfp = np.array([0.1, 0., 0.1, 0.])
+            # env.Kfp = np.array([-0.05, -0.5, -1, -1.5])
+            # env.Kfp = np.array([-0.05, -0.5, -0, -0])
             self.hzd.periodic_process()
             self.trajectory.process_trajectories(alphas)
-        env.Kt = np.array([1.0, 1.0, -1.0, -3.5])
-        # env.Kt = np.array([0., 0., 0., 0.])
+            # print(env.left_leg_swinging)
+            # print(env.counter)
+            # from time import sleep as _sleep
+            # _sleep(2)
+
+        # env.Kt = np.array([80., 15., 0., 0.])
         self.hzd.instantaneous_process()
         self.trajectory.get_current_location()
 
@@ -49,11 +53,17 @@ class CassieControlEngine:
         #     print(env.ref_traj_sw_leg)
         env.first_tick = False
 
-        # env.D = np.array([45.0,35.0, 45.0,20.0,  20.0])
-        # env.Kfp = np.array([15.0, 6.0, 19.0, 2.0])
-        # env.Kt = np.array([9.0, 9.0, -6.39108513, -6.513])
-        env.D = np.array([15.0, 15.0, 15.0, 15., 5.0])
-        env.P = np.array([1200, 500, 1500., 1500., 200])
+        # initial gains:
+
+        # if env.both_impacts_has_occurred:
+        # env.P[4] = 200
+
+        # Stepping gains
+        # env.D = np.array([15.0, 15.0, 20.0, 15., 0])
+        # env.P = np.array([200, 500, 1500., 1500., 0])
+
+
+        # env.P = np.array([1200, 500, 1500., 1500., 200])
 
         # env.P[3] = 96.
         # env.D[3] = 12.
@@ -65,7 +75,7 @@ class CassieControlEngine:
 
         for _ in range(env.simrate):
             self.step_proc.step_simulation()
-        self.state_plotter.capture_sample_for_plotting(include_stance=False, include_swing=True)
+        self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=True)
 
         height = env.sim.qpos()[2]
 
@@ -98,17 +108,22 @@ class CassieControlEngine:
         # print(env.Kt)
 
         # this is for evaluation
-        if done:
-            env.countert +=1
-            done = False
-            if env.countert>5000:
-                env.countert = 0
-                done = True
-                print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
+        # if done:
+        #     env.countert += 1
+        #     done = False
+        #     if env.countert > 5000:
+        #         env.countert = 0
+        #         done = True
+        #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
 
-        # if done or hasattr(env, 'ref_traj_sw_leg_raw') and env.counter >= env.ref_traj_sw_leg_raw.shape[1] - 1:
-        #     self.state_plotter.plot_swing_trajectories(plot_roll=False, plot_yaw=False, plot_pitch=False, plot_knee=True)
-        #     self.state_plotter.plot_stance_trajectories(plot_roll=True, plot_pitch=True)
+        # if done or hasattr(env, 'ref_traj_sw_leg_raw') and env.counter == env.ref_traj_sw_leg_raw.shape[1] - 2:
+        #     self.state_plotter.plot_trajectories(plot_sw=True,
+        #                                          plot_st=False,
+        #                                          plot_orient=False,
+        #                                          plot_cycles=False,
+        #                                          plot_roll=True, plot_yaw=True,
+        #                                          plot_pitch=True, plot_knee=True)
+
 
         # if reward < 0.3:
         #     done = True

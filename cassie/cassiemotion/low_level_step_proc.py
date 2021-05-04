@@ -13,10 +13,19 @@ class CassieLowStepProcessor:
     def process_pd_gains(self, pd_gains):
         env = self.env
         # print(pd_gains.shape)
-        env.D = pd_gains[:5] * env.D_max
-        env.Kfp = pd_gains[5:9] * env.Kfp_gain + env.Kfp_offset
-        env.Kt = pd_gains[9:] * env.Kt_max
-        # env.D[2] *= 1.8
+
+        if env.robot_is_initializing:
+            env.Kt = np.array([500, 25, -1000, -25])
+            env.D = np.array([0, 15.0, 0.0, 25., 5])
+            env.P = np.array([0, 500, 0., 400., 20])
+        else:
+            env.D = pd_gains[:5] * env.D_max
+            env.Kfp = pd_gains[5:9] * env.Kfp_gain + env.Kfp_offset
+            env.Kt = pd_gains[9:] * env.Kt_max
+            env.D[4] = 0
+            env.P = np.array([2000, 1000, 1500., 1500., 0])
+            # env.D = np.array([35.0, 15.0, 25.0, 15., 0])
+            # env.Kt = np.array([500, 25, -1500, -15])
 
         # calculate the average of :
         # env.v_x_avg
@@ -70,6 +79,9 @@ class CassieLowStepProcessor:
         else:
             env.theta_fl = np.arcsin(sinp)
 
+        env.theta_fr += env.theta
+        env.theta_fl += env.theta
+
     # when foot is on the ground foot position = 0.005646181489023121
     # when force > 0.015 robot is stepping on it
     def check_legs_impact(self):
@@ -81,34 +93,61 @@ class CassieLowStepProcessor:
                 1 - env.impact_filter_alpha) * env.impact_left_filter_mmry
         right_filter_out = env.impact_filter_alpha * rightFootForce + (
                 1 - env.impact_filter_alpha) * env.impact_right_filter_mmry
-
-        if left_filter_out <= env.impact_filter_thrshld < env.impact_left_filter_mmry:
-            if env.trigger_swinging:
-                # env.left_leg_swinging = not env.left_leg_swinging
-                # env.counter = 0
-                env.go_on_sweet_heart = True
-            else:
-                if env.left_leg_swinging:
+        # print("left_filter_out, impact_left_filter_mmry: " + str(left_filter_out) + ", " + str(env.impact_left_filter_mmry))
+        if left_filter_out <= env.impact_filter_thrshld_heavy < env.impact_left_filter_mmry or \
+                left_filter_out <= env.impact_filter_thrshld_light < env.impact_left_filter_mmry:
+            if env.left_leg_swinging:
+                if env.trigger_swinging:
+                    # env.left_leg_swinging = not env.left_leg_swinging
+                    # env.counter = 0
+                    if not env.robot_is_initializing:
+                        env.end_of_step_impact_is_ready = True
+                        # print("Left end_of_step_impact_is_ready")
+                else:
                     env.trigger_swinging = True
             env.left_impacts_has_occurred = True
             env.both_impacts_has_occurred = env.left_impacts_has_occurred and env.right_impacts_has_occurred
+
+            # print("Left Leg Impact")
+            # print(env.two_legs_impacts_counter)
+            if env.both_impacts_has_occurred:
+                if env.two_legs_impacts_counter == 1:
+                    # env.left_impacts_has_occurred = False
+                    # env.right_impacts_has_occurred = False
+                    # env.both_impacts_has_occurred = False
+                    # env.trigger_swinging = True
+                    env.first_tick = True
+                env.two_legs_impacts_counter += 1
             # print("Left Leg Impact")
 
-        if right_filter_out <= env.impact_filter_thrshld < env.impact_right_filter_mmry:
-            if env.trigger_swinging:
-                # env.left_leg_swinging = not env.left_leg_swinging
-                # env.counter = 0
-                env.go_on_sweet_heart = True
-            else:
-                if not env.left_leg_swinging:
+        if right_filter_out <= env.impact_filter_thrshld_heavy < env.impact_right_filter_mmry or \
+                right_filter_out <= env.impact_filter_thrshld_light < env.impact_right_filter_mmry:
+            if not env.left_leg_swinging:
+                if env.trigger_swinging:
+                    # env.left_leg_swinging = not env.left_leg_swinging
+                    # env.counter = 0
+                    if not env.robot_is_initializing:
+                        env.end_of_step_impact_is_ready = True
+                        # print("Right end_of_step_impact_is_ready")
+                else:
                     env.trigger_swinging = True
                     # _sleep(2)
+            # print("Right Leg Impact")
             env.right_impacts_has_occurred = True
             env.both_impacts_has_occurred = env.left_impacts_has_occurred and env.right_impacts_has_occurred
+            if env.both_impacts_has_occurred:
+                if env.two_legs_impacts_counter < 1:
+                    # env.left_impacts_has_occurred = False
+                    # env.right_impacts_has_occurred = False
+                    # env.both_impacts_has_occurred = False
+                    # env.trigger_swinging = True
+                    env.first_tick = True
+                    # env.P[4] = 10
+                env.two_legs_impacts_counter += 1
             # print("Right Leg Impact")
             # _sleep(2)
-
-
+        if env.two_legs_impacts_counter > 1 and env.sim.time() > 0.61:
+            env.robot_is_initializing = False
 
         env.impact_left_filter_mmry = left_filter_out
         env.impact_right_filter_mmry = right_filter_out
@@ -131,10 +170,6 @@ class CassieLowStepProcessor:
         # print("D: " + str(env.D))
 
         if env.left_leg_swinging:
-            env.u.rightLeg.motorPd.pGain[4] = 0
-            env.u.rightLeg.motorPd.dGain[4] = 0
-            env.u.leftLeg.motorPd.pGain[4] = 0
-            env.u.leftLeg.motorPd.dGain[4] = 0
             env.u.leftLeg.motorPd.torque[4] = env.gamma_sw_foot
 
             for i in range(4):
@@ -144,16 +179,14 @@ class CassieLowStepProcessor:
                 env.u.rightLeg.motorPd.pTarget[i] = env.ref_traj_st_leg[i]
                 env.u.rightLeg.motorPd.dTarget[i] = env.ref_traj_st_leg[i + 4]
 
-            env.u.rightLeg.motorPd.pTarget[0] += env.u_st_hroll_p
-            env.u.rightLeg.motorPd.dTarget[0] += env.u_st_hroll_d
-            env.u.rightLeg.motorPd.pTarget[2] += env.u_st_hpitch_p
-            env.u.rightLeg.motorPd.dTarget[2] += env.u_st_hpitch_d
+            env.u.rightLeg.motorPd.pGain[0] = 0.
+            env.u.rightLeg.motorPd.dGain[0] = 0.
+            env.u.rightLeg.motorPd.pGain[2] = 0.
+            env.u.rightLeg.motorPd.dGain[2] = 0.
+            env.u.rightLeg.motorPd.torque[0] = env.u_st_hroll
+            env.u.rightLeg.motorPd.torque[2] = env.u_st_hpitch
 
         else:
-            env.u.leftLeg.motorPd.pGain[4] = 0
-            env.u.leftLeg.motorPd.dGain[4] = 0
-            env.u.rightLeg.motorPd.pGain[4] = 0
-            env.u.rightLeg.motorPd.dGain[4] = 0
             env.u.rightLeg.motorPd.torque[4] = env.gamma_sw_foot
 
             for i in range(4):
@@ -163,11 +196,18 @@ class CassieLowStepProcessor:
                 env.u.leftLeg.motorPd.pTarget[i] = env.ref_traj_st_leg[i]  # env.end_traj_sw_leg[i] #
                 env.u.leftLeg.motorPd.dTarget[i] = env.ref_traj_st_leg[i + 4]  # 0. #
 
-            env.u.leftLeg.motorPd.pTarget[0] += env.u_st_hroll_p
-            env.u.leftLeg.motorPd.dTarget[0] += env.u_st_hroll_d
-            env.u.leftLeg.motorPd.pTarget[2] += env.u_st_hpitch_p
-            env.u.leftLeg.motorPd.dTarget[2] += env.u_st_hpitch_d
+            env.u.leftLeg.motorPd.pGain[0] = 0.
+            env.u.leftLeg.motorPd.dGain[0] = 0.
+            env.u.leftLeg.motorPd.pGain[2] = 0.
+            env.u.leftLeg.motorPd.dGain[2] = 0.
+            env.u.leftLeg.motorPd.torque[0] = env.u_st_hroll
+            env.u.leftLeg.motorPd.torque[2] = env.u_st_hpitch
 
+        if env.robot_is_initializing:
+            env.u.rightLeg.motorPd.torque[4] = 0
+            env.u.leftLeg.motorPd.torque[4] = 0
+            env.u.leftLeg.motorPd.pTarget[4] = env.foot_init_pos
+            env.u.rightLeg.motorPd.pTarget[4] = env.foot_init_pos
         env.cassie_state = env.sim.step_pd(env.u)
         # print("knee right pos, vel: " + str([env.u.rightLeg.motorPd.pTarget[3], env.u.rightLeg.motorPd.dTarget[3], qpos[8][0]]))
 

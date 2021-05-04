@@ -15,8 +15,19 @@ class CassieInitializer:
         env.qpos_init = np.array(env.sim.qpos())
         env.qvel_init = np.array(env.sim.qvel())
 
+        #Roll
         env.qpos_init[7] = -0.0325
         env.qpos_init[21] = 0.0325
+        # #Knee
+        # env.qpos_init[14] = -1.335
+        # env.qpos_init[28] = -1.335
+
+        # env.qpos_init[2] = 1.005
+        # print("pelvis z " + str(env.qpos_init[2]))
+
+        #Feet
+        # env.qpos_init[20] = -1.0
+        # env.qpos_init[34] = -1.0
 
         # env.qpos_init = np.array([0.00000000e+00, -2.59340312e-02, 1.02381778e+00, 9.99719679e-01,#3
         #                           -4.99183731e-03, 1.94684230e-02, 1.24493800e-02, -0.0325, #7
@@ -112,19 +123,19 @@ class CassieInitializer:
         # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
         env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])
         # env.D_max = np.array([25.0, 25.0, 32.0, 25.0, 20.0])
-        env.D_max = np.array([55.0, 55.0, 55.0, 45.0, 20.0])
+        env.D_max = np.array([40.0, 40.0, 40.0, 40.0, 20.0])
 
         # Kpx:-, Kdx:-/+, Kpy:-, Kdy:-/+
         env.Kfp = np.array([-0.3, -0.5, -0.5, -0.5])
         # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
-        env.Kfp_gain = np.array([-2.0, 2.5, -2.0, 2.5])
-        env.Kfp_offset = np.array([0.0, -2.0, 0.0, -2.0])
+        env.Kfp_gain = np.array([-10.0, -10., -10.0, -10])
+        env.Kfp_offset = np.array([0.0, 0., 0.0, 2.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
-        env.Kt = np.array([1.0, 1.0, -1.0, -3.5])
+        env.Kt = np.array([500, 25, -1500, -15])
         # env.Kt_max = np.array([5.0, 2.5, -5.0, -2.5])
         # env.Kt_max = np.array([120.0, 55.0, -120.0, -55.0])
-        env.Kt_max = np.array([10.0, 10.0, -10.0, -10.0])
+        env.Kt_max = np.array([3000.0, 40.0, -3000.0, -40.0])
 
         env.delta_sw_hpitch = 0.
         env.delta_sw_hroll = 0.
@@ -177,8 +188,10 @@ class CassieInitializer:
 
 
 
-        env.impact_filter_alpha = 0.015
-        env.impact_filter_thrshld = -80.
+        # env.impact_filter_alpha = 0.015
+        env.impact_filter_alpha = 0.6
+        env.impact_filter_thrshld_heavy = -80.
+        env.impact_filter_thrshld_light = -30.
         env.impact_left_filter_mmry = 0.
         env.impact_right_filter_mmry = 0.
 
@@ -265,10 +278,10 @@ class CassieInitializer:
 
         # env.cntt_ = 0
         # env.trajectories = np.zeros((12, 350))
-        env.trajectories_sw = np.zeros((12, 2000))
-        env.trajectories_sw_cnt = 0
+        env.trajectories_sw = np.zeros((12, 350))
+        env.trajectories_cnt = 0
 
-        env.trajectories_sw_ref = np.zeros((8, 2000))
+        env.trajectories_sw_ref = np.zeros((8, 350))
 
         #left  roll,
         #      pitch,
@@ -278,14 +291,19 @@ class CassieInitializer:
         #      pitch_rate,
         #right roll_rate,
         #      pitch_rate
-        env.trajectories_st = np.zeros((8, 350))
-        env.trajectories_st_cnt = 0
+        env.trajectories_st = np.zeros((12, 350))
+        env.trajectories_st_ref = np.zeros((8, 350))
+        env.trajectories_orient = np.zeros((10, 350))
 
-        env.go_on_sweet_heart = False
+        env.two_legs_impacts_counter = 0
+        env.end_of_step_impact_is_ready = False
         env.both_impacts_has_occurred = False
         env.left_impacts_has_occurred = False
         env.right_impacts_has_occurred = False
 
+        env.robot_is_initializing = True
+        env.foot_init_pos = -1.87
+        # env.foot_init_pos = -1.92
 
     def reset(self):
         env = self.env
@@ -310,16 +328,23 @@ class CassieInitializer:
         env.trigger_swinging = False
 
         # env.trajectories = np.zeros((12, 350))
-        env.trajectories_sw = np.zeros((12, 2000))
-        env.trajectories_sw_ref = np.zeros((8, 2000))
-        env.trajectories_st = np.zeros((8, 350))
-        env.trajectories_st_cnt = 0
-        env.trajectories_sw_cnt = 0
+        env.trajectories_sw = np.zeros((12, 350))
+        env.trajectories_sw_ref = np.zeros((8, 350))
+        env.trajectories_st = np.zeros((12, 350))
+        env.trajectories_st_ref = np.zeros((8, 350))
+        env.trajectories_orient = np.zeros((10, 350))
+        env.trajectories_cnt = 0
 
-        env.go_on_sweet_heart = False
+        env.two_legs_impacts_counter = 0
+        env.end_of_step_impact_is_ready = False
         env.both_impacts_has_occurred = False
         env.left_impacts_has_occurred = False
         env.right_impacts_has_occurred = False
+
+        env.robot_is_initializing = True
+
+        env.impact_left_filter_mmry = 0.
+        env.impact_right_filter_mmry = 0.
 
         env.ref_traj_st_leg = np.zeros((8,))
 
@@ -406,17 +431,18 @@ class CassieInitializer:
         #     env.v_x_desired = 0.
         #     env.v_y_desired = np.random.uniform(-0.3, 0.3)
 
-        # env.v_x_desired = 0.
+        # env.v_x_desired = np.random.uniform(-0.5, 1.0)
         # env.v_y_desired = 0.
 
         # print("Robot state is reset")
         #if the robot is moving to the left, the first step is the left one
-        env.left_leg_swinging = env.v_y_desired > 0
+        # env.left_leg_swinging = env.v_y_desired > 0
+        env.left_leg_swinging = False
         # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
         env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])
         env.Kfp = np.array([-0.3, -0.5, -0.5, -0.5])
         # env.Kt = np.array([0.5, 0.1, -0.5, -0.1])
-        env.Kt = np.array([1.0, 1.0, -1.0, -3.5])
+        env.Kt = np.array([500, 25, -1500, -15])
 
         env.v_x_avg = 0.
         env.v_y_avg = 0.
