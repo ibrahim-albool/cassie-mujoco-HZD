@@ -63,8 +63,8 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        #env.action_space = np.zeros(45)
-        env.action_space = np.zeros(29)
+        env.action_space = np.zeros(45)
+        #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
 
@@ -75,6 +75,7 @@ class CassieInitializer:
         env.time = 0  # number of time steps in current episode
         # env.phase = 0  # portion of the phase the robot is in
         env.counter = 0  # number of phase cycles completed in episode
+        env.step_length = 350
 
         # NOTE: a reference trajectory represents ONE phase cycle
         # env.phaselen = floor(len(env.trajectory) / env.simrate) - 1
@@ -186,6 +187,15 @@ class CassieInitializer:
         # yaw
         env.psi = 0.
 
+
+        taw_step = 0.001 / (env.step_time - 0.001)
+        taw = np.arange(0, 1.0005, taw_step).reshape(-1, 1)
+
+        taws = np.power(1.0 - taw, np.arange(5, -1, -1)) * np.power(taw, np.arange(6))
+        taws *= np.array([1.0, 5, 10.0, 10.0, 5.0, 1.0])
+        # max_values = np.array([1., 0.4096, 0.3456, 0.3456, 0.4096, 1.])
+        # taws = taws.reshape(-1, 1)
+        env.taws = np.transpose(taws)
 
 
         # env.impact_filter_alpha = 0.015

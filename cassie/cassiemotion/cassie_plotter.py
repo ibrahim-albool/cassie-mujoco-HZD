@@ -32,7 +32,7 @@ class CassieStatePlotter:
                 env.trajectories_sw[0:4, env.trajectories_cnt:env.trajectories_cnt + 1] = qpos[5:-1]
                 env.trajectories_sw[4:8, env.trajectories_cnt:env.trajectories_cnt + 1] = qvel[5:-1]
                 env.trajectories_sw[8:12, env.trajectories_cnt:env.trajectories_cnt + 1] = torques[5:-1]
-            env.trajectories_sw_ref[:, env.trajectories_cnt:env.trajectories_cnt + 1] = env.ref_traj_sw_leg_raw[:,
+            env.trajectories_sw_ref[:, env.trajectories_cnt:env.trajectories_cnt + 1] = env.ref_traj_sw_leg[:,
                                                                                               env.counter:env.counter + 1]
         if include_stance:
             if not env.left_leg_swinging:
@@ -43,7 +43,7 @@ class CassieStatePlotter:
                 env.trajectories_st[0:4, env.trajectories_cnt:env.trajectories_cnt + 1] = qpos[5:-1]
                 env.trajectories_st[4:8, env.trajectories_cnt:env.trajectories_cnt + 1] = qvel[5:-1]
                 env.trajectories_st[8:12, env.trajectories_cnt:env.trajectories_cnt + 1] = torques[5:-1]
-            env.trajectories_st_ref[:, env.trajectories_cnt:env.trajectories_cnt + 1] = env.ref_traj_st_leg_raw[:,
+            env.trajectories_st_ref[:, env.trajectories_cnt:env.trajectories_cnt + 1] = env.ref_traj_st_leg[:,
                                                                                             env.counter:env.counter + 1]
             # print(qpos[5])
         if include_orientation:
