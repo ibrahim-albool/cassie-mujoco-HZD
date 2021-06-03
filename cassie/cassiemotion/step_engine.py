@@ -79,7 +79,7 @@ class CassieControlEngine:
 
         for _ in range(env.simrate):
             self.step_proc.step_simulation()
-        # self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=True)
+        self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
 
         height = env.sim.qpos()[2]
 
@@ -120,13 +120,13 @@ class CassieControlEngine:
         #         done = True
         #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
 
-        # if done or hasattr(env, 'ref_traj_sw_leg_raw') and env.counter == env.ref_traj_sw_leg_raw.shape[1] - 2:
-        #     self.state_plotter.plot_trajectories(plot_sw=True,
-        #                                          plot_st=False,
-        #                                          plot_orient=False,
-        #                                          plot_cycles=False,
-        #                                          plot_roll=True, plot_yaw=True,
-        #                                          plot_pitch=True, plot_knee=True)
+        if done or env.counter == 348:
+            self.state_plotter.plot_trajectories(plot_sw=True,
+                                                 plot_st=True,
+                                                 plot_orient=False,
+                                                 plot_cycles=False,
+                                                 plot_roll=True, plot_yaw=True,
+                                                 plot_pitch=True, plot_knee=True)
 
 
         # if reward < 0.3:

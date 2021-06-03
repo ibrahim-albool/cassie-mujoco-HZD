@@ -32,8 +32,7 @@ class CassieStatePlotter:
                 env.trajectories_sw[0:4, env.trajectories_cnt:env.trajectories_cnt + 1] = qpos[5:-1]
                 env.trajectories_sw[4:8, env.trajectories_cnt:env.trajectories_cnt + 1] = qvel[5:-1]
                 env.trajectories_sw[8:12, env.trajectories_cnt:env.trajectories_cnt + 1] = torques[5:-1]
-            env.trajectories_sw_ref[:, env.trajectories_cnt:env.trajectories_cnt + 1] = env.ref_traj_sw_leg[:,
-                                                                                              env.counter:env.counter + 1]
+            env.trajectories_sw_ref[:, env.trajectories_cnt] = env.ref_traj_sw_leg
         if include_stance:
             if not env.left_leg_swinging:
                 env.trajectories_st[0:4, env.trajectories_cnt:env.trajectories_cnt + 1] = qpos[:4]
@@ -43,8 +42,7 @@ class CassieStatePlotter:
                 env.trajectories_st[0:4, env.trajectories_cnt:env.trajectories_cnt + 1] = qpos[5:-1]
                 env.trajectories_st[4:8, env.trajectories_cnt:env.trajectories_cnt + 1] = qvel[5:-1]
                 env.trajectories_st[8:12, env.trajectories_cnt:env.trajectories_cnt + 1] = torques[5:-1]
-            env.trajectories_st_ref[:, env.trajectories_cnt:env.trajectories_cnt + 1] = env.ref_traj_st_leg[:,
-                                                                                            env.counter:env.counter + 1]
+            env.trajectories_st_ref[:, env.trajectories_cnt] = env.ref_traj_st_leg
             # print(qpos[5])
         if include_orientation:
             env.trajectories_orient[0, env.trajectories_cnt:env.trajectories_cnt + 1] = env.phi
@@ -151,12 +149,12 @@ class CassieStatePlotter:
             plt.figure('Roll Stance Curves')
             plt.subplot(311)
             plt.title(leg + ' Roll Position Plot')
-            # plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[0, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[0, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[0, :-2])
 
             plt.subplot(312)
             plt.title(leg + ' Roll Velocity Plot')
-            # plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[0, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[0, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[4, :-2])
 
             plt.subplot(313)
@@ -168,12 +166,12 @@ class CassieStatePlotter:
             plt.figure('Yaw Stance Curves')
             plt.subplot(311)
             plt.title(leg + ' Yaw Position Plot')
-            # plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[0, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[0, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[1, :-2])
 
             plt.subplot(312)
             plt.title(leg + ' Yaw Velocity Plot')
-            # plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[0, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[0, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[5, :-2])
 
             plt.subplot(313)
@@ -185,12 +183,12 @@ class CassieStatePlotter:
             plt.figure('Pitch Stance Curves')
             plt.subplot(311)
             plt.title(leg + ' Pitch Position Plot')
-            # plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[2, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[2, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[2, :-2])
 
             plt.subplot(312)
             plt.title(leg + ' Pitch Velocity Plot')
-            # plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[2, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[2, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[6, :-2])
 
             plt.subplot(313)
@@ -202,11 +200,11 @@ class CassieStatePlotter:
             plt.figure('Knee Stance Curves')
             plt.subplot(311)
             plt.title(leg + ' Knee Position Plot')
-            # plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[3, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[3, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[3, :-2])
             plt.subplot(312)
             plt.title(leg + ' Knee Velocity Plot')
-            # plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[3, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[3, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[7, :-2])
             plt.subplot(313)
             plt.title(leg + ' Knee Torque Plot')

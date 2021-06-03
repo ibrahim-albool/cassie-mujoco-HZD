@@ -60,12 +60,12 @@ class CassieTrajectory:
             # env.start_traj_sw_leg[[0, 2]] = qpos[[0, 2]]
             env.start_traj_sw_leg[:4] = qpos[:4]
             env.start_traj_sw_leg[4:] = qvel[:4]
-            env.start_traj_st_leg[[1, 3]] = env.end_traj_sw_leg[[1, 3]]
+            env.start_traj_st_leg[:4] = env.end_traj_sw_leg[:4]
             env.end_traj_sw_leg[:4] = self.right_to_left_transform(qpos[5:-1])
             env.end_traj_sw_leg[4:] = qvel[5:-1]
         env.start_traj_st_leg[4:, 0] = 0.
         env.end_traj_st_leg[4:, 0] = 0.
-        env.ref_traj_st_leg = np.copy(env.start_traj_st_leg)
+        env.ref_traj_st_leg = np.copy(env.start_traj_st_leg[:, 0])
         # print("qpos: " + str(env.start_traj_sw_leg[:4]))
         # print("start traj: " + str(env.start_traj_sw_leg))
         # print("end traj: " + str(env.end_traj_sw_leg))
