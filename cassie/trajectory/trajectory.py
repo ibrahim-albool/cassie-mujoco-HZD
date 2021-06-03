@@ -209,7 +209,7 @@ class CassieTrajectory:
             #                          env.joints_lower_limit[5:-1].reshape(-1, 1),
             #                          env.joints_upper_limit[5:-1].reshape(-1, 1))
 
-        alphas[4:, 1:5] = 2 * env.max_joint_speed - env.max_joint_speed
+        alphas[4:, 1:5] = alphas[4:, 1:5] * 2 * env.max_joint_speed - env.max_joint_speed
         # print("roll alphas: " + str(alphas[0]))
         # print("yaw alphas: " + str(alphas[1]))
         # print("pitch alphas: " + str(alphas[2]))

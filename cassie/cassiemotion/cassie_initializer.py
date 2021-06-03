@@ -107,7 +107,7 @@ class CassieInitializer:
         env.joints_upper_limit = np.array([0.01, 0.1, 1.42, -0.609, -0.454, 0.075, 0., 1.42, -0.609, -0.454])
         env.joints_lower_limit = np.array([-0.075, 0., 0., -2.9, -2.51, -0.01, -0.1, 0., -2.9, -2.51])
         env.alpha1_margin = np.array([0.02, 0.1, 0.1, 0.])
-        env.max_joint_speed = np.array([15., 10., 30., 50.]).reshape(-1, 1)
+        env.max_joint_speed = np.array([15., 10., 15., 15.]).reshape(-1, 1)
         # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51, -0.401, -0.418, -0.899, -2.9, -2.51]).reshape(-1,1)
         # env.joint_gain = np.array([0.671, 0.836, 2.319, 2.291, 2.056, 0.671, 0.836, 2.319, 2.291, 2.056]).reshape(-1,1)
         env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)
