@@ -20,7 +20,7 @@ class CassieControlEngine:
     def processStep(self, action):
         env = self.env
         # print("min,max actions: " + str(np.max(action)) + ", " + str(np.min(action)))
-        action = np.random.rand(45)
+        # action = np.random.rand(45)
         action = np.clip(action, 0., 1.)
         alphas = action[:32]
         pd_gains = action[32:]
@@ -38,16 +38,19 @@ class CassieControlEngine:
             # if env.first_tick:
             # env.Kfp = np.array([-0.05, -0.5, -1, -1.5])
             # env.Kfp = np.array([-0.05, -0.5, -0, -0])
-            self.hzd.periodic_process()
+            # self.hzd.periodic_process()
             self.trajectory.process_trajectories()
             # print(env.left_leg_swinging)
             # print(env.counter)
             # from time import sleep as _sleep
             # _sleep(2)
+        if env.counter == 174:
+            self.process_periodic_hzd()
 
         # env.Kt = np.array([80., 15., 0., 0.])
         self.hzd.instantaneous_process()
         self.trajectory.get_current_location(alphas)
+
 
         # print("trigger_swinging, counter, swng_leg: " + str([env.trigger_swinging, env.counter, env.left_leg_swinging]))
         # if env.first_tick:
@@ -109,13 +112,13 @@ class CassieControlEngine:
         # print(env.Kt)
 
         # this is for evaluation
-        if done:
-            env.countert += 1
-            done = False
-            if env.countert > 5000:
-                env.countert = 0
-                done = True
-                print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
+        # if done:
+        #     env.countert += 1
+        #     done = False
+        #     if env.countert > 5000:
+        #         env.countert = 0
+        #         done = True
+        #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
 
         # if done or hasattr(env, 'ref_traj_sw_leg_raw') and env.counter == env.ref_traj_sw_leg_raw.shape[1] - 2:
         #     self.state_plotter.plot_trajectories(plot_sw=True,
@@ -198,4 +201,14 @@ class CassieControlEngine:
 
         return states
 
-
+    def process_periodic_hzd(self):
+        env = self.env
+        self.hzd.periodic_process()
+        env.end_traj_sw_leg[:4] += np.array([env.delta_sw_hroll,
+                                             0.,
+                                             env.delta_sw_hpitch,
+                                             0.]).reshape(4, 1)
+        if env.left_leg_swinging:
+            env.end_traj_sw_leg[:4] = self.trajectory.clip_left_joint_position(env.end_traj_sw_leg[:4])
+        else:
+            env.end_traj_sw_leg[:4] = self.trajectory.clip_right_joint_position(env.end_traj_sw_leg[:4])

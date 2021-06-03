@@ -38,12 +38,10 @@ class CassieTrajectory:
             # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
             # env.start_traj_sw_leg[[0, 2]] = qpos[[5, 7]]
             env.start_traj_sw_leg[:4] = qpos[5:-1]
+            env.start_traj_sw_leg[4:] = qvel[5:-1]
             env.start_traj_st_leg[:4] = env.end_traj_sw_leg[:4]
-            env.end_traj_sw_leg[:4] = qpos[:4] + np.array([env.delta_sw_hroll,
-                                                           0.,
-                                                           env.delta_sw_hpitch,
-                                                           0.]).reshape(4, 1)
-            env.end_traj_sw_leg[:4] = self.left_to_right_transform(env.end_traj_sw_leg[:4])
+            env.end_traj_sw_leg[:4] = self.left_to_right_transform(qpos[:4])
+            env.end_traj_sw_leg[4:] = qvel[:4]
         else:
             # the first execution
             if not env.both_impacts_has_occurred:
@@ -60,13 +58,11 @@ class CassieTrajectory:
                 return None
             # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
             # env.start_traj_sw_leg[[0, 2]] = qpos[[0, 2]]
-            env.start_traj_sw_leg[0:4] = qpos[0:4]
+            env.start_traj_sw_leg[:4] = qpos[:4]
+            env.start_traj_sw_leg[4:] = qvel[:4]
             env.start_traj_st_leg[[1, 3]] = env.end_traj_sw_leg[[1, 3]]
-            env.end_traj_sw_leg[:4] = qpos[5:-1] + np.array([env.delta_sw_hroll,
-                                                             0.,
-                                                             env.delta_sw_hpitch,
-                                                             0.]).reshape(4, 1)
-            env.end_traj_sw_leg[:4] = self.right_to_left_transform(env.end_traj_sw_leg[:4])
+            env.end_traj_sw_leg[:4] = self.right_to_left_transform(qpos[5:-1])
+            env.end_traj_sw_leg[4:] = qvel[5:-1]
         env.start_traj_st_leg[4:, 0] = 0.
         env.end_traj_st_leg[4:, 0] = 0.
         env.ref_traj_st_leg = np.copy(env.start_traj_st_leg)
@@ -219,26 +215,30 @@ class CassieTrajectory:
         # print("knee alphas: " + str(alphas[3]))
 
     def right_to_left_transform(self, right):
-        env = self.env
-        alpha_5_upper = np.copy(env.joints_upper_limit[5:-1].reshape(-1, 1))
-        alpha_5_upper[2, 0] = 0.8
-        left = np.clip(right, env.joints_lower_limit[5:-1].reshape(-1, 1), alpha_5_upper)
+        left = self.clip_right_joint_position(right)
         left[0] -= 0.065
         # Ignore the symmetry in Yaw and set the next location to zero
         left[1] = 0.
-
         return left
 
     def left_to_right_transform(self, left):
-        env = self.env
-        alpha_5_upper = np.copy(env.joints_upper_limit[5:-1].reshape(-1, 1))
-        alpha_5_upper[2, 0] = 0.8
-        right = np.clip(left, env.joints_lower_limit[:4].reshape(-1, 1), alpha_5_upper)
+        right = self.clip_left_joint_position(left)
         right[0] += 0.065
         # Ignore the symmetry in Yaw and set the next location to zero
         right[1] = 0.
-
         return right
+
+    def clip_right_joint_position(self, right):
+        env = self.env
+        alpha_5_upper = np.copy(env.joints_upper_limit[5:-1].reshape(-1, 1))
+        alpha_5_upper[2, 0] = 0.8
+        return np.clip(right, env.joints_lower_limit[5:-1].reshape(-1, 1), alpha_5_upper)
+
+    def clip_left_joint_position(self, left):
+        env = self.env
+        alpha_5_upper = np.copy(env.joints_upper_limit[:4].reshape(-1, 1))
+        alpha_5_upper[2, 0] = 0.8
+        return np.clip(left, env.joints_lower_limit[:4].reshape(-1, 1), alpha_5_upper)
 
     def process_averages(self):
         env = self.env

@@ -431,7 +431,6 @@ class CassieInitializer:
             env.sim.set_body_ipos(env.default_ipos)
 
 
-
         env.cassie_state = env.sim.step_pd(env.u)
         # env.cassie_state, env.u_ = env.sim.step_pd_(env.u)
         # if np.random.rand() > 0.4:
@@ -447,7 +446,16 @@ class CassieInitializer:
         # print("Robot state is reset")
         #if the robot is moving to the left, the first step is the left one
         # env.left_leg_swinging = env.v_y_desired > 0
+
+        env.start_traj_sw_leg = np.zeros((8, 1))
+        env.end_traj_sw_leg = np.zeros((8, 1))
+        env.start_traj_st_leg = np.zeros((8, 1))
+        env.end_traj_st_leg = np.zeros((8, 1))
         env.left_leg_swinging = False
+
+        env.ref_traj_sw_leg = np.zeros((8,))
+        env.ref_traj_st_leg = np.zeros((8,))
+
         # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
         env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])
         env.Kfp = np.array([-0.3, -0.5, -0.5, -0.5])
