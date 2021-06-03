@@ -63,7 +63,7 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(45)
+        env.action_space = np.zeros(47)
         #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
@@ -134,9 +134,11 @@ class CassieInitializer:
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
         env.Kt = np.array([500, 25, -1500, -15])
+        env.Ktt = np.array([800, 800])
         # env.Kt_max = np.array([5.0, 2.5, -5.0, -2.5])
         # env.Kt_max = np.array([120.0, 55.0, -120.0, -55.0])
         env.Kt_max = np.array([3000.0, 40.0, -3000.0, -40.0])
+        env.Ktt_max = np.array([3000.0, 3000.0])
 
         env.delta_sw_hpitch = 0.
         env.delta_sw_hroll = 0.

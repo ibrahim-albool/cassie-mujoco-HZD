@@ -26,6 +26,8 @@ class CassieHZD:
     def instantaneous_process(self):
         env = self.env
         Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
+        Kr_x, Kr_y = env.Ktt
+
         qpos = np.copy(env.sim.qpos())
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
@@ -45,13 +47,13 @@ class CassieHZD:
         env.r_x = r_x
         env.r_y = r_y
 
-        env.u_st_hroll *= 1.0
-        env.u_st_hpitch *= 1.
+        # env.u_st_hroll *= 1.0
+        # env.u_st_hpitch *= 1.
 
         # env.u_st_hroll += r_y * Kproll*0.5
         # env.u_st_hpitch += r_x * Kppitch*-1.
-        env.u_st_hroll += r_y * 800.
-        env.u_st_hpitch += r_x * 800.
+        env.u_st_hroll += r_y * Kr_y
+        env.u_st_hpitch += r_x * Kr_x
 
 
         # print("e_theta = " + str(env.theta - env.theta_desired))
