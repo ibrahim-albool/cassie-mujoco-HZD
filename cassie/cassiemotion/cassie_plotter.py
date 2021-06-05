@@ -42,7 +42,7 @@ class CassieStatePlotter:
                 env.trajectories_st[0:4, env.trajectories_cnt:env.trajectories_cnt + 1] = qpos[5:-1]
                 env.trajectories_st[4:8, env.trajectories_cnt:env.trajectories_cnt + 1] = qvel[5:-1]
                 env.trajectories_st[8:12, env.trajectories_cnt:env.trajectories_cnt + 1] = torques[5:-1]
-            env.trajectories_st_ref[:, env.trajectories_cnt] = env.ref_traj_st_leg
+            env.trajectories_st_ref[[1, 3, 5, 7], env.trajectories_cnt] = env.ref_traj_st_leg
             # print(qpos[5])
         if include_orientation:
             env.trajectories_orient[0, env.trajectories_cnt:env.trajectories_cnt + 1] = env.phi
