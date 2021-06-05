@@ -11,15 +11,11 @@ class CassieTrajectory:
     def process_trajectories(self):
         env = self.env
         qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]
-        qvel = np.copy(env.sim.qvel()).reshape(-1, 1)[env.vel_idx]
-        # print(qpos[2])
-        # print(qpos[3])
-        # print("theta: " + str(env.theta))
         if not env.left_leg_swinging:
             # the first execution
             if not env.both_impacts_has_occurred:
-                env.end_traj_st_leg[:4] = qpos[5:-1]
-                env.end_traj_sw_leg[:4] = qpos[:4]
+                env.end_traj_st_leg = qpos[[6, 8]]
+                env.end_traj_sw_leg = qpos[:4]
                 # print("both_impacts_has_occurred")
                 return None
             # at first impact feed with the desired Cassie pose
@@ -29,84 +25,82 @@ class CassieTrajectory:
                 # qpos[8] = -1.335
                 qpos[3] = -1.28
                 qpos[8] = -1.28
-                env.end_traj_st_leg[:4] = qpos[5:-1]
-                env.end_traj_sw_leg[:4] = qpos[:4]
+                env.end_traj_st_leg = qpos[[6, 8]]
+                env.end_traj_sw_leg = qpos[:4]
                 # print("robot_is_initializing")
                 # env.impact_filter_alpha = 0.6
                 return None
             # print("go")
             # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
             # env.start_traj_sw_leg[[0, 2]] = qpos[[5, 7]]
-            env.start_traj_sw_leg[:4] = qpos[5:-1]
-            env.start_traj_sw_leg[4:] = qvel[5:-1]
-            env.start_traj_st_leg[:4] = env.end_traj_sw_leg[:4]
-            env.end_traj_sw_leg[:4] = self.left_to_right_transform(qpos[:4])
-            env.end_traj_sw_leg[4:] = qvel[:4]
+            env.start_traj_sw_leg = qpos[5:-1]
+            env.start_traj_st_leg = env.end_traj_sw_leg[[1, 3]]
+            env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4])
+            env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1])[[1, 3]]
         else:
             # the first execution
             if not env.both_impacts_has_occurred:
-                env.end_traj_st_leg[:4] = qpos[:4]
-                env.end_traj_sw_leg[:4] = qpos[5:-1]
+                env.end_traj_st_leg = qpos[[1, 3]]
+                env.end_traj_sw_leg = qpos[5:-1]
                 return None
             # at first impact feed with the desired Cassie pose
             elif env.robot_is_initializing:
                 # knee
                 qpos[3] = -1.28
                 qpos[8] = -1.28
-                env.end_traj_st_leg[:4] = qpos[:4]
-                env.end_traj_sw_leg[:4] = qpos[5:-1]
+                env.end_traj_st_leg = qpos[[1, 3]]
+                env.end_traj_sw_leg = qpos[5:-1]
                 return None
+            # print("go")
             # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
             # env.start_traj_sw_leg[[0, 2]] = qpos[[0, 2]]
-            env.start_traj_sw_leg[:4] = qpos[:4]
-            env.start_traj_sw_leg[4:] = qvel[:4]
-            env.start_traj_st_leg[:4] = env.end_traj_sw_leg[:4]
-            env.end_traj_sw_leg[:4] = self.right_to_left_transform(qpos[5:-1])
-            env.end_traj_sw_leg[4:] = qvel[5:-1]
-        env.start_traj_st_leg[4:, 0] = 0.
-        env.end_traj_st_leg[4:, 0] = 0.
-        env.ref_traj_st_leg = np.copy(env.start_traj_st_leg[:, 0])
-        # print("qpos: " + str(env.start_traj_sw_leg[:4]))
-        # print("start traj: " + str(env.start_traj_sw_leg))
-        # print("end traj: " + str(env.end_traj_sw_leg))
-
-        # print("taw taws: " + str([taw,taws]))
-        # print("taw : " + str(taw))
+            env.start_traj_sw_leg = qpos[:4]
+            env.start_traj_st_leg = env.end_traj_sw_leg[[1, 3]]
+            env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1])
+            env.end_traj_st_leg = self.left_to_right_transform(qpos[:4])[[1, 3]]
 
     # Generates speed and position trajectories basically for all the motors of the swinging leg except for the ankle's motor.
     # The function also generates the trajectory for the hip motors (roll and pitch) of the stance leg in the reverse direction
     # of the swing leg.
-    def get_current_location(self, alphas_sw):
+    def get_current_location(self, alphas):
         env = self.env
+        qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]
         # if env.foot_rest_counter < 100.:
         #     env.foot_rest_counter += 1.
         #     env.counter = 0
         # else:
         #     env.foot_rest_counter = 0.
         if env.robot_is_initializing:
-            env.ref_traj_sw_leg = env.end_traj_st_leg[:, 0]
-            env.ref_traj_st_leg = env.end_traj_sw_leg[:, 0]
+            if not env.left_leg_swinging:
+                env.ref_traj_sw_leg[[0, 2]] = qpos[[5, 7], 0]
+            else:
+                env.ref_traj_sw_leg[[0, 2]] = qpos[[0, 2], 0]
+            env.ref_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[:, 0]
+            env.ref_traj_st_leg[:2] = env.end_traj_sw_leg[[1, 3], 0]
             return None
 
         # process alphas : ----------------------------
-        alphas_sw = alphas_sw.reshape(8, -1)
+        alphas = alphas.reshape(6, -1)
         # alphas 8x4
-        # first four rows are for position
+        # first four rows are for position sw
         # 1) Roll (different configuration)
         # 2) Yaw  (different configuration)
         # 3) Pitch (same configuration)
         # 4) Knee (same configuration)
-        # second four rows are for velocities
-        # the same as above
-        # (same configuration for all legs)
+        # second two rows are for position stance
+        # 5) Yaw  (different configuration)
+        # 6) Knee (same configuration)
 
-        alphas_sw = np.concatenate((env.start_traj_sw_leg, alphas_sw, env.end_traj_sw_leg), axis=1)
+        alphas_sw = np.concatenate((env.start_traj_sw_leg, alphas[:4], env.end_traj_sw_leg), axis=1)
+        alphas_st = np.concatenate((env.start_traj_st_leg, alphas[4:], env.end_traj_st_leg), axis=1)
 
-        self.fill_in_alphas_sw(alphas_sw)
+        self.fill_in_alphas_sw(alphas_sw[:, 1:-1])
+        self.fill_in_alphas_st(alphas_st[:, 1:-1])
 
-        taws = env.taws[:, env.counter]
+        taws_pos = env.taws_pos[:, env.counter]
+        taws_vel = env.taws_vel[:, env.counter]
 
-        # swinging leg
+        # swinging leg ref_traj_sw_leg
         # 1) Roll Pos
         # 2) Yaw  Pos
         # 3) Pitch Pos
@@ -116,8 +110,17 @@ class CassieTrajectory:
         # 7) Pitch Vel
         # 8) Knee Vel
 
-        env.ref_traj_sw_leg = np.dot(alphas_sw, taws)
+        # stance leg ref_traj_st_leg
+        # 1) Yaw  Pos
+        # 2) Knee Pos
+        # 3) Yaw Vel
+        # 4) Knee Vel
 
+        env.ref_traj_sw_leg[:4] = np.dot(alphas_sw, taws_pos)
+        env.ref_traj_sw_leg[4:] = np.dot(alphas_sw, taws_vel)
+
+        env.ref_traj_st_leg[:2] = np.dot(alphas_st, taws_pos)
+        env.ref_traj_st_leg[2:] = np.dot(alphas_st, taws_vel)
         # ---------------------------------------------
         if env.trigger_swinging:
             env.counter += 1
@@ -135,85 +138,30 @@ class CassieTrajectory:
 
     def fill_in_alphas_sw(self, alphas):
         env = self.env
-        # alphas[2, 1:5] = 0.
-        # alphas[3, 1:5] = 0.
-        # pitch alphas
-        # alphas[2, 1:5] = np.array([0.2, 0.8, 0.9, 0.1])
-        # alphas[3, 1:5] = np.array([0.7, 0.8, 0.9, 0.1])
-
-        alphas[2, 1] = alphas[2, 0] - alphas[2, 1] * 1.5  # scale of alpha 1 the push down leaning before going up
-        alphas[2, 2] = alphas[2, 0] + alphas[2, 2] * 1.  # scale of alpha 1 the push down leaning before going up
-        alphas[2, 3] = alphas[2, 0] + alphas[2, 3] * 1.  # scale of the jump up
-        alphas[2, 4] = alphas[2, 5] + alphas[2, 4]
-
-        # knee alphas
-        alphas[3, 1] = alphas[3, 0] + alphas[3, 1] * 1.0  # scale of alpha 1 the push down leaning before going up
-        alphas[3, 2] = alphas[3, 0] - alphas[3, 2] * 1.6  # scale of alpha 1 the push down leaning before going up
-        alphas[3, 3] = alphas[3, 0] - alphas[3, 3] * 1.6  # scale of the jump up
-        alphas[3, 4] = alphas[3, 0] - alphas[3, 4] * 1.6
-
-        # alphas[2, 1:5] = np.array([0.3, 0.98641106, 1.07753677, 0.45])
-        #
-        # alphas[3, 1:5] = np.array([-0.9, -2.28, -2.2486264, -1.6])
-
-        # knee alphas
-        # alphas[3, 1] = alphas[3, 0] + alphas[3, 1] * 0.0559
-        # alphas[3, 2] = -2.3 + alphas[3, 2] * -0.6
-        # alphas[3, 3] = alphas[3, 5] - 0.005 + alphas[3, 3] * -0.0559
-        # alphas[3, 4] = alphas[3, 5] - 0.15 + alphas[3, 5] * -0.3
-
-        # alphas[2, 1] = alphas[2, 0] - 0.3
-        # alphas[2, 2] = alphas[2, 0] - 0.6
-        #
-        # alphas[3, 1] = alphas[3, 0] + 0.4
-        # alphas[3, 2] = alphas[3, 0] - 0.5
-
-        # roll alphas
-        # alphas[0, 1] *= 0.05
-        # if env.v_y_desired > 0.:
-        #     alphas[0, 1] = alphas[0, 0] - alphas[0, 1]
-        # elif env.v_y_desired < 0.:
-        #     alphas[0, 1] += alphas[0, 0]
-        # else:
-        #     alphas[0, 1] = alphas[0, 0]
-        # # linearly interpolated from the starting point
-        # alphas[0, 2:5] = alphas[0, 0] + (alphas[0, 5] - alphas[0, 0]) * alphas[0, 2:5]
-        # no need to limit alpha 4 as the range is already small
-        # # alpha 4 with a scale of 0.3 from alpha 5 in the direction of alpha 0
-        # alphas[0, 4] = alphas[0, 5] + np.copysign(alphas[0, 4], (alphas[0, 0] - alphas[0, 5])) * 0.3
-
-        # if env.left_leg_swinging:
-        #     alphas[0, 1:5] = alphas[0, 0] + np.array([0, -0.01, -0.01, 0.])
-        # else:
-        #     alphas[0, 1:5] = alphas[0, 0] + np.array([0, 0.01, 0.01, 0.])
-
         if env.left_leg_swinging:
-            alphas[0, 1:5] = alphas[0, 0] - alphas[0, 1:5] * 0.01
+            alphas[0] = alphas[0] * env.joint_gain[0] + env.joint_offset[0]
+            alphas[1] = alphas[1] * env.joint_gain[1] + env.joint_offset[1]
+            alphas[2] = alphas[2] * env.joint_gain[2] + env.joint_offset[2]
+            alphas[3] = alphas[3] * env.joint_gain[3] + env.joint_offset[3]
         else:
-            alphas[0, 1:5] = alphas[0, 0] + alphas[0, 1:5] * 0.01
+            alphas[0] = alphas[0] * env.joint_gain[5] + env.joint_offset[0]
+            alphas[1] = alphas[1] * env.joint_gain[6] + env.joint_offset[1]
+            alphas[2] = alphas[2] * env.joint_gain[7] + env.joint_offset[2]
+            alphas[3] = alphas[3] * env.joint_gain[8] + env.joint_offset[3]
 
+    def fill_in_alphas_st(self, alphas):
+        env = self.env
         if env.left_leg_swinging:
-            alphas[1, 1:5] *= 0.01
-            # alphas[:, 1:2] = np.clip(alphas[:, 1:2],
-            #                          (env.joints_lower_limit[:4] - env.alpha1_margin).reshape(-1, 1),
-            #                          (env.joints_upper_limit[:4] + env.alpha1_margin).reshape(-1, 1))
-            # alphas[:, 2:5] = np.clip(alphas[:, 2:5],
-            #                          env.joints_lower_limit[:4].reshape(-1, 1),
-            #                          env.joints_upper_limit[:4].reshape(-1, 1))
+            # yaw of right leg
+            alphas[0] = alphas[0] * env.joint_gain[6] + env.joint_offset[6]
+            # knee of right leg
+            alphas[1] = alphas[1] * env.joint_gain[8] + env.joint_offset[8]
         else:
-            alphas[1, 1:5] *= -0.01
-            # alphas[:, 1:2] = np.clip(alphas[:, 1:2],
-            #                          (env.joints_lower_limit[5:-1] - env.alpha1_margin).reshape(-1, 1),
-            #                          (env.joints_upper_limit[5:-1] + env.alpha1_margin).reshape(-1, 1))
-            # alphas[:, 2:5] = np.clip(alphas[:, 2:5],
-            #                          env.joints_lower_limit[5:-1].reshape(-1, 1),
-            #                          env.joints_upper_limit[5:-1].reshape(-1, 1))
+            # yaw of left leg
+            alphas[0] = alphas[0] * env.joint_gain[1] + env.joint_offset[1]
+            # knee of left leg
+            alphas[1] = alphas[1] * env.joint_gain[3] + env.joint_offset[3]
 
-        alphas[4:, 1:5] = alphas[4:, 1:5] * 2 * env.max_joint_speed - env.max_joint_speed
-        # print("roll alphas: " + str(alphas[0]))
-        # print("yaw alphas: " + str(alphas[1]))
-        # print("pitch alphas: " + str(alphas[2]))
-        # print("knee alphas: " + str(alphas[3]))
 
     def right_to_left_transform(self, right):
         left = self.clip_right_joint_position(right)

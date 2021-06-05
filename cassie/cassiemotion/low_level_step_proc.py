@@ -177,8 +177,9 @@ class CassieLowStepProcessor:
                 env.u.leftLeg.motorPd.pTarget[i] = env.ref_traj_sw_leg[i]
                 env.u.leftLeg.motorPd.dTarget[i] = env.ref_traj_sw_leg[i + 4]
 
-                env.u.rightLeg.motorPd.pTarget[i] = env.ref_traj_st_leg[i]
-                env.u.rightLeg.motorPd.dTarget[i] = env.ref_traj_st_leg[i + 4]
+            for i in range(2):
+                env.u.rightLeg.motorPd.pTarget[i * 2 + 1] = env.ref_traj_st_leg[i]
+                env.u.rightLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
 
             env.u.rightLeg.motorPd.pGain[0] = 0.
             env.u.rightLeg.motorPd.dGain[0] = 0.
@@ -191,11 +192,12 @@ class CassieLowStepProcessor:
             env.u.rightLeg.motorPd.torque[4] = env.gamma_sw_foot
 
             for i in range(4):
-                env.u.rightLeg.motorPd.pTarget[i] = env.ref_traj_sw_leg[i]  # env.start_traj_sw_leg[i] #
-                env.u.rightLeg.motorPd.dTarget[i] = env.ref_traj_sw_leg[i + 4]  # 0. #
+                env.u.rightLeg.motorPd.pTarget[i] = env.ref_traj_sw_leg[i]
+                env.u.rightLeg.motorPd.dTarget[i] = env.ref_traj_sw_leg[i + 4]
 
-                env.u.leftLeg.motorPd.pTarget[i] = env.ref_traj_st_leg[i]  # env.end_traj_sw_leg[i] #
-                env.u.leftLeg.motorPd.dTarget[i] = env.ref_traj_st_leg[i + 4]  # 0. #
+            for i in range(2):
+                env.u.leftLeg.motorPd.pTarget[i * 2 + 1] = env.ref_traj_st_leg[i]
+                env.u.leftLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
 
             env.u.leftLeg.motorPd.pGain[0] = 0.
             env.u.leftLeg.motorPd.dGain[0] = 0.
@@ -210,12 +212,4 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.pTarget[4] = env.foot_init_pos
             env.u.rightLeg.motorPd.pTarget[4] = env.foot_init_pos
         env.cassie_state = env.sim.step_pd(env.u)
-        # print("knee right pos, vel: " + str([env.u.rightLeg.motorPd.pTarget[3], env.u.rightLeg.motorPd.dTarget[3], qpos[8][0]]))
 
-        # print("orient force: " + str(env.theta_fr))
-        # print("toe force: " + str(env.cassie_state.leftFoot.toeForce[2]))
-        # print("heel force: " + str(env.cassie_state.leftFoot.heelForce[2]))
-        # if env.cassie_state.leftFoot.toeForce[2] < -80.:
-        #     _sleep(2)
-
-        # env.cassie_state, env.u_ = env.sim.step_pd_(env.u)

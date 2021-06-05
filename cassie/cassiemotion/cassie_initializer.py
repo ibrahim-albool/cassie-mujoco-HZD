@@ -63,7 +63,7 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(47)
+        env.action_space = np.zeros(39)
         #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
@@ -95,23 +95,29 @@ class CassieInitializer:
         env.step_time = 0.35  # 350ms
         env.step_start_time = 0.0
 
-        env.start_traj_sw_leg = np.zeros((8, 1))
-        env.end_traj_sw_leg = np.zeros((8, 1))
-        env.start_traj_st_leg = np.zeros((8, 1))
-        env.end_traj_st_leg = np.zeros((8, 1))
+        env.start_traj_sw_leg = np.zeros((4, 1))
+        env.end_traj_sw_leg = np.zeros((4, 1))
+        env.start_traj_st_leg = np.zeros((2, 1))
+        env.end_traj_st_leg = np.zeros((2, 1))
         env.left_leg_swinging = False
 
+        # includes positions and velocities of the four joints
         env.ref_traj_sw_leg = np.zeros((8,))
-        env.ref_traj_st_leg = np.zeros((8,))
+        # only includes position of yaw, knee and their velocities
+        env.ref_traj_st_leg = np.zeros((4,))
 
         env.joints_upper_limit = np.array([0.01, 0.1, 1.42, -0.609, -0.454, 0.075, 0., 1.42, -0.609, -0.454])
         env.joints_lower_limit = np.array([-0.075, 0., 0., -2.9, -2.51, -0.01, -0.1, 0., -2.9, -2.51])
         env.alpha1_margin = np.array([0.02, 0.1, 0.1, 0.])
         env.max_joint_speed = np.array([15., 10., 15., 15.]).reshape(-1, 1)
-        # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51, -0.401, -0.418, -0.899, -2.9, -2.51]).reshape(-1,1)
-        # env.joint_gain = np.array([0.671, 0.836, 2.319, 2.291, 2.056, 0.671, 0.836, 2.319, 2.291, 2.056]).reshape(-1,1)
-        env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)
-        env.joint_gain = np.array([0.54, 0.836, 2.319, 2.291, 2.056]).reshape(-1, 1)
+
+        # Local joints limits
+        env.joint_offset = np.array([-0.075, 0., 0., -2.9, -2.51, -0.01, -0.1, 0., -2.9, -2.51])
+        env.joint_gain = np.array([0.085, 0.1, 1.42, 2.291, 2.056, 0.085, 0.1, 1.42, 2.291, 2.056])
+
+        # Absolute limits
+        # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)
+        # env.joint_gain = np.array([0.54, 0.836, 2.319, 2.291, 2.056]).reshape(-1, 1)
 
         # env.P = np.array([100,  100,  88,  96,  50])
         env.P = np.array([250, 250, 250, 250, 200])
@@ -192,12 +198,17 @@ class CassieInitializer:
 
         taw_step = 0.001 / (env.step_time - 0.001)
         taw = np.arange(0, 1.0005, taw_step).reshape(-1, 1)
+        # Bezier Position
+        taws_pos = np.power(1.0 - taw, np.arange(5, -1, -1)) * np.power(taw, np.arange(6))
+        taws_pos *= np.array([1.0, 5, 10.0, 10.0, 5.0, 1.0])
+        env.taws_pos = np.transpose(taws_pos)
 
-        taws = np.power(1.0 - taw, np.arange(5, -1, -1)) * np.power(taw, np.arange(6))
-        taws *= np.array([1.0, 5, 10.0, 10.0, 5.0, 1.0])
-        # max_values = np.array([1., 0.4096, 0.3456, 0.3456, 0.4096, 1.])
-        # taws = taws.reshape(-1, 1)
-        env.taws = np.transpose(taws)
+        # Bezier Velocity
+        taws_vel = np.power(1.0 - taw, np.arange(4, -1, -1)) * np.power(taw, np.arange(5))
+        taws_vel = np.concatenate((taws_vel, np.zeros_like(taw)), axis=1) * np.arange(-5, 1, 1) + \
+                 np.concatenate((np.zeros_like(taw), taws_vel), axis=1) * np.arange(6)
+        taws_vel *= np.array([1.0, 5, 10.0, 10.0, 5.0, 1.0])
+        env.taws_vel = np.transpose(taws_vel)
 
 
         # env.impact_filter_alpha = 0.015
@@ -442,21 +453,21 @@ class CassieInitializer:
         #     env.v_x_desired = 0.
         #     env.v_y_desired = np.random.uniform(-0.3, 0.3)
 
-        # env.v_x_desired = np.random.uniform(-0.5, 1.0)
+        env.v_x_desired = np.random.uniform(-0.1, 0.7)
         # env.v_y_desired = 0.
 
         # print("Robot state is reset")
         #if the robot is moving to the left, the first step is the left one
         # env.left_leg_swinging = env.v_y_desired > 0
 
-        env.start_traj_sw_leg = np.zeros((8, 1))
-        env.end_traj_sw_leg = np.zeros((8, 1))
-        env.start_traj_st_leg = np.zeros((8, 1))
-        env.end_traj_st_leg = np.zeros((8, 1))
+        env.start_traj_sw_leg = np.zeros((4, 1))
+        env.end_traj_sw_leg = np.zeros((4, 1))
+        env.start_traj_st_leg = np.zeros((2, 1))
+        env.end_traj_st_leg = np.zeros((2, 1))
         env.left_leg_swinging = False
 
         env.ref_traj_sw_leg = np.zeros((8,))
-        env.ref_traj_st_leg = np.zeros((8,))
+        env.ref_traj_st_leg = np.zeros((4,))
 
         # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
         env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])

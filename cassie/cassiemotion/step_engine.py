@@ -20,10 +20,10 @@ class CassieControlEngine:
     def processStep(self, action):
         env = self.env
         # print("min,max actions: " + str(np.max(action)) + ", " + str(np.min(action)))
-        # action = np.random.rand(45)
+        # action = np.random.rand(39)
         action = np.clip(action, 0., 1.)
-        alphas = action[:32]
-        pd_gains = action[32:]
+        alphas = action[:24]
+        pd_gains = action[24:]
         # alphas = action[:16]
         # pd_gains = action[16:]
         # self.check_legs_impact()
@@ -79,7 +79,7 @@ class CassieControlEngine:
 
         for _ in range(env.simrate):
             self.step_proc.step_simulation()
-        self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
+        # self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
 
         height = env.sim.qpos()[2]
 
@@ -119,14 +119,14 @@ class CassieControlEngine:
         #         env.countert = 0
         #         done = True
         #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
-
-        if done or env.counter == 348:
-            self.state_plotter.plot_trajectories(plot_sw=True,
-                                                 plot_st=True,
-                                                 plot_orient=False,
-                                                 plot_cycles=False,
-                                                 plot_roll=True, plot_yaw=True,
-                                                 plot_pitch=True, plot_knee=True)
+        #
+        # if done or env.counter == 348:
+        #     self.state_plotter.plot_trajectories(plot_sw=True,
+        #                                          plot_st=True,
+        #                                          plot_orient=False,
+        #                                          plot_cycles=False,
+        #                                          plot_roll=True, plot_yaw=True,
+        #                                          plot_pitch=True, plot_knee=True)
 
 
         # if reward < 0.3:
