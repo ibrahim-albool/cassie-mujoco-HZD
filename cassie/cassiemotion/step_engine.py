@@ -23,10 +23,10 @@ class CassieControlEngine:
                env.counter > 10000  # True
 
         # show the plots
-        # if done:
-        #     self.plot_curves()
+        if done:
+            self.plot_curves()
 
-        reward = 0.5  # self.reward_proc.compute_reward()
+        reward = self.reward()
 
         return self.get_full_state(), reward, done, {}
 
@@ -42,13 +42,13 @@ class CassieControlEngine:
             env.y_dot,
             env.u
         ])
-        gain = np.array([0.,
-                         0.,
-                         0.,
-                         0.,
-                         0.,
-                         0.,
-                         0.])
+        gain = np.array([0.005,
+                         0.00005,
+                         0.005,
+                         0.00005,
+                         0.005,
+                         0.00005,
+                         0.001])
         offset = np.array([0.,
                            0.,
                            0.,
@@ -56,20 +56,20 @@ class CassieControlEngine:
                            0.,
                            0.,
                            0.])
-        clip_max = np.array([0.,
-                             0.,
-                             0.,
-                             0.,
-                             0.,
-                             0.,
-                             0.])
-        clip_min = np.array([0.,
-                             0.,
-                             0.,
-                             0.,
-                             0.,
-                             0.,
-                             0.])
+        clip_max = np.array([100.,
+                             10000.,
+                             100.,
+                             10000.,
+                             100.,
+                             10000.,
+                             500.])
+        clip_min = np.array([-100.,
+                             -10000.,
+                             -100.,
+                             -10000.,
+                             -100.,
+                             -10000.,
+                             -500.])
         states = np.clip(states, clip_min, clip_max)
         states = states * gain + offset
 
@@ -93,14 +93,14 @@ class CassieControlEngine:
         env.r_dot_res.append(env.r_dot)
 
     def fill_in_gains(self, actions):
-        gain = np.array([0.,
-                         0.,
-                         0.,
-                         0.])
-        offset = np.array([0.,
-                           0.,
-                           0.,
-                           0.])
+        gain = np.array([200.,
+                         200.,
+                         200.,
+                         1000.])
+        offset = np.array([-100.,
+                           -100.,
+                           -100.,
+                           -500.])
         actions = actions * gain + offset
         return actions
 
@@ -108,10 +108,11 @@ class CassieControlEngine:
         env = self.env
         P, I, D, N = params
         Ts = 1e-3
-        P = -1.99976633687983
-        I = -0.62802624974027
-        D = -0.393281303487897
-        N = 44.6971267850786
+        # reward of the predefined gains = 2435.26
+        # P = -1.99976633687983
+        # I = -0.62802624974027
+        # D = -0.393281303487897
+        # N = 44.6971267850786
 
         Ic = I * Ts * env.error_1 + env.Ic_1
         env.Ic_1 = Ic
@@ -158,8 +159,19 @@ class CassieControlEngine:
         return env.ref_dot_arr[env.counter % env.ref_arr.shape[0]]
 
     def reward(self):
+        env = self.env
+        errors = np.array([env.error**2,
+                           env.error_dot**2,
+                           env.u**2])
+        weights = np.array([0.01,
+                            0.0001,
+                            0.01])
+        exp_weights = np.array([0.5,
+                                0.3,
+                                0.2])
+        reward = exp_weights * np.exp(- errors * weights)
 
-        pass
+        return np.sum(reward)
 
     def plot_curves(self):
         env = self.env
