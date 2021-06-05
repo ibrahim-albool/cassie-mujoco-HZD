@@ -329,6 +329,7 @@ class CassieInitializer:
         env.robot_is_initializing = True
         env.foot_init_pos = -1.87
         # env.foot_init_pos = -1.92
+        env.reward_list = []
 
     def reset(self):
         env = self.env
@@ -503,6 +504,7 @@ class CassieInitializer:
         env.v_y_sums = np.zeros((350,)).tolist()
         env.v_x_e_sums = np.zeros((350,)).tolist()
         env.v_y_e_sums = np.zeros((350,)).tolist()
+        env.reward_list = []
 
         # print("reset")
 

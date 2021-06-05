@@ -295,14 +295,16 @@ class CassieRewardProcessor:
                                    1.0,  # 1500.0,
                                    50.0])  # 1500.0]) * 0.5
 
-        exp_weights = np.array([0.100,
+        exp_weights = np.array([0.050,
+                                0.050,
                                 0.100,
-                                0.250,
+                                0.300,
                                 0.200,
-                                0.150,
-                                0.075,
-                                0.075,
-                                0.050])
+                                0.100,
+                                0.100,
+                                0.100])
+
+        # u_punishment_0.050, joint_vel_error_0.050, joint_error_0.100, forward_diff_0.300, lateral_diff_0.200, foot_distance_error_0.100, COM_reward_0.100, pelvis_height_error_0.100
 
         # exp_weights = np.array([0.000,  # u_punishment
         #                         0.000,  # joint_vel_error
@@ -318,6 +320,7 @@ class CassieRewardProcessor:
 
         # print("r,s : " + str(reward) + ", " + str(np.sum(reward)))
         # print("fv,fe : " + str(env.v_x_avg) + ", " + str(forward_diff))
+        env.reward_list.append(reward)
 
         COM_reward = 0.
         # if r>distance:
@@ -336,6 +339,6 @@ class CassieRewardProcessor:
         #          0.050 * np.exp(-pelvis_height_error)
 
         # print("r: " + str(reward))
-        # print("errors: " + str(errors))
+        # print("errors: " + str(errors * errors_weights))
 
         return reward

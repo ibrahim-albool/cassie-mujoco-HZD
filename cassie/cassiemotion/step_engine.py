@@ -103,7 +103,8 @@ class CassieControlEngine:
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
 
         reward = self.reward_proc.compute_reward()
-
+        # if done:
+        #     print("done")
         # print(env.left_leg_swinging)
         # print(env.counter)
         # print(np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx][5])
@@ -123,9 +124,16 @@ class CassieControlEngine:
         #                                          plot_st=True,
         #                                          plot_orient=False,
         #                                          plot_cycles=False,
-        #                                          plot_roll=True, plot_yaw=True,
-        #                                          plot_pitch=True, plot_knee=True)
+        #                                          plot_roll=False, plot_yaw=False,
+        #                                          plot_pitch=False, plot_knee=True)
 
+        # if done or env.counter == 348:
+        #     from datetime import datetime
+        #     now = datetime.now()
+        #     reward_file = now.strftime("reward_%Y%m%d_%H%M%S.csv")
+        #     rwrd = np.array(env.reward_list)
+        #     print('Writing reward to file')
+        #     np.savetxt(reward_file, rwrd, delimiter=",")
 
         # if reward < 0.3:
         #     done = True
