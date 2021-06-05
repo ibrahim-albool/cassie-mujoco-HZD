@@ -63,7 +63,7 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(39)
+        env.action_space = np.zeros(41)
         #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
@@ -108,8 +108,6 @@ class CassieInitializer:
 
         env.joints_upper_limit = np.array([0.01, 0.1, 1.42, -0.609, -0.454, 0.075, 0., 1.42, -0.609, -0.454])
         env.joints_lower_limit = np.array([-0.075, 0., 0., -2.9, -2.51, -0.01, -0.1, 0., -2.9, -2.51])
-        env.alpha1_margin = np.array([0.02, 0.1, 0.1, 0.])
-        env.max_joint_speed = np.array([15., 10., 15., 15.]).reshape(-1, 1)
 
         # Local joints limits
         env.joint_offset = np.array([-0.075, 0., 0., -2.9, -2.51, -0.01, -0.1, 0., -2.9, -2.51])
@@ -133,10 +131,12 @@ class CassieInitializer:
         env.D_max = np.array([40.0, 40.0, 40.0, 40.0, 20.0])
 
         # Kpx:-, Kdx:-/+, Kpy:-, Kdy:-/+
-        env.Kfp = np.array([-0.3, -0.5, -0.5, -0.5])
+        env.Kfp = np.array([-0.5, -0.5, -0.5, -0.5, -0.5, -0.5])
+        env.x_sum = 0
+        env.y_sum = 0
         # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
-        env.Kfp_gain = np.array([-10.0, -10., -10.0, -10])
-        env.Kfp_offset = np.array([0.0, 0., 0.0, 2.0])
+        env.Kfp_gain = np.array([-10.0, -10., -10.0, -10, -10.0, -10])
+        env.Kfp_offset = np.array([0.0, 0., 0.0, 0.0, 0.0, 0.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
         env.Kt = np.array([500, 25, -1500, -15])
@@ -163,8 +163,10 @@ class CassieInitializer:
 
         # env.vx_ref = 0.5
         # env.vy_ref = 0.
-        env.v_x_desired = 0.
+        env.v_x_desired = 0.5
         env.v_y_desired = 0.
+        env.v_x_ls = 0.
+        env.v_y_ls = 0.
         env.v_x_avg = 0.
         env.v_y_avg = 0.
         env.v_x_avg_i = 0.
@@ -446,14 +448,14 @@ class CassieInitializer:
 
         env.cassie_state = env.sim.step_pd(env.u)
         # env.cassie_state, env.u_ = env.sim.step_pd_(env.u)
-        # if np.random.rand() > 0.4:
-        #     env.v_x_desired = np.random.uniform(-0.5, 1.0)
-        #     env.v_y_desired = 0.
-        # else:
-        #     env.v_x_desired = 0.
-        #     env.v_y_desired = np.random.uniform(-0.3, 0.3)
+        if np.random.rand() > 0.4:
+            env.v_x_desired = np.random.uniform(-0.5, 1.0)
+            env.v_y_desired = 0.
+        else:
+            env.v_x_desired = 0.
+            env.v_y_desired = np.random.uniform(-0.3, 0.3)
 
-        env.v_x_desired = np.random.uniform(-0.1, 0.7)
+        # env.v_x_desired = np.random.uniform(-0.1, 0.7)
         # env.v_y_desired = 0.
 
         # print("Robot state is reset")
@@ -471,10 +473,14 @@ class CassieInitializer:
 
         # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
         env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])
-        env.Kfp = np.array([-0.3, -0.5, -0.5, -0.5])
+        env.Kfp = np.array([-0.5, -0.5, -0.5, -0.5, -0.5, -0.5])
+        env.x_sum = 0
+        env.y_sum = 0
         # env.Kt = np.array([0.5, 0.1, -0.5, -0.1])
         env.Kt = np.array([500, 25, -1500, -15])
 
+        env.v_x_ls = 0.
+        env.v_y_ls = 0.
         env.v_x_avg = 0.
         env.v_y_avg = 0.
         env.v_x_avg_i = 0.

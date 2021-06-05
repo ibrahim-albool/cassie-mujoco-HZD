@@ -20,12 +20,12 @@ class CassieLowStepProcessor:
             env.P = np.array([0, 500, 0., 400., 20])
         else:
             env.D = pd_gains[:5] * env.D_max
-            env.Kfp = pd_gains[5:9] * env.Kfp_gain + env.Kfp_offset
-            env.Kt = pd_gains[9:13] * env.Kt_max
-            env.Ktt = pd_gains[13:] * env.Ktt_max
+            env.Kfp = pd_gains[5:11] * env.Kfp_gain + env.Kfp_offset
+            env.Kt = pd_gains[11:15] * env.Kt_max
+            env.Ktt = pd_gains[15:] * env.Ktt_max
             env.D[4] = 0
             env.P = np.array([2000, 1000, 1500., 1500., 0])
-            # env.D = np.array([35.0, 15.0, 25.0, 15., 0])
+            # env.P = np.array([500, 300, 300., 300., 0])
             # env.Kt = np.array([500, 25, -1500, -15])
 
         # calculate the average of :
@@ -181,6 +181,14 @@ class CassieLowStepProcessor:
                 env.u.rightLeg.motorPd.pTarget[i * 2 + 1] = env.ref_traj_st_leg[i]
                 env.u.rightLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
 
+            env.u.leftLeg.motorPd.pTarget[0] += env.delta_sw_hroll
+            env.u.leftLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
+
+            env.u.leftLeg.motorPd.pTarget[0] = np.clip(env.u.leftLeg.motorPd.pTarget[0], env.joints_lower_limit[0],
+                                                       env.joints_upper_limit[0])
+            env.u.leftLeg.motorPd.pTarget[2] = np.clip(env.u.leftLeg.motorPd.pTarget[2], env.joints_lower_limit[2],
+                                                       env.joints_upper_limit[2])
+
             env.u.rightLeg.motorPd.pGain[0] = 0.
             env.u.rightLeg.motorPd.dGain[0] = 0.
             env.u.rightLeg.motorPd.pGain[2] = 0.
@@ -198,6 +206,14 @@ class CassieLowStepProcessor:
             for i in range(2):
                 env.u.leftLeg.motorPd.pTarget[i * 2 + 1] = env.ref_traj_st_leg[i]
                 env.u.leftLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
+
+            env.u.rightLeg.motorPd.pTarget[0] += env.delta_sw_hroll
+            env.u.rightLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
+
+            env.u.rightLeg.motorPd.pTarget[0] = np.clip(env.u.rightLeg.motorPd.pTarget[0], env.joints_lower_limit[5],
+                                                        env.joints_upper_limit[5])
+            env.u.rightLeg.motorPd.pTarget[2] = np.clip(env.u.rightLeg.motorPd.pTarget[2], env.joints_lower_limit[7],
+                                                        env.joints_upper_limit[7])
 
             env.u.leftLeg.motorPd.pGain[0] = 0.
             env.u.leftLeg.motorPd.dGain[0] = 0.

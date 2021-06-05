@@ -162,7 +162,6 @@ class CassieTrajectory:
             # knee of left leg
             alphas[1] = alphas[1] * env.joint_gain[3] + env.joint_offset[3]
 
-
     def right_to_left_transform(self, right):
         left = self.clip_right_joint_position(right)
         left[0] -= 0.065
@@ -222,8 +221,6 @@ class CassieTrajectory:
             env.v_y_avg = env.v_y_avg_i
             env.e_v_x_avg = env.e_v_x_avg_i
             env.e_v_y_avg = env.e_v_y_avg_i
-        if env.counter == 174:
-            env.v_x_k_1 = env.v_x_k
-            env.v_y_k_1 = env.v_y_k
-            env.v_x_k = env.v_x_avg_i
-            env.v_y_k = env.v_y_avg_i
+        if env.counter == 349:
+            env.v_x_ls = qvel[0]
+            env.v_y_ls = qvel[1]

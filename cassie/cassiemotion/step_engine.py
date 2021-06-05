@@ -44,11 +44,7 @@ class CassieControlEngine:
             # print(env.counter)
             # from time import sleep as _sleep
             # _sleep(2)
-        if env.counter == 174:
-            self.process_periodic_hzd()
 
-        # env.Kt = np.array([80., 15., 0., 0.])
-        self.hzd.instantaneous_process()
         self.trajectory.get_current_location(alphas)
 
 
@@ -78,8 +74,10 @@ class CassieControlEngine:
         # env.D[3] = 35.
 
         for _ in range(env.simrate):
+            self.hzd.periodic_process()
+            self.hzd.instantaneous_process()
             self.step_proc.step_simulation()
-        # self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
+        self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
 
         height = env.sim.qpos()[2]
 
