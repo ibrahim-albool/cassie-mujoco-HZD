@@ -64,7 +64,7 @@ def train_normalizer(policy, min_timesteps, max_traj_len=1000, noise=0.5):
             if hasattr(policy, 'init_hidden_state'):
                 policy.init_hidden_state()
 
-            while not done:  # and timesteps < max_traj_len:
+            while not done and timesteps < max_traj_len:
                 action = policy.forward(state, update_norm=True).numpy() + np.random.normal(0, noise,
                                                                                             size=policy.action_dim)
                 state, _, done, _ = env.step(action)
@@ -94,7 +94,7 @@ def eval_policy(model, env=None, episodes=5, max_traj_len=400, verbose=True, vis
             if hasattr(policy, 'init_hidden_state'):
                 policy.init_hidden_state()
 
-            while not done:  # and traj_len < max_traj_len:
+            while not done and traj_len < max_traj_len:
                 action = policy(state)
                 env.speed = 1
                 next_state, reward, done, _ = env.step(action.numpy())
