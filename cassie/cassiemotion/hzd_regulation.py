@@ -9,12 +9,17 @@ class CassieHZD:
         env = self.env
         Kpx, Kdx, Kix, Kpy, Kdy, Kiy = env.Kfp
         qvel = np.copy(env.sim.qvel())
+        Ts = 5e-4
 
-        env.delta_sw_hpitch = Kpx * (qvel[0] - env.v_x_desired) + Kdx * (qvel[0] - env.v_x_ls) + Kix * env.x_sum
-        env.x_sum += qvel[0] - env.v_x_desired
+        integral_x = Kix * Ts * env.x_err_1 + env.x_sum_1
+        env.delta_sw_hpitch = Kpx * (qvel[0] - env.v_x_desired) + Kdx * (qvel[0] - env.v_x_ls) + integral_x
+        env.x_err_1 = qvel[0] - env.v_x_desired
+        env.x_sum_1 = integral_x
 
-        env.delta_sw_hroll = Kpy * (qvel[1] - env.v_y_desired) + Kdy * (qvel[1] - env.v_y_ls) + Kiy * env.y_sum
-        env.y_sum += qvel[1] - env.v_y_desired
+        integral_y = Kiy * Ts * env.y_err_1 + env.y_sum_1
+        env.delta_sw_hroll = Kpy * (qvel[1] - env.v_y_desired) + Kdy * (qvel[1] - env.v_y_ls) + integral_y
+        env.y_err_1 = qvel[1] - env.v_y_desired
+        env.y_sum_1 = integral_y
 
         env.delta_sw_hpitch *= float(env.counter)/env.step_length
         env.delta_sw_hroll *= float(env.counter)/env.step_length
