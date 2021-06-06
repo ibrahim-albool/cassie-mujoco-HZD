@@ -19,7 +19,7 @@ if __name__ == "__main__":
     model = sys.argv[1]
     sys.argv.remove(sys.argv[1])
 
-    parser.add_argument("--traj_len", default=10500, type=int)
+    parser.add_argument("--traj_len", default=300, type=int)
     args = parser.parse_args()
 
     model = torch.load(model)
@@ -69,14 +69,14 @@ if __name__ == "__main__":
     parser.add_argument("--a_lr",               default=1e-4,          type=float) # adam learning rate for actor
     parser.add_argument("--c_lr",               default=1e-4,          type=float) # adam learning rate for critic
     parser.add_argument("--eps",                default=1e-6,          type=float) # adam eps
-    parser.add_argument("--kl",                 default=0.02,          type=float) # kl abort threshold
-    parser.add_argument("--grad_clip",          default=0.05,          type=float) # gradient norm clip
+    parser.add_argument("--kl",                 default=0.04,          type=float) # kl abort threshold
+    parser.add_argument("--grad_clip",          default=0.10,          type=float) # gradient norm clip
 
     parser.add_argument("--batch_size",         default=64,            type=int)   # batch size for policy update
     parser.add_argument("--epochs",             default=3,             type=int)   # number of updates per iter
     parser.add_argument("--workers",            default=12,             type=int)   # how many workers to use for exploring in parallel
     parser.add_argument("--seed",               default=0,             type=int)   # random seed for reproducibility
-    parser.add_argument("--traj_len",           default=10500,          type=int)   # max trajectory length for environment
+    parser.add_argument("--traj_len",           default=1000,          type=int)   # max trajectory length for environment
     parser.add_argument("--prenormalize_steps", default=10000,         type=int)   # number of samples to get normalization stats 
     parser.add_argument("--sample",             default=5000,          type=int)   # how many samples to do every iteration
 

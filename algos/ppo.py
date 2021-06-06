@@ -163,7 +163,7 @@ class PPO_Worker:
         if hasattr(critic, 'init_hidden_state'):
           critic.init_hidden_state()
 
-        while not done and traj_len < max_traj_len:
+        while not done: #and traj_len < max_traj_len:
             state = torch.Tensor(state)
             action = actor(state, False)
             value = critic(state)

@@ -132,8 +132,10 @@ class CassieInitializer:
 
         # Kpx:-, Kdx:-/+, Kpy:-, Kdy:-/+
         env.Kfp = np.array([-0.5, -0.5, -0.5, -0.5, -0.5, -0.5])
-        env.x_sum = 0
-        env.y_sum = 0
+        env.x_sum_1 = 0
+        env.x_err_1 = 0
+        env.y_sum_1 = 0
+        env.y_err_1 = 0
         # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
         env.Kfp_gain = np.array([-10.0, -10., -10.0, -10, -10.0, -10])
         env.Kfp_offset = np.array([0.0, 0., 0.0, 0.0, 0.0, 0.0])
@@ -163,7 +165,7 @@ class CassieInitializer:
 
         # env.vx_ref = 0.5
         # env.vy_ref = 0.
-        env.v_x_desired = 0.5
+        env.v_x_desired = 0.4
         env.v_y_desired = 0.
         env.v_x_ls = 0.
         env.v_y_ls = 0.
@@ -227,21 +229,6 @@ class CassieInitializer:
 
         env.steps_counter = 0
 
-        env.states_normal_bias = np.array([
-            -0.25,
-            0.0,
-            -0.5,
-            0.0,
-            -0.25,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0
-        ])
-
         env.states_normal_multp = np.array([
             0.666666667,
             1.666666667,
@@ -252,9 +239,9 @@ class CassieInitializer:
             1.0,  # 0.159154943,
             1.0,  # 0.318309886,
             1.0,  # 0.159154943,
-            1.0,  # 0.033333333,
-            1.0,  # 0.025,
-            1.0  # 0.033333333
+            0.25,  # 0.033333333,
+            0.25,  # 0.025,
+            0.25  # 0.033333333
         ])
 
         env.states_normal_up_clip = np.array([
@@ -286,6 +273,8 @@ class CassieInitializer:
             -2.0,  # 20.0,
             -2.0  # 15.0
         ])
+
+        env.states_normal_bias = -env.states_normal_low_clip
 
         env.trigger_swinging = False
         env.countert = 0
@@ -449,12 +438,12 @@ class CassieInitializer:
 
         env.cassie_state = env.sim.step_pd(env.u)
         # env.cassie_state, env.u_ = env.sim.step_pd_(env.u)
-        if np.random.rand() > 0.4:
-            env.v_x_desired = np.random.uniform(-0.5, 1.0)
-            env.v_y_desired = 0.
-        else:
-            env.v_x_desired = 0.
-            env.v_y_desired = np.random.uniform(-0.3, 0.3)
+        # if np.random.rand() > 0.4:
+        #     env.v_x_desired = np.random.uniform(-0.5, 1.0)
+        #     env.v_y_desired = 0.
+        # else:
+        #     env.v_x_desired = 0.
+        #     env.v_y_desired = np.random.uniform(-0.3, 0.3)
 
         # env.v_x_desired = np.random.uniform(-0.1, 0.7)
         # env.v_y_desired = 0.
@@ -475,8 +464,10 @@ class CassieInitializer:
         # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
         env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])
         env.Kfp = np.array([-0.5, -0.5, -0.5, -0.5, -0.5, -0.5])
-        env.x_sum = 0
-        env.y_sum = 0
+        env.x_sum_1 = 0
+        env.x_err_1 = 0
+        env.y_sum_1 = 0
+        env.y_err_1 = 0
         # env.Kt = np.array([0.5, 0.1, -0.5, -0.1])
         env.Kt = np.array([500, 25, -1500, -15])
 
