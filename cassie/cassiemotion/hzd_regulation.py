@@ -12,12 +12,16 @@ class CassieHZD:
         Ts = 5e-4
 
         integral_x = Kix * Ts * env.x_err_1 + env.x_sum_1
+        integral_x = np.clip(integral_x, env.hzd_x_fp_lower_thrsh, env.hzd_x_fp_upper_thrsh)
         env.delta_sw_hpitch = Kpx * (qvel[0] - env.v_x_desired) + Kdx * (qvel[0] - env.v_x_ls) + integral_x
+        env.delta_sw_hpitch = np.clip(env.delta_sw_hpitch, env.hzd_x_fp_lower_thrsh, env.hzd_x_fp_upper_thrsh)
         env.x_err_1 = qvel[0] - env.v_x_desired
         env.x_sum_1 = integral_x
 
         integral_y = Kiy * Ts * env.y_err_1 + env.y_sum_1
+        integral_y = np.clip(integral_y, env.hzd_y_fp_lower_thrsh, env.hzd_y_fp_upper_thrsh)
         env.delta_sw_hroll = Kpy * (qvel[1] - env.v_y_desired) + Kdy * (qvel[1] - env.v_y_ls) + integral_y
+        env.delta_sw_hroll = np.clip(env.delta_sw_hroll, env.hzd_y_fp_lower_thrsh, env.hzd_y_fp_upper_thrsh)
         env.y_err_1 = qvel[1] - env.v_y_desired
         env.y_sum_1 = integral_y
 

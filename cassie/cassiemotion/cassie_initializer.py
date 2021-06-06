@@ -137,6 +137,10 @@ class CassieInitializer:
         env.x_err_1 = 0
         env.y_sum_1 = 0
         env.y_err_1 = 0
+        env.hzd_x_fp_upper_thrsh = 0.8
+        env.hzd_x_fp_lower_thrsh = -0.8
+        env.hzd_y_fp_upper_thrsh = 0.085
+        env.hzd_y_fp_lower_thrsh = -0.085
         # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
         env.Kfp_gain = np.array([-10.0, -10., -10.0, -10, -10.0, -10])
         env.Kfp_offset = np.array([0.0, 0., 0.0, 0.0, 0.0, 0.0])

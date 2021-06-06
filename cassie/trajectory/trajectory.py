@@ -174,7 +174,6 @@ class CassieTrajectory:
     def left_to_right_transform(self, left):
         env = self.env
         right = self.clip_left_joint_position(left).reshape(-1, )
-        print(right.shape)
         right[:2] = (right[:2] - env.joint_offset[:2]) / env.joint_gain[:2]
         right[:2] = right[:2] * env.joint_gain[5:7] + env.joint_offset[5:7]
         return right.reshape(-1, 1)
