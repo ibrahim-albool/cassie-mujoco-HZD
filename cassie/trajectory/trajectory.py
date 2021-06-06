@@ -33,7 +33,7 @@ class CassieTrajectory:
             # print("go")
             # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
             # env.start_traj_sw_leg[[0, 2]] = qpos[[5, 7]]
-            env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
+            env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg
             env.start_traj_sw_leg[[0, 2]] = qpos[[5, 7]]
             env.start_traj_st_leg = env.end_traj_sw_leg[[1, 3]]
             env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4])
@@ -55,7 +55,7 @@ class CassieTrajectory:
             # print("go")
             # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
             # env.start_traj_sw_leg[[0, 2]] = qpos[[0, 2]]
-            env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
+            env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg
             env.start_traj_sw_leg[[0, 2]] = qpos[[0, 2]]
             env.start_traj_st_leg = env.end_traj_sw_leg[[1, 3]]
             env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1])
@@ -166,17 +166,18 @@ class CassieTrajectory:
 
     def right_to_left_transform(self, right):
         env = self.env
-        left = self.clip_right_joint_position(right)
+        left = self.clip_right_joint_position(right).reshape(-1, )
         left[:2] = (left[:2] - env.joint_offset[5:7]) / env.joint_gain[5:7]
         left[:2] = left[:2] * env.joint_gain[:2] + env.joint_offset[:2]
-        return left
+        return left.reshape(-1, 1)
 
     def left_to_right_transform(self, left):
         env = self.env
-        right = self.clip_left_joint_position(left)
+        right = self.clip_left_joint_position(left).reshape(-1, )
+        print(right.shape)
         right[:2] = (right[:2] - env.joint_offset[:2]) / env.joint_gain[:2]
         right[:2] = right[:2] * env.joint_gain[5:7] + env.joint_offset[5:7]
-        return right
+        return right.reshape(-1, 1)
 
     def clip_right_joint_position(self, right):
         env = self.env
