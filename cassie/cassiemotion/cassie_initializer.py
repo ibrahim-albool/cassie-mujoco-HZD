@@ -106,12 +106,13 @@ class CassieInitializer:
         # only includes position of yaw, knee and their velocities
         env.ref_traj_st_leg = np.zeros((4,))
 
-        env.joints_upper_limit = np.array([0.01, 0.1, 1.42, -0.609, -0.454, 0.075, 0., 1.42, -0.609, -0.454])
-        env.joints_lower_limit = np.array([-0.075, 0., 0., -2.9, -2.51, -0.01, -0.1, 0., -2.9, -2.51])
+        # Local joints limits               LR       LY    LP     LK       LF     RR    RY    RP     RK      RF
+        env.joints_upper_limit = np.array([0.01  ,  0.1 , 1.42, -0.609, -0.454, 0.075,  0.1 , 1.42, -0.609, -0.454])
+        env.joints_lower_limit = np.array([-0.075, -0.1 , 0.  , -2.9  , -2.51 , -0.01, -0.1 , 0.  , -2.9  , -2.51])
 
-        # Local joints limits
-        env.joint_offset = np.array([-0.075, 0., 0., -2.9, -2.51, -0.01, -0.1, 0., -2.9, -2.51])
-        env.joint_gain = np.array([0.085, 0.1, 1.42, 2.291, 2.056, 0.085, 0.1, 1.42, 2.291, 2.056])
+        # Local joints limits         LR      LY    LP      LK      LF      RR     RY    RP     RK      RF
+        env.joint_offset = np.array([ 0.01  , 0.1 , 0.  , -2.9  , -2.51 , -0.01 , -0.1, 0.  , -2.9  , -2.51])
+        env.joint_gain =   np.array([-0.085 ,-0.2 , 1.42,  2.291,  2.056,  0.085,  0.2, 1.42,  2.291,  2.056])
 
         # Absolute limits
         # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)

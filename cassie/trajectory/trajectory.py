@@ -33,7 +33,8 @@ class CassieTrajectory:
             # print("go")
             # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
             # env.start_traj_sw_leg[[0, 2]] = qpos[[5, 7]]
-            env.start_traj_sw_leg = qpos[5:-1]
+            env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
+            env.start_traj_sw_leg[[0, 2]] = qpos[[5, 7]]
             env.start_traj_st_leg = env.end_traj_sw_leg[[1, 3]]
             env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4])
             env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1])[[1, 3]]
@@ -54,7 +55,8 @@ class CassieTrajectory:
             # print("go")
             # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
             # env.start_traj_sw_leg[[0, 2]] = qpos[[0, 2]]
-            env.start_traj_sw_leg = qpos[:4]
+            env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
+            env.start_traj_sw_leg[[0, 2]] = qpos[[0, 2]]
             env.start_traj_st_leg = env.end_traj_sw_leg[[1, 3]]
             env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1])
             env.end_traj_st_leg = self.left_to_right_transform(qpos[:4])[[1, 3]]
@@ -144,10 +146,10 @@ class CassieTrajectory:
             alphas[2] = alphas[2] * env.joint_gain[2] + env.joint_offset[2]
             alphas[3] = alphas[3] * env.joint_gain[3] + env.joint_offset[3]
         else:
-            alphas[0] = alphas[0] * env.joint_gain[5] + env.joint_offset[0]
-            alphas[1] = alphas[1] * env.joint_gain[6] + env.joint_offset[1]
-            alphas[2] = alphas[2] * env.joint_gain[7] + env.joint_offset[2]
-            alphas[3] = alphas[3] * env.joint_gain[8] + env.joint_offset[3]
+            alphas[0] = alphas[0] * env.joint_gain[5] + env.joint_offset[5]
+            alphas[1] = alphas[1] * env.joint_gain[6] + env.joint_offset[6]
+            alphas[2] = alphas[2] * env.joint_gain[7] + env.joint_offset[7]
+            alphas[3] = alphas[3] * env.joint_gain[8] + env.joint_offset[8]
 
     def fill_in_alphas_st(self, alphas):
         env = self.env
@@ -163,30 +165,26 @@ class CassieTrajectory:
             alphas[1] = alphas[1] * env.joint_gain[3] + env.joint_offset[3]
 
     def right_to_left_transform(self, right):
+        env = self.env
         left = self.clip_right_joint_position(right)
-        left[0] -= 0.065
-        # Ignore the symmetry in Yaw and set the next location to zero
-        left[1] = 0.
+        left[:2] = (left[:2] - env.joint_offset[5:7]) / env.joint_gain[5:7]
+        left[:2] = left[:2] * env.joint_gain[:2] + env.joint_offset[:2]
         return left
 
     def left_to_right_transform(self, left):
+        env = self.env
         right = self.clip_left_joint_position(left)
-        right[0] += 0.065
-        # Ignore the symmetry in Yaw and set the next location to zero
-        right[1] = 0.
+        right[:2] = (right[:2] - env.joint_offset[:2]) / env.joint_gain[:2]
+        right[:2] = right[:2] * env.joint_gain[5:7] + env.joint_offset[5:7]
         return right
 
     def clip_right_joint_position(self, right):
         env = self.env
-        alpha_5_upper = np.copy(env.joints_upper_limit[5:-1].reshape(-1, 1))
-        alpha_5_upper[2, 0] = 0.8
-        return np.clip(right, env.joints_lower_limit[5:-1].reshape(-1, 1), alpha_5_upper)
+        return np.clip(right, env.joints_lower_limit[5:-1].reshape(-1, 1), env.joints_upper_limit[5:-1].reshape(-1, 1))
 
     def clip_left_joint_position(self, left):
         env = self.env
-        alpha_5_upper = np.copy(env.joints_upper_limit[:4].reshape(-1, 1))
-        alpha_5_upper[2, 0] = 0.8
-        return np.clip(left, env.joints_lower_limit[:4].reshape(-1, 1), alpha_5_upper)
+        return np.clip(left, env.joints_lower_limit[:4].reshape(-1, 1), env.joints_upper_limit[:4].reshape(-1, 1))
 
     def process_averages(self):
         env = self.env
