@@ -49,13 +49,13 @@ class CassieControlEngine:
                          0.005,
                          0.00005,
                          0.001])
-        offset = np.array([0.,
-                           0.,
-                           0.,
-                           0.,
-                           0.,
-                           0.,
-                           0.])
+        offset = np.array([0.5,
+                           0.5,
+                           0.5,
+                           0.5,
+                           0.5,
+                           0.5,
+                           0.5])
         clip_max = np.array([100.,
                              10000.,
                              100.,

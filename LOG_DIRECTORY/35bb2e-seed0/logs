@@ -1,0 +1,355 @@
+python main.py ppo --batch_size 64 --sample 50000 --epochs 8 --timesteps 60000000 --discount 0.99 --workers 12 --layers 12,12,12,12 --std 0.09 --logdir LOG_DIRECTORY
+Collecting normalization statistics with 10000 states...
+2021-06-06 08:04:00,252	INFO services.py:1172 -- View the Ray dashboard at http://127.0.0.1:8265
+2021-06-06 08:04:02.163555: I tensorflow/stream_executor/platform/default/dso_loader.cc:49] Successfully opened dynamic library libcudart.so.11.0
+
+Proximal Policy Optimization:
+	seed:               0
+	timesteps:          60,000,000
+	iteration steps:    50,000
+	prenormalize steps: 10000
+	traj_len:           1000
+	discount:           0.99
+	actor_lr:           0.0001
+	critic_lr:          0.0001
+	grad clip:          0.1
+	batch size:         64
+	epochs:             8
+	recurrent:          False
+	dynamics rand:      False
+	workers:            12
+
+	0.0048s to copy policy params to workers.
+	4.89s to collect 52,379 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 2295.961
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 2152.311
+		epoch  3 kl 0.000, actor loss -0.001, critic loss 1746.411
+		epoch  4 kl 0.001, actor loss -0.001, critic loss 1091.276
+		epoch  5 kl 0.001, actor loss -0.001, critic loss 507.017
+		epoch  6 kl 0.001, actor loss -0.001, critic loss 347.441
+		epoch  7 kl 0.001, actor loss -0.001, critic loss 318.004
+		epoch  8 kl 0.001, actor loss -0.001, critic loss 311.334
+	24.03s to update policy.
+iter    0 | return: 561.87 | KL 0.0006 | timesteps 52,379
+	(best policy so far! saving to LOG_DIRECTORY/35bb2e-seed0/actor.pt)
+	0.0041s to copy policy params to workers.
+	4.95s to collect 52,484 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 312.565
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 308.572
+		epoch  3 kl 0.000, actor loss -0.001, critic loss 306.147
+		epoch  4 kl 0.000, actor loss -0.001, critic loss 304.629
+		epoch  5 kl 0.001, actor loss -0.001, critic loss 303.651
+		epoch  6 kl 0.001, actor loss -0.001, critic loss 303.478
+		epoch  7 kl 0.001, actor loss -0.001, critic loss 302.853
+		epoch  8 kl 0.001, actor loss -0.001, critic loss 302.569
+	23.98s to update policy.
+iter    1 | return: 2462.11 | KL 0.0006 | timesteps 104,863
+	(best policy so far! saving to LOG_DIRECTORY/35bb2e-seed0/actor.pt)
+	0.0039s to copy policy params to workers.
+	5.00s to collect 52,444 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 303.474
+		epoch  2 kl 0.000, actor loss -0.001, critic loss 303.389
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 303.470
+		epoch  4 kl 0.001, actor loss -0.000, critic loss 303.450
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 303.507
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 303.372
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 303.488
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 303.432
+	24.29s to update policy.
+iter    2 | return: 2404.91 | KL 0.0006 | timesteps 157,307
+	0.0042s to copy policy params to workers.
+	5.14s to collect 52,449 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 302.618
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 302.639
+		epoch  3 kl 0.000, actor loss -0.001, critic loss 302.579
+		epoch  4 kl 0.001, actor loss -0.000, critic loss 302.582
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 302.612
+		epoch  6 kl 0.001, actor loss -0.001, critic loss 302.508
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 302.566
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 302.552
+	24.99s to update policy.
+iter    3 | return: 286.85 | KL 0.0006 | timesteps 209,756
+	0.0044s to copy policy params to workers.
+	4.94s to collect 52,427 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 303.646
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 303.672
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 303.634
+		epoch  4 kl 0.000, actor loss -0.000, critic loss 303.622
+		epoch  5 kl 0.000, actor loss -0.000, critic loss 303.674
+		epoch  6 kl 0.000, actor loss -0.000, critic loss 303.634
+		epoch  7 kl 0.000, actor loss -0.000, critic loss 303.635
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 303.746
+	23.78s to update policy.
+iter    4 | return: 281.28 | KL 0.0005 | timesteps 262,183
+	0.0040s to copy policy params to workers.
+	4.99s to collect 52,665 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 300.553
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 300.525
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 300.633
+		epoch  4 kl 0.000, actor loss -0.000, critic loss 300.514
+		epoch  5 kl 0.000, actor loss -0.000, critic loss 300.488
+		epoch  6 kl 0.000, actor loss -0.000, critic loss 300.587
+		epoch  7 kl 0.001, actor loss  0.000, critic loss 300.691
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 300.673
+	24.64s to update policy.
+iter    5 | return: 1531.47 | KL 0.0005 | timesteps 314,848
+	0.0041s to copy policy params to workers.
+	5.18s to collect 52,388 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 304.073
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 304.180
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 304.167
+		epoch  4 kl 0.000, actor loss -0.000, critic loss 304.129
+		epoch  5 kl 0.000, actor loss -0.000, critic loss 304.158
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 304.110
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 304.222
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 304.154
+	24.01s to update policy.
+iter    6 | return: 2168.81 | KL 0.0005 | timesteps 367,236
+	0.0042s to copy policy params to workers.
+	5.01s to collect 52,380 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 300.037
+		epoch  2 kl 0.000, actor loss  0.000, critic loss 300.182
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 300.067
+		epoch  4 kl 0.000, actor loss  0.000, critic loss 300.171
+		epoch  5 kl 0.000, actor loss -0.000, critic loss 300.128
+		epoch  6 kl 0.000, actor loss -0.000, critic loss 300.121
+		epoch  7 kl 0.000, actor loss -0.000, critic loss 300.067
+		epoch  8 kl 0.000, actor loss  0.000, critic loss 300.089
+	24.07s to update policy.
+iter    7 | return: 2055.06 | KL 0.0005 | timesteps 419,616
+	0.0038s to copy policy params to workers.
+	5.06s to collect 52,575 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 301.812
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 301.928
+		epoch  3 kl 0.001, actor loss -0.000, critic loss 301.988
+		epoch  4 kl 0.001, actor loss -0.000, critic loss 301.964
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 301.959
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 301.891
+		epoch  7 kl 0.001, actor loss -0.001, critic loss 301.846
+		epoch  8 kl 0.001, actor loss -0.001, critic loss 301.906
+	24.12s to update policy.
+iter    8 | return: 2483.34 | KL 0.0006 | timesteps 472,191
+	(best policy so far! saving to LOG_DIRECTORY/35bb2e-seed0/actor.pt)
+	0.0042s to copy policy params to workers.
+	5.04s to collect 52,289 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 302.002
+		epoch  2 kl 0.001, actor loss -0.001, critic loss 301.992
+		epoch  3 kl 0.001, actor loss -0.001, critic loss 301.992
+		epoch  4 kl 0.001, actor loss -0.001, critic loss 302.066
+		epoch  5 kl 0.001, actor loss -0.001, critic loss 302.011
+		epoch  6 kl 0.001, actor loss -0.001, critic loss 302.016
+		epoch  7 kl 0.001, actor loss -0.001, critic loss 301.978
+		epoch  8 kl 0.001, actor loss -0.001, critic loss 302.014
+	24.45s to update policy.
+iter    9 | return: 2049.79 | KL 0.0008 | timesteps 524,480
+	0.0040s to copy policy params to workers.
+	5.06s to collect 52,640 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 301.604
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 301.717
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 301.653
+		epoch  4 kl 0.001, actor loss -0.000, critic loss 301.738
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 301.594
+		epoch  6 kl 0.001, actor loss -0.001, critic loss 301.580
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 301.607
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 301.753
+	24.76s to update policy.
+iter   10 | return: 2489.76 | KL 0.0007 | timesteps 577,120
+	(best policy so far! saving to LOG_DIRECTORY/35bb2e-seed0/actor.pt)
+	0.0044s to copy policy params to workers.
+	5.03s to collect 52,572 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 302.186
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 302.234
+		epoch  3 kl 0.001, actor loss -0.000, critic loss 302.271
+		epoch  4 kl 0.001, actor loss -0.000, critic loss 302.120
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 302.243
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 302.252
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 302.147
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 302.128
+	24.26s to update policy.
+iter   11 | return: 2477.25 | KL 0.0006 | timesteps 629,692
+	0.0040s to copy policy params to workers.
+	4.97s to collect 52,544 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 302.172
+		epoch  2 kl 0.000, actor loss  0.000, critic loss 302.177
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 302.189
+		epoch  4 kl 0.000, actor loss -0.000, critic loss 302.205
+		epoch  5 kl 0.000, actor loss -0.000, critic loss 302.143
+		epoch  6 kl 0.000, actor loss -0.000, critic loss 302.263
+		epoch  7 kl 0.000, actor loss -0.000, critic loss 302.198
+		epoch  8 kl 0.000, actor loss -0.000, critic loss 302.276
+	23.97s to update policy.
+iter   12 | return: 482.03 | KL 0.0005 | timesteps 682,236
+	0.0040s to copy policy params to workers.
+	5.01s to collect 52,571 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 301.039
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 301.114
+		epoch  3 kl 0.000, actor loss -0.001, critic loss 301.065
+		epoch  4 kl 0.001, actor loss -0.001, critic loss 301.162
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 301.205
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 301.090
+		epoch  7 kl 0.001, actor loss -0.001, critic loss 301.138
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 301.218
+	24.11s to update policy.
+iter   13 | return: 446.39 | KL 0.0006 | timesteps 734,807
+	0.0040s to copy policy params to workers.
+	5.00s to collect 52,541 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 302.880
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 302.833
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 302.909
+		epoch  4 kl 0.000, actor loss -0.000, critic loss 302.818
+		epoch  5 kl 0.001, actor loss -0.001, critic loss 302.787
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 302.978
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 302.768
+		epoch  8 kl 0.001, actor loss -0.001, critic loss 302.827
+	23.93s to update policy.
+iter   14 | return: 446.49 | KL 0.0006 | timesteps 787,348
+	0.0042s to copy policy params to workers.
+	5.14s to collect 52,593 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 300.534
+		epoch  2 kl 0.000, actor loss  0.000, critic loss 300.544
+		epoch  3 kl 0.000, actor loss  0.000, critic loss 300.663
+		epoch  4 kl 0.000, actor loss  0.000, critic loss 300.449
+		epoch  5 kl 0.000, actor loss -0.000, critic loss 300.584
+		epoch  6 kl 0.000, actor loss -0.000, critic loss 300.521
+		epoch  7 kl 0.000, actor loss  0.000, critic loss 300.587
+		epoch  8 kl 0.000, actor loss -0.000, critic loss 300.643
+	24.13s to update policy.
+iter   15 | return: 468.79 | KL 0.0005 | timesteps 839,941
+	0.0044s to copy policy params to workers.
+	4.89s to collect 52,531 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 302.345
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 302.359
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 302.310
+		epoch  4 kl 0.000, actor loss -0.000, critic loss 302.300
+		epoch  5 kl 0.000, actor loss -0.000, critic loss 302.406
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 302.294
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 302.305
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 302.299
+	24.08s to update policy.
+iter   16 | return: 456.38 | KL 0.0005 | timesteps 892,472
+	0.0046s to copy policy params to workers.
+	5.00s to collect 52,717 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 298.930
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 298.785
+		epoch  3 kl 0.000, actor loss  0.000, critic loss 298.888
+		epoch  4 kl 0.000, actor loss -0.000, critic loss 298.817
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 298.899
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 298.796
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 298.814
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 298.831
+	24.23s to update policy.
+iter   17 | return: 634.23 | KL 0.0005 | timesteps 945,189
+	0.0045s to copy policy params to workers.
+	4.96s to collect 52,192 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 299.721
+		epoch  2 kl 0.000, actor loss  0.000, critic loss 299.725
+		epoch  3 kl 0.000, actor loss  0.000, critic loss 299.800
+		epoch  4 kl 0.000, actor loss  0.000, critic loss 299.674
+		epoch  5 kl 0.000, actor loss -0.000, critic loss 299.688
+		epoch  6 kl 0.000, actor loss  0.000, critic loss 299.781
+		epoch  7 kl 0.000, actor loss  0.000, critic loss 299.781
+		epoch  8 kl 0.000, actor loss  0.000, critic loss 299.627
+	24.14s to update policy.
+iter   18 | return: 2180.99 | KL 0.0004 | timesteps 997,381
+	0.0045s to copy policy params to workers.
+	5.19s to collect 52,624 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 300.581
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 300.639
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 300.637
+		epoch  4 kl 0.001, actor loss -0.000, critic loss 300.654
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 300.708
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 300.658
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 300.607
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 300.674
+	24.16s to update policy.
+iter   19 | return: 2100.17 | KL 0.0006 | timesteps 1,050,005
+	0.0039s to copy policy params to workers.
+	4.96s to collect 52,435 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 298.867
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 298.938
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 298.899
+		epoch  4 kl 0.000, actor loss -0.000, critic loss 298.996
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 298.929
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 298.909
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 298.920
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 298.871
+	23.80s to update policy.
+iter   20 | return: 2038.70 | KL 0.0006 | timesteps 1,102,440
+	0.0044s to copy policy params to workers.
+	5.14s to collect 52,524 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 302.093
+		epoch  2 kl 0.000, actor loss -0.001, critic loss 302.066
+		epoch  3 kl 0.001, actor loss -0.001, critic loss 301.999
+		epoch  4 kl 0.001, actor loss -0.000, critic loss 302.199
+		epoch  5 kl 0.001, actor loss -0.001, critic loss 302.130
+		epoch  6 kl 0.001, actor loss -0.001, critic loss 302.153
+		epoch  7 kl 0.001, actor loss -0.001, critic loss 302.014
+		epoch  8 kl 0.001, actor loss -0.001, critic loss 302.149
+	24.16s to update policy.
+iter   21 | return: 1983.13 | KL 0.0007 | timesteps 1,154,964
+	0.0040s to copy policy params to workers.
+	4.89s to collect 52,678 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 299.028
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 298.989
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 298.918
+		epoch  4 kl 0.001, actor loss -0.000, critic loss 298.999
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 298.978
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 298.965
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 298.970
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 299.044
+	24.28s to update policy.
+iter   22 | return: 2016.11 | KL 0.0006 | timesteps 1,207,642
+	0.0042s to copy policy params to workers.
+	5.10s to collect 52,291 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 301.873
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 301.837
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 301.834
+		epoch  4 kl 0.000, actor loss -0.000, critic loss 301.879
+		epoch  5 kl 0.000, actor loss -0.000, critic loss 301.792
+		epoch  6 kl 0.000, actor loss -0.000, critic loss 301.836
+		epoch  7 kl 0.000, actor loss -0.000, critic loss 301.835
+		epoch  8 kl 0.000, actor loss -0.000, critic loss 301.826
+	23.84s to update policy.
+iter   23 | return: 1983.29 | KL 0.0005 | timesteps 1,259,933
+	0.0040s to copy policy params to workers.
+	5.00s to collect 52,634 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss  0.000, critic loss 299.844
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 299.848
+		epoch  3 kl 0.001, actor loss -0.001, critic loss 299.820
+		epoch  4 kl 0.001, actor loss -0.000, critic loss 299.757
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 299.764
+		epoch  6 kl 0.001, actor loss -0.000, critic loss 299.745
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 299.827
+		epoch  8 kl 0.001, actor loss -0.000, critic loss 299.795
+	24.19s to update policy.
+iter   24 | return: 2016.50 | KL 0.0006 | timesteps 1,312,567
+	0.0040s to copy policy params to workers.
+	4.98s to collect 52,538 timesteps | 1.1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 302.416
+		epoch  2 kl 0.000, actor loss  0.000, critic loss 302.365
+		epoch  3 kl 0.000, actor loss  0.000, critic loss 302.346
+		epoch  4 kl 0.000, actor loss -0.000, critic loss 302.298
+		epoch  5 kl 0.000, actor loss -0.000, critic loss 302.494
+		epoch  6 kl 0.000, actor loss  0.000, critic loss 302.484
+		epoch  7 kl 0.000, actor loss -0.000, critic loss 302.453
+		epoch  8 kl 0.000, actor loss -0.000, critic loss 302.327
+	24.17s to update policy.
+iter   25 | return: 1975.61 | KL 0.0005 | timesteps 1,365,105
+	0.0039s to copy policy params to workers.
+	5.23s to collect 52,636 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 300.793
+		epoch  2 kl 0.000, actor loss -0.000, critic loss 300.768
+		epoch  3 kl 0.000, actor loss -0.000, critic loss 300.812
+		epoch  4 kl 0.001, actor loss -0.001, critic loss 300.773
+		epoch  5 kl 0.001, actor loss -0.000, critic loss 300.803
+		epoch  6 kl 0.001, actor loss -0.001, critic loss 300.741
+		epoch  7 kl 0.001, actor loss -0.000, critic loss 300.746
+		epoch  8 kl 0.001, actor loss -0.001, critic loss 300.797
+	25.21s to update policy.
+iter   26 | return: 385.85 | KL 0.0006 | timesteps 1,417,741
+	0.0042s to copy policy params to workers.
+	5.07s to collect 52,332 timesteps | 1e+01k/s.
+		epoch  1 kl 0.000, actor loss -0.000, critic loss 301.500
+		epoch  2 kl 0.001, actor loss -0.001, critic loss 301.633
+		epoch  3 kl 0.001, actor loss -0.001, critic loss 301.569
+		epoch  4 kl 0.001, actor loss -0.001, critic loss 301.566
