@@ -148,6 +148,8 @@ class CassieLowStepProcessor:
             # print("Right Leg Impact")
             # _sleep(2)
         if env.two_legs_impacts_counter > 1 and env.sim.time() > 0.61:
+            if env.robot_is_initializing:
+                self.init_desired_spd()
             env.robot_is_initializing = False
 
         env.impact_left_filter_mmry = left_filter_out
@@ -228,4 +230,14 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.pTarget[4] = env.foot_init_pos
             env.u.rightLeg.motorPd.pTarget[4] = env.foot_init_pos
         env.cassie_state = env.sim.step_pd(env.u)
+
+    def init_desired_spd(self):
+        env = self.env
+        # env.v_x_desired = 0.3
+        if np.random.rand() > 0.4:
+            env.v_x_desired = np.random.uniform(-0.5, 1.0)
+            env.v_y_desired = 0.
+        else:
+            env.v_x_desired = 0.
+            env.v_y_desired = np.random.uniform(-0.3, 0.3)
 

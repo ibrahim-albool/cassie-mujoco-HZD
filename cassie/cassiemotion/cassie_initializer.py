@@ -165,7 +165,7 @@ class CassieInitializer:
 
         # env.vx_ref = 0.5
         # env.vy_ref = 0.
-        env.v_x_desired = 0.4
+        env.v_x_desired = 0.
         env.v_y_desired = 0.
         env.v_x_ls = 0.
         env.v_y_ls = 0.
