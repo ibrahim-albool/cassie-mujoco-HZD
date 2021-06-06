@@ -24,54 +24,16 @@ class CassieControlEngine:
         action = np.clip(action, 0., 1.)
         alphas = action[:24]
         pd_gains = action[24:]
-        # alphas = action[:16]
-        # pd_gains = action[16:]
-        # self.check_legs_impact()
-        # ----------------------------------------------------------------------------change this before training
-        # if self.first_tick_:
-        # self.qpossss = np.copy(self.sim.qpos()).reshape(-1,1)[self.pos_idx]
+
         self.step_proc.calculate_phi_theta_psi()
         self.trajectory.process_averages()
         self.step_proc.check_legs_impact()
         self.step_proc.process_pd_gains(pd_gains)
         if env.counter == 0 and env.trigger_swinging and not env.robot_is_initializing or env.first_tick:
-            # if env.first_tick:
-            # env.Kfp = np.array([-0.05, -0.5, -1, -1.5])
-            # env.Kfp = np.array([-0.05, -0.5, -0, -0])
-            # self.hzd.periodic_process()
             self.trajectory.process_trajectories()
-            # print(env.left_leg_swinging)
-            # print(env.counter)
-            # from time import sleep as _sleep
-            # _sleep(2)
-
         self.trajectory.get_current_location(alphas)
 
-
-        # print("trigger_swinging, counter, swng_leg: " + str([env.trigger_swinging, env.counter, env.left_leg_swinging]))
-        # if env.first_tick:
-        #     print(env.ref_traj_sw_leg)
         env.first_tick = False
-
-        # initial gains:
-
-        # if env.both_impacts_has_occurred:
-        # env.P[4] = 200
-
-        # Stepping gains
-        # env.D = np.array([15.0, 15.0, 20.0, 15., 0])
-        # env.P = np.array([200, 500, 1500., 1500., 0])
-
-
-        # env.P = np.array([1200, 500, 1500., 1500., 200])
-
-        # env.P[3] = 96.
-        # env.D[3] = 12.
-        # env.P[0] = 400.
-        # env.D[0] = 40.
-
-        # env.P[3] = 300.
-        # env.D[3] = 35.
 
         for _ in range(env.simrate):
             self.hzd.periodic_process()
@@ -82,11 +44,6 @@ class CassieControlEngine:
         height = env.sim.qpos()[2]
 
         env.time += 1
-        # env.phase += env.phase_add
-
-        # if env.phase > env.phaselen:
-        #     env.phase = 0
-        #     env.counter += 1
 
         ft_pos = np.zeros((6,))
         env.sim.foot_pos(ft_pos)
@@ -118,14 +75,14 @@ class CassieControlEngine:
         #         env.countert = 0
         #         done = True
         #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
-        #
+        # #
         # if done or env.counter == 348:
         #     self.state_plotter.plot_trajectories(plot_sw=True,
         #                                          plot_st=True,
         #                                          plot_orient=False,
         #                                          plot_cycles=False,
-        #                                          plot_roll=False, plot_yaw=False,
-        #                                          plot_pitch=False, plot_knee=True)
+        #                                          plot_roll=True, plot_yaw=True,
+        #                                          plot_pitch=True, plot_knee=True)
 
         # if done or env.counter == 348:
         #     from datetime import datetime
@@ -206,15 +163,3 @@ class CassieControlEngine:
         # qvel[5] clip at 15.0
 
         return states
-
-    def process_periodic_hzd(self):
-        env = self.env
-        self.hzd.periodic_process()
-        env.end_traj_sw_leg[:4] += np.array([env.delta_sw_hroll,
-                                             0.,
-                                             env.delta_sw_hpitch,
-                                             0.]).reshape(4, 1)
-        if env.left_leg_swinging:
-            env.end_traj_sw_leg[:4] = self.trajectory.clip_left_joint_position(env.end_traj_sw_leg[:4])
-        else:
-            env.end_traj_sw_leg[:4] = self.trajectory.clip_right_joint_position(env.end_traj_sw_leg[:4])
