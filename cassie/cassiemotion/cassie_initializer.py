@@ -70,12 +70,12 @@ class CassieInitializer:
 
         # traj_path = os.path.join(dirname, "trajectory", "stepdata.bin")
 
-        env.simrate = 8  # simulate X mujoco steps with same pd target
+        env.simrate = 2  # simulate X mujoco steps with same pd target
         # 2 brings simulation from 2000Hz to 1000Hz
         env.time = 0  # number of time steps in current episode
         # env.phase = 0  # portion of the phase the robot is in
         env.counter = 0  # number of phase cycles completed in episode
-        env.step_length = 88
+        env.step_length = 350
 
         # NOTE: a reference trajectory represents ONE phase cycle
         # env.phaselen = floor(len(env.trajectory) / env.simrate) - 1
@@ -92,7 +92,7 @@ class CassieInitializer:
         env.default_ipos = env.sim.get_body_ipos()
 
 
-        env.step_time = 0.352  # 352ms
+        env.step_time = 0.35  # 350ms
         env.step_start_time = 0.0
 
         env.start_traj_sw_leg = np.zeros((4, 1))

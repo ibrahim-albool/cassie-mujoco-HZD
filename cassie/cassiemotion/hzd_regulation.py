@@ -25,10 +25,9 @@ class CassieHZD:
         env.y_err_1 = qvel[1] - env.v_y_desired
         env.y_sum_1 = integral_y
 
-        taw = float(env.simrate * env.counter + env.internal_loop_counter) / (env.simrate * env.step_length)
+        env.delta_sw_hpitch *= float(env.counter)/env.step_length
+        env.delta_sw_hroll *= float(env.counter)/env.step_length
 
-        env.delta_sw_hpitch *= taw
-        env.delta_sw_hroll *= taw
 
     def instantaneous_process(self):
         env = self.env
