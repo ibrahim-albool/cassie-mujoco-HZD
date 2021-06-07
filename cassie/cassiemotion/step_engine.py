@@ -35,13 +35,16 @@ class CassieControlEngine:
         env.first_tick = False
         env.internal_loop_counter = 0
         reward = 0
+        avg_state = np.zeros_like(env.observation_space)
         for _ in range(env.simrate):
             self.step_proc.calculate_phi_theta_psi()
             self.hzd.periodic_process()
             self.hzd.instantaneous_process()
             self.step_proc.step_simulation()
             reward += self.reward_proc.compute_reward()
+            avg_state += self.get_full_state()
             env.internal_loop_counter += 1
+        avg_state /= env.simrate
         # self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
 
         height = env.sim.qpos()[2]
@@ -108,7 +111,7 @@ class CassieControlEngine:
         if env.steps_counter == 9900:
             print("Successfully walked for 9900 steps.")
 
-        return self.get_full_state(), reward, done, {}
+        return avg_state, reward, done, {}
 
     def get_full_state(self):
         env = self.env
@@ -118,10 +121,8 @@ class CassieControlEngine:
         states = np.array([
             env.v_x_desired,
             env.v_y_desired,
-            env.v_x_avg,
-            env.v_y_avg,
-            env.e_v_x_avg,
-            env.e_v_y_avg,
+            qvel[0],
+            qvel[1],
             env.phi,
             env.theta,
             env.psi,
@@ -140,28 +141,22 @@ class CassieControlEngine:
         # clip at -0.3 to 0.3
         # env.v_y_desired
 
-        # clip at -1.0 to 2.0
-        # env.v_x_avg
+        # clip at -20.0 to 20.0
+        # x vel
 
-        # clip at -0.6 to 0.6
-        # env.v_y_avg
+        # clip at -20.0 to 20.0
+        # y vel
 
-        # clip at -2.0 to 2.5
-        # env.e_v_x_avg
-
-        # clip at -1.0 to 1.0
-        # env.e_v_y_avg
-
-        # roll: range form -pi to pi
+        # roll: range form -1.00 to 1.00
         # env.phi
 
-        # pitch range from -pi/2 to pi/2
+        # pitch range from -1.00 to 1.00
         # env.theta
 
-        # yaw: range from -pi to pi
+        # yaw: range from -1.00 to 1.00
         # env.psi
 
-        # qvel[3] clip at 15
+        # qvel[3] clip at 20
         # qvel[4] clip at 20.0
         # qvel[5] clip at 15.0
 

@@ -190,35 +190,6 @@ class CassieTrajectory:
         env = self.env
         qvel = np.copy(env.sim.qvel())
 
-        env.v_x_sum += qvel[0]
-        env.v_x_sums.append(qvel[0])
-        if len(env.v_x_sums) > int(env.step_time * 1000.0):
-            env.v_x_sum -= env.v_x_sums.pop(0)
-        env.v_x_avg_i = env.v_x_sum / len(env.v_x_sums)
-
-        env.v_y_sum += qvel[1]
-        env.v_y_sums.append(qvel[1])
-        if len(env.v_y_sums) > int(env.step_time * 1000.0):
-            env.v_y_sum -= env.v_y_sums.pop(0)
-        env.v_y_avg_i = env.v_y_sum / len(env.v_y_sums)
-
-        env.v_x_e_sum += env.v_x_desired - env.v_x_avg_i
-        env.v_x_e_sums.append(env.v_x_desired - env.v_x_avg_i)
-        if len(env.v_x_e_sums) > int(env.step_time * 1000.0):
-            env.v_x_e_sum -= env.v_x_e_sums.pop(0)
-        env.e_v_x_avg_i = env.v_x_e_sum / len(env.v_x_e_sums)
-
-        env.v_y_e_sum += env.v_y_desired - env.v_y_avg_i
-        env.v_y_e_sums.append(env.v_y_desired - env.v_y_avg_i)
-        if len(env.v_y_e_sums) > int(env.step_time * 1000.0):
-            env.v_y_e_sum -= env.v_y_e_sums.pop(0)
-        env.e_v_y_avg_i = env.v_y_e_sum / len(env.v_y_e_sums)
-
-        if env.counter == 0:
-            env.v_x_avg = env.v_x_avg_i
-            env.v_y_avg = env.v_y_avg_i
-            env.e_v_x_avg = env.e_v_x_avg_i
-            env.e_v_y_avg = env.e_v_y_avg_i
         if env.counter == env.step_length-1:
             env.v_x_ls = qvel[0]
             env.v_y_ls = qvel[1]

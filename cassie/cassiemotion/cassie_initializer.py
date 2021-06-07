@@ -59,7 +59,7 @@ class CassieInitializer:
         # state_est_size = 46
         # clock_size     = 2
         # speed_size     = 1
-        state_est_size = 12
+        state_est_size = 10
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
@@ -235,13 +235,11 @@ class CassieInitializer:
         env.states_normal_multp = np.array([
             0.666666667,
             1.666666667,
-            0.333333333,
-            0.833333333,
-            0.222222222,
-            0.5,
-            1.0,  # 0.159154943,
-            1.0,  # 0.318309886,
-            1.0,  # 0.159154943,
+            0.025,
+            0.025,
+            0.5,  # 0.159154943,
+            0.5,  # 0.318309886,
+            0.5,  # 0.159154943,
             0.025,  # 0.033333333,
             0.025,  # 0.025,
             0.025  # 0.033333333
@@ -250,13 +248,11 @@ class CassieInitializer:
         env.states_normal_up_clip = np.array([
             1.0,
             0.3,
-            2.0,
-            0.6,
-            2.5,
-            1.0,
-            0.5,  # np.pi,
-            0.5,  # np.pi/2,
-            0.5,  # np.pi,
+            20.0,
+            20.0,
+            1.0,  # np.pi,
+            1.0,  # np.pi/2,
+            1.0,  # np.pi,
             20.0,  # 15.0,
             20.0,  # 20.0,
             20.0  # 15.0
@@ -265,13 +261,11 @@ class CassieInitializer:
         env.states_normal_low_clip = np.array([
             -0.5,
             -0.3,
-            -1.0,
-            -0.6,
-            -2.0,
-            -1.0,
-            -0.5,  # np.pi,
-            -0.5,  # np.pi/2,
-            -0.5,  # np.pi,
+            -20.0,
+            -20.0,
+            -1.0,  # np.pi,
+            -1.0,  # np.pi/2,
+            -1.0,  # np.pi,
             -20.0,  # 15.0,
             -20.0,  # 20.0,
             -20.0  # 15.0
