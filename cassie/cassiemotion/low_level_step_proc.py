@@ -24,9 +24,10 @@ class CassieLowStepProcessor:
             env.Kfp = pd_gains[5:11] * env.Kfp_gain + env.Kfp_offset
             env.Kt = pd_gains[11:15] * env.Kt_max
             env.D[4] = 0
-            env.P = np.array([2000, 1000, 1500., 1500., 0])
-            # env.P = np.array([500, 300, 300., 300., 0])
-            # env.Kt = np.array([500, 25, -1500, -15])
+            # env.P = np.array([2000, 1000, 1500., 1500., 0])
+            env.P[4] = 0
+            env.P[:4] = pd_gains[15:] * np.array([3000, 3000, 3000., 3000.])
+
 
         # calculate the average of :
         # env.v_x_avg
