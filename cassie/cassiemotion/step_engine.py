@@ -33,13 +33,11 @@ class CassieControlEngine:
         self.trajectory.get_current_location(alphas)
 
         env.first_tick = False
-        env.internal_loop_counter = 0
         for _ in range(env.simrate):
             self.step_proc.calculate_phi_theta_psi()
             self.hzd.periodic_process()
             self.hzd.instantaneous_process()
             self.step_proc.step_simulation()
-            env.internal_loop_counter += 1
         # self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
 
         height = env.sim.qpos()[2]
@@ -72,12 +70,12 @@ class CassieControlEngine:
         # if done:
         #     env.countert += 1
         #     done = False
-        #     if env.countert > 1250:
+        #     if env.countert > 5000:
         #         env.countert = 0
         #         done = True
         #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
         # #
-        # if done or env.counter == env.step_length-1:
+        # if done or env.counter == 348:
         #     self.state_plotter.plot_trajectories(plot_sw=True,
         #                                          plot_st=True,
         #                                          plot_orient=False,
@@ -85,7 +83,7 @@ class CassieControlEngine:
         #                                          plot_roll=True, plot_yaw=True,
         #                                          plot_pitch=True, plot_knee=True)
 
-        # if done or env.counter == env.step_length-1:
+        # if done or env.counter == 348:
         #     from datetime import datetime
         #     now = datetime.now()
         #     reward_file = now.strftime("reward_%Y%m%d_%H%M%S.csv")
