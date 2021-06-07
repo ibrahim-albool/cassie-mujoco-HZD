@@ -129,7 +129,7 @@ class CassieInitializer:
         # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
         env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])
         # env.D_max = np.array([25.0, 25.0, 32.0, 25.0, 20.0])
-        env.D_max = np.array([140.0, 140.0, 140.0, 140.0, 120.0])
+        env.D_max = np.array([40.0, 40.0, 40.0, 40.0, 20.0])
 
         # Kpx:-, Kdx:-/+, Kpy:-, Kdy:-/+
         env.Kfp = np.array([-0.5, -0.5, -0.5, -0.5, -0.5, -0.5])
@@ -142,14 +142,14 @@ class CassieInitializer:
         env.hzd_y_fp_upper_thrsh = 0.085
         env.hzd_y_fp_lower_thrsh = -0.085
         # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
-        env.Kfp_gain = np.array([-100.0, -10., -100.0, -100, -100.0, -100])
+        env.Kfp_gain = np.array([-10.0, -10., -10.0, -10, -10.0, -10])
         env.Kfp_offset = np.array([0.0, 0., 0.0, 0.0, 0.0, 0.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
         env.Kt = np.array([0.5, 0.5, -0.5, -0.5])
         # env.Kt_max = np.array([5.0, 2.5, -5.0, -2.5])
         # env.Kt_max = np.array([120.0, 55.0, -120.0, -55.0])
-        env.Kt_max = np.array([100.0, 100.0, -100.0, -100.0])
+        env.Kt_max = np.array([10.0, 10.0, -10.0, -10.0])
 
         env.delta_sw_hpitch = 0.
         env.delta_sw_hroll = 0.
