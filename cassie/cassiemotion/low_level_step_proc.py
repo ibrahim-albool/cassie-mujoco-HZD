@@ -16,6 +16,7 @@ class CassieLowStepProcessor:
 
         if env.robot_is_initializing:
             env.Kt = np.array([0, 0, 0, 0])
+            env.Kfp = np.array([0, 0, 0, 0, 0, 0])
             env.D = np.array([15., 15.0, 15.0, 25., 5])
             env.P = np.array([500, 500, 500., 400., 20])
         else:

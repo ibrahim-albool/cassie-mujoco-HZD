@@ -70,12 +70,12 @@ class CassieInitializer:
 
         # traj_path = os.path.join(dirname, "trajectory", "stepdata.bin")
 
-        env.simrate = 2  # simulate X mujoco steps with same pd target
+        env.simrate = 8  # simulate X mujoco steps with same pd target
         # 2 brings simulation from 2000Hz to 1000Hz
         env.time = 0  # number of time steps in current episode
         # env.phase = 0  # portion of the phase the robot is in
         env.counter = 0  # number of phase cycles completed in episode
-        env.step_length = 350
+        env.step_length = 88
 
         # NOTE: a reference trajectory represents ONE phase cycle
         # env.phaselen = floor(len(env.trajectory) / env.simrate) - 1
@@ -92,7 +92,7 @@ class CassieInitializer:
         env.default_ipos = env.sim.get_body_ipos()
 
 
-        env.step_time = 0.35  # 350ms
+        env.step_time = 0.352  # 352ms
         env.step_start_time = 0.0
 
         env.start_traj_sw_leg = np.zeros((4, 1))
@@ -161,10 +161,10 @@ class CassieInitializer:
         env.v_y_sum = 0.
         env.v_x_e_sum = 0.
         env.v_y_e_sum = 0.
-        env.v_x_sums = np.zeros((350,)).tolist()
-        env.v_y_sums = np.zeros((350,)).tolist()
-        env.v_x_e_sums = np.zeros((350,)).tolist()
-        env.v_y_e_sums = np.zeros((350,)).tolist()
+        env.v_x_sums = np.zeros((env.step_length,)).tolist()
+        env.v_y_sums = np.zeros((env.step_length,)).tolist()
+        env.v_x_e_sums = np.zeros((env.step_length,)).tolist()
+        env.v_y_e_sums = np.zeros((env.step_length,)).tolist()
 
         # env.vx_ref = 0.5
         # env.vy_ref = 0.
@@ -294,11 +294,11 @@ class CassieInitializer:
         # env.traj_vel = (env.traj_pos - np.concatenate((np.array([-0.899]),env.traj_pos[:-1])))/0.001
 
         # env.cntt_ = 0
-        # env.trajectories = np.zeros((12, 350))
-        env.trajectories_sw = np.zeros((12, 350))
+        # env.trajectories = np.zeros((12, env.step_length))
+        env.trajectories_sw = np.zeros((12, env.step_length))
         env.trajectories_cnt = 0
 
-        env.trajectories_sw_ref = np.zeros((8, 350))
+        env.trajectories_sw_ref = np.zeros((8, env.step_length))
 
         #left  roll,
         #      pitch,
@@ -308,9 +308,9 @@ class CassieInitializer:
         #      pitch_rate,
         #right roll_rate,
         #      pitch_rate
-        env.trajectories_st = np.zeros((12, 350))
-        env.trajectories_st_ref = np.zeros((8, 350))
-        env.trajectories_orient = np.zeros((10, 350))
+        env.trajectories_st = np.zeros((12, env.step_length))
+        env.trajectories_st_ref = np.zeros((8, env.step_length))
+        env.trajectories_orient = np.zeros((10, env.step_length))
 
         env.two_legs_impacts_counter = 0
         env.end_of_step_impact_is_ready = False
@@ -345,12 +345,12 @@ class CassieInitializer:
 
         env.trigger_swinging = False
 
-        # env.trajectories = np.zeros((12, 350))
-        env.trajectories_sw = np.zeros((12, 350))
-        env.trajectories_sw_ref = np.zeros((8, 350))
-        env.trajectories_st = np.zeros((12, 350))
-        env.trajectories_st_ref = np.zeros((8, 350))
-        env.trajectories_orient = np.zeros((10, 350))
+        # env.trajectories = np.zeros((12, env.step_length))
+        env.trajectories_sw = np.zeros((12, env.step_length))
+        env.trajectories_sw_ref = np.zeros((8, env.step_length))
+        env.trajectories_st = np.zeros((12, env.step_length))
+        env.trajectories_st_ref = np.zeros((8, env.step_length))
+        env.trajectories_orient = np.zeros((10, env.step_length))
         env.trajectories_cnt = 0
 
         env.two_legs_impacts_counter = 0
@@ -493,10 +493,10 @@ class CassieInitializer:
         env.v_y_sum = 0.
         env.v_x_e_sum = 0.
         env.v_y_e_sum = 0.
-        env.v_x_sums = np.zeros((350,)).tolist()
-        env.v_y_sums = np.zeros((350,)).tolist()
-        env.v_x_e_sums = np.zeros((350,)).tolist()
-        env.v_y_e_sums = np.zeros((350,)).tolist()
+        env.v_x_sums = np.zeros((env.step_length,)).tolist()
+        env.v_y_sums = np.zeros((env.step_length,)).tolist()
+        env.v_x_e_sums = np.zeros((env.step_length,)).tolist()
+        env.v_y_e_sums = np.zeros((env.step_length,)).tolist()
         env.reward_list = []
 
         # print("reset")

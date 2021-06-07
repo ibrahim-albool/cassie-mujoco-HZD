@@ -25,7 +25,6 @@ class CassieControlEngine:
         alphas = action[:32]
         pd_gains = action[32:]
 
-        self.step_proc.calculate_phi_theta_psi()
         self.trajectory.process_averages()
         self.step_proc.check_legs_impact()
         self.step_proc.process_pd_gains(pd_gains)
@@ -34,11 +33,13 @@ class CassieControlEngine:
         self.trajectory.get_current_location(alphas)
 
         env.first_tick = False
-
+        env.internal_loop_counter = 0
         for _ in range(env.simrate):
+            self.step_proc.calculate_phi_theta_psi()
             self.hzd.periodic_process()
             self.hzd.instantaneous_process()
             self.step_proc.step_simulation()
+            env.internal_loop_counter += 1
         # self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
 
         height = env.sim.qpos()[2]
