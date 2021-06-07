@@ -63,7 +63,7 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(41)
+        env.action_space = np.zeros(47)
         #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
@@ -97,14 +97,14 @@ class CassieInitializer:
 
         env.start_traj_sw_leg = np.zeros((4, 1))
         env.end_traj_sw_leg = np.zeros((4, 1))
-        env.start_traj_st_leg = np.zeros((2, 1))
-        env.end_traj_st_leg = np.zeros((2, 1))
+        env.start_traj_st_leg = np.zeros((4, 1))
+        env.end_traj_st_leg = np.zeros((4, 1))
         env.left_leg_swinging = False
 
         # includes positions and velocities of the four joints
         env.ref_traj_sw_leg = np.zeros((8,))
         # only includes position of yaw, knee and their velocities
-        env.ref_traj_st_leg = np.zeros((4,))
+        env.ref_traj_st_leg = np.zeros((8,))
 
         # Local joints limits               LR       LY    LP     LK       LF     RR    RY    RP     RK      RF
         env.joints_upper_limit = np.array([0.01  ,  0.1 , 1.42, -0.609, -0.454, 0.075,  0.1 , 1.42, -0.609, -0.454])
@@ -146,12 +146,10 @@ class CassieInitializer:
         env.Kfp_offset = np.array([0.0, 0., 0.0, 0.0, 0.0, 0.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
-        env.Kt = np.array([500, 25, -1500, -15])
-        env.Ktt = np.array([800, 800])
+        env.Kt = np.array([0.5, 0.5, -0.5, -0.5])
         # env.Kt_max = np.array([5.0, 2.5, -5.0, -2.5])
         # env.Kt_max = np.array([120.0, 55.0, -120.0, -55.0])
-        env.Kt_max = np.array([3000.0, 40.0, -3000.0, -40.0])
-        env.Ktt_max = np.array([3000.0, 3000.0])
+        env.Kt_max = np.array([10.0, 10.0, -10.0, -10.0])
 
         env.delta_sw_hpitch = 0.
         env.delta_sw_hroll = 0.
@@ -459,12 +457,12 @@ class CassieInitializer:
 
         env.start_traj_sw_leg = np.zeros((4, 1))
         env.end_traj_sw_leg = np.zeros((4, 1))
-        env.start_traj_st_leg = np.zeros((2, 1))
-        env.end_traj_st_leg = np.zeros((2, 1))
+        env.start_traj_st_leg = np.zeros((4, 1))
+        env.end_traj_st_leg = np.zeros((4, 1))
         env.left_leg_swinging = False
 
         env.ref_traj_sw_leg = np.zeros((8,))
-        env.ref_traj_st_leg = np.zeros((4,))
+        env.ref_traj_st_leg = np.zeros((8,))
 
         # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
         env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])
@@ -473,8 +471,7 @@ class CassieInitializer:
         env.x_err_1 = 0
         env.y_sum_1 = 0
         env.y_err_1 = 0
-        # env.Kt = np.array([0.5, 0.1, -0.5, -0.1])
-        env.Kt = np.array([500, 25, -1500, -15])
+        env.Kt = np.array([0.5, 0.1, -0.5, -0.1])
 
         env.v_x_ls = 0.
         env.v_y_ls = 0.

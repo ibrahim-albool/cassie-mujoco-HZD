@@ -32,7 +32,6 @@ class CassieHZD:
     def instantaneous_process(self):
         env = self.env
         Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
-        Kr_x, Kr_y = env.Ktt
 
         qpos = np.copy(env.sim.qpos())
 
@@ -44,18 +43,16 @@ class CassieHZD:
         env.u_st_hroll = Kproll * (env.phi - env.phi_desired) + Kdroll * (env.sim.qvel()[3] - env.phi_rate_desired)
         env.u_st_hpitch = Kppitch * (env.theta - env.theta_desired) + Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
 
-        ft_pos = np.zeros((6,))
-        env.sim.foot_pos(ft_pos)
-        s = (ft_pos[:2] + ft_pos[3:5]) / 2
-        r = qpos[:2] - s
-        r_x = r[0] * np.cos(env.psi) - r[1] * np.sin(env.psi)
-        r_y = r[0] * np.sin(env.psi) + r[1] * np.cos(env.psi)
-        env.r_x = r_x
-        env.r_y = r_y
-
-
-        env.u_st_hroll += r_y * Kr_y
-        env.u_st_hpitch += r_x * Kr_x
+        if env.left_leg_swinging:
+            env.u_st_hroll = np.clip(env.u_st_hroll, env.joints_lower_limit[5],
+                                     env.joints_upper_limit[5])
+            env.u_st_hpitch = np.clip(env.u_st_hpitch, env.joints_lower_limit[7],
+                                      env.joints_upper_limit[7])
+        else:
+            env.u_st_hroll = np.clip(env.u_st_hroll, env.joints_lower_limit[0],
+                                     env.joints_upper_limit[0])
+            env.u_st_hpitch = np.clip(env.u_st_hpitch, env.joints_lower_limit[2],
+                                      env.joints_upper_limit[2])
 
 
         # print("e_theta = " + str(env.theta - env.theta_desired))

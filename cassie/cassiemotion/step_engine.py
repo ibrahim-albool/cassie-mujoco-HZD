@@ -22,8 +22,8 @@ class CassieControlEngine:
         # print("min,max actions: " + str(np.max(action)) + ", " + str(np.min(action)))
         # action = np.random.rand(39)
         action = np.clip(action, 0., 1.)
-        alphas = action[:24]
-        pd_gains = action[24:]
+        alphas = action[:32]
+        pd_gains = action[32:]
 
         self.step_proc.calculate_phi_theta_psi()
         self.trajectory.process_averages()
@@ -39,7 +39,7 @@ class CassieControlEngine:
             self.hzd.periodic_process()
             self.hzd.instantaneous_process()
             self.step_proc.step_simulation()
-        self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
+        # self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
 
         height = env.sim.qpos()[2]
 
