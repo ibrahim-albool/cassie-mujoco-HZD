@@ -72,12 +72,12 @@ class CassieControlEngine:
         # if done:
         #     env.countert += 1
         #     done = False
-        #     if env.countert > 5000:
+        #     if env.countert > 1250:
         #         env.countert = 0
         #         done = True
         #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
         # #
-        # if done or env.counter == 348:
+        # if done or env.counter == env.step_length-1:
         #     self.state_plotter.plot_trajectories(plot_sw=True,
         #                                          plot_st=True,
         #                                          plot_orient=False,
@@ -85,7 +85,7 @@ class CassieControlEngine:
         #                                          plot_roll=True, plot_yaw=True,
         #                                          plot_pitch=True, plot_knee=True)
 
-        # if done or env.counter == 348:
+        # if done or env.counter == env.step_length-1:
         #     from datetime import datetime
         #     now = datetime.now()
         #     reward_file = now.strftime("reward_%Y%m%d_%H%M%S.csv")

@@ -219,6 +219,6 @@ class CassieTrajectory:
             env.v_y_avg = env.v_y_avg_i
             env.e_v_x_avg = env.e_v_x_avg_i
             env.e_v_y_avg = env.e_v_y_avg_i
-        if env.counter == 349:
+        if env.counter == env.step_length-1:
             env.v_x_ls = qvel[0]
             env.v_y_ls = qvel[1]
