@@ -127,13 +127,13 @@ class CassieTrajectory:
         if env.trigger_swinging:
             env.counter += 1
             if env.counter >= env.step_length:
-                if env.end_of_step_impact_is_ready:
+                # if env.end_of_step_impact_is_ready:
                     env.left_leg_swinging = not env.left_leg_swinging
                     env.trajectories_cnt = 0
                     env.counter = 0
-                    env.end_of_step_impact_is_ready = False
-                else:
-                    env.counter = env.step_length - 1
+                    # env.end_of_step_impact_is_ready = False
+                # else:
+                #     env.counter = env.step_length - 1
         else:
             env.ref_traj_sw_leg[4:] = 0.
             env.counter = 0

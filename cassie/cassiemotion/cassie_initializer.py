@@ -149,7 +149,7 @@ class CassieInitializer:
         env.Kt = np.array([0.5, 0.5, -0.5, -0.5])
         # env.Kt_max = np.array([5.0, 2.5, -5.0, -2.5])
         # env.Kt_max = np.array([120.0, 55.0, -120.0, -55.0])
-        env.Kt_max = np.array([100.0, 100.0, -100.0, -100.0])
+        env.Kt_max = np.array([3000.0, 100.0, -3000.0, -100.0])
 
         env.delta_sw_hpitch = 0.
         env.delta_sw_hroll = 0.

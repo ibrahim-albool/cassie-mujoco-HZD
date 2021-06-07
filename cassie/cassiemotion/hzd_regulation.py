@@ -44,18 +44,6 @@ class CassieHZD:
         env.u_st_hroll = Kproll * (env.phi - env.phi_desired) + Kdroll * (env.sim.qvel()[3] - env.phi_rate_desired)
         env.u_st_hpitch = Kppitch * (env.theta - env.theta_desired) + Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
 
-        if env.left_leg_swinging:
-            env.u_st_hroll = np.clip(env.u_st_hroll, env.joints_lower_limit[5],
-                                     env.joints_upper_limit[5])
-            env.u_st_hpitch = np.clip(env.u_st_hpitch, env.joints_lower_limit[7],
-                                      env.joints_upper_limit[7])
-        else:
-            env.u_st_hroll = np.clip(env.u_st_hroll, env.joints_lower_limit[0],
-                                     env.joints_upper_limit[0])
-            env.u_st_hpitch = np.clip(env.u_st_hpitch, env.joints_lower_limit[2],
-                                      env.joints_upper_limit[2])
-
-
         # print("e_theta = " + str(env.theta - env.theta_desired))
         # print("theta,theta_d = " + str(env.theta) + "," + str(env.sim.qvel()[4]))
         # print("phi,hroll_p,phi_d,hroll_d = " + str([env.phi, env.u_st_hroll_p, env.sim.qvel()[3], env.u_st_hroll_d]))

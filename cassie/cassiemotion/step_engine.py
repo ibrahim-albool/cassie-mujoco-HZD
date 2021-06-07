@@ -34,11 +34,13 @@ class CassieControlEngine:
 
         env.first_tick = False
         env.internal_loop_counter = 0
+        reward = 0
         for _ in range(env.simrate):
             self.step_proc.calculate_phi_theta_psi()
             self.hzd.periodic_process()
             self.hzd.instantaneous_process()
             self.step_proc.step_simulation()
+            reward += self.reward_proc.compute_reward()
             env.internal_loop_counter += 1
         # self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
 
@@ -60,7 +62,7 @@ class CassieControlEngine:
 
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
 
-        reward = self.reward_proc.compute_reward()
+
         # if done:
         #     print("done")
         # print(env.left_leg_swinging)

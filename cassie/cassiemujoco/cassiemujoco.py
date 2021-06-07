@@ -41,8 +41,9 @@ class CassieSim:
         y = state_out_t()
         cassie_sim_step_pd(self.c, y, u)
         return y
-    
-    def step_pd_(self, u):
+
+    #only calculates without sending it to the robot
+    def step_pd_calc(self, u):
         y = cassie_out_t()
         u_ = cassie_user_in_t()
         qpos = cassie_sim_qpos(self.c)
@@ -60,7 +61,7 @@ class CassieSim:
         u_.torque[8] = u.rightLeg.motorPd.torque[3] + u.rightLeg.motorPd.pGain[3] * (u.rightLeg.motorPd.pTarget[3] - qpos[28]) + u.rightLeg.motorPd.dGain[3] * (u.rightLeg.motorPd.dTarget[3] - qvel[25]) 
         u_.torque[9] = u.rightLeg.motorPd.torque[4] + u.rightLeg.motorPd.pGain[4] * (u.rightLeg.motorPd.pTarget[4] - qpos[34]) + u.rightLeg.motorPd.dGain[4] * (u.rightLeg.motorPd.dTarget[4] - qvel[31]) 
         
-        cassie_sim_step(self.c, y, u_)
+        # cassie_sim_step(self.c, y, u_)
         return y,u_
 
     def get_state(self):

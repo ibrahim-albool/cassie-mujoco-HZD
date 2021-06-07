@@ -25,33 +25,33 @@ class CassieRewardProcessor:
             ref_pos[i + 5] = env.u.rightLeg.motorPd.pTarget[i]
             ref_vel[i + 5] = env.u.rightLeg.motorPd.dTarget[i]
 
-            u[i] = env.cassie_state.motor.torque[i]
-            u[i + 5] = env.cassie_state.motor.torque[i + 5]
+            u[i] = env.u_.torque[i]
+            u[i + 5] = env.u_.torque[i + 5]
 
         # each joint pos
-        weight = np.array([0.15, 0.15, 0.1, 0.05, 0.05, 0.15, 0.15, 0.1, 0.05, 0.05])
+        weight = np.array([0.15, 0.15, 0.1, 0.1, 0., 0.15, 0.15, 0.1, 0.1, 0.])
 
-        if env.left_leg_swinging:
-            weight[[5, 7, 9]] = 0.
-        else:
-            weight[[0, 2, 4]] = 0.
+        # if env.left_leg_swinging:
+        #     weight[[5, 7, 9]] = 0.
+        # else:
+        #     weight[[0, 2, 4]] = 0.
 
         # print(weight)
         joint_error = np.sum(weight * np.square(ref_pos - qpos[env.pos_idx]))
         joint_vel_error = np.sum(weight * np.square(ref_vel - qvel[env.vel_idx]))
 
         # joint_error *= 0.8
-        joint_error += 0.15 * np.square(env.phi - env.phi_desired) + 0.15 * np.square(env.theta - env.theta_desired)
+        # joint_error += 0.15 * np.square(env.phi - env.phi_desired) + 0.15 * np.square(env.theta - env.theta_desired)
 
         # joint_vel_error *= 0.8
-        joint_vel_error += 0.15 * np.square(env.sim.qvel()[3] - env.phi_rate_desired) + 0.15 * np.square(
-            env.sim.qvel()[4] - env.theta_rate_desired)
+        # joint_vel_error += 0.15 * np.square(env.sim.qvel()[3] - env.phi_rate_desired) + 0.15 * np.square(
+        #     env.sim.qvel()[4] - env.theta_rate_desired)
 
         # print("ref,act pos: " + str(ref_pos) + ", " + str(qpos[env.pos_idx]))
 
         # print("swr,swp,str,stp: "+str(np.array([env.delta_sw_hroll,env.delta_sw_hpitch,env.u_st_hroll,env.u_st_hpitch])))
 
-        weight_u = np.array([0.15, 0.15, 0.1, 0.05, 0.05, 0.15, 0.15, 0.1, 0.05, 0.05])
+        weight_u = np.array([0.15, 0.15, 0.1, 0.1, 0., 0.15, 0.15, 0.1, 0.1, 0.])
 
         u_punishment = np.sum(weight_u * np.square(u))
 
@@ -80,9 +80,9 @@ class CassieRewardProcessor:
         foot_distance = np.linalg.norm(ft_pos[:2] - ft_pos[3:5])
         foot_distance_error = 0.
         if foot_distance > 0.4:
-            foot_distance_error = - 7.5 * (foot_distance - 0.4) ** 2
+            foot_distance_error = - (foot_distance - 0.4) ** 2
         elif foot_distance < 0.2:
-            foot_distance_error = - 50 * (foot_distance - 0.2) ** 2
+            foot_distance_error = - (foot_distance - 0.2) ** 2
         else:
             foot_distance_error = 0.
 
@@ -90,7 +90,6 @@ class CassieRewardProcessor:
 
         # pelvis height reward
         pelvis_height = qpos[2]
-        pelvis_height_error = (pelvis_height - 0.95) ** 2
         pelvis_height_error = 0.
         if pelvis_height < 0.90:
             pelvis_height_error = - 45 * (pelvis_height - 0.90) ** 2
@@ -117,7 +116,7 @@ class CassieRewardProcessor:
                            foot_distance_error,  # 1500.0
                            pelvis_height_error])
 
-        exp_weights = np.array([0.00008,  # u_punishment
+        exp_weights = np.array([0.00002,  # u_punishment
                                 0.7,  # joint_vel_error
                                 1.0,  # joint_error
                                 2.0,  # forward_diff

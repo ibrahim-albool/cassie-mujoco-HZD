@@ -188,12 +188,8 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.pTarget[2] = np.clip(env.u.leftLeg.motorPd.pTarget[2], env.joints_lower_limit[2],
                                                        env.joints_upper_limit[2])
 
-            env.u.rightLeg.motorPd.pTarget[0] += env.u_st_hroll
-            env.u.rightLeg.motorPd.pTarget[2] += env.u_st_hpitch
-            env.u.rightLeg.motorPd.pTarget[0] = np.clip(env.u.rightLeg.motorPd.pTarget[0], env.joints_lower_limit[5],
-                                                        env.joints_upper_limit[5])
-            env.u.rightLeg.motorPd.pTarget[2] = np.clip(env.u.rightLeg.motorPd.pTarget[2], env.joints_lower_limit[7],
-                                                        env.joints_upper_limit[7])
+            env.u.rightLeg.motorPd.torque[0] += env.u_st_hroll
+            env.u.rightLeg.motorPd.torque[2] += env.u_st_hpitch
 
         else:
             env.u.rightLeg.motorPd.torque[4] = env.gamma_sw_foot
@@ -211,12 +207,8 @@ class CassieLowStepProcessor:
             env.u.rightLeg.motorPd.pTarget[2] = np.clip(env.u.rightLeg.motorPd.pTarget[2], env.joints_lower_limit[7],
                                                         env.joints_upper_limit[7])
 
-            env.u.leftLeg.motorPd.pTarget[0] += env.u_st_hroll
-            env.u.leftLeg.motorPd.pTarget[2] += env.u_st_hpitch
-            env.u.leftLeg.motorPd.pTarget[0] = np.clip(env.u.leftLeg.motorPd.pTarget[0], env.joints_lower_limit[0],
-                                                       env.joints_upper_limit[0])
-            env.u.leftLeg.motorPd.pTarget[2] = np.clip(env.u.leftLeg.motorPd.pTarget[2], env.joints_lower_limit[2],
-                                                       env.joints_upper_limit[2])
+            env.u.leftLeg.motorPd.torque[0] += env.u_st_hroll
+            env.u.leftLeg.motorPd.torque[2] += env.u_st_hpitch
 
         if env.robot_is_initializing:
             env.u.rightLeg.motorPd.torque[4] = 0
@@ -224,6 +216,7 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.pTarget[4] = env.foot_init_pos
             env.u.rightLeg.motorPd.pTarget[4] = env.foot_init_pos
         env.cassie_state = env.sim.step_pd(env.u)
+        _, env.u_ = env.sim.step_pd_calc(env.u)
 
     def init_desired_spd(self):
         env = self.env
