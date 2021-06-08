@@ -63,7 +63,7 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(51)
+        env.action_space = np.zeros(38)
         #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
@@ -203,8 +203,9 @@ class CassieInitializer:
         env.psi = 0.
 
 
-        taw_step = 0.001 / (env.step_time - 0.001)
-        taw = np.arange(0, 1.0005, taw_step).reshape(-1, 1)
+        taw_step = 0.004 / (env.step_time - 0.004)
+        taw = np.arange(0, 1.002, taw_step).reshape(-1, 1)
+
         # Bezier Position
         taws_pos = np.power(1.0 - taw, np.arange(5, -1, -1)) * np.power(taw, np.arange(6))
         taws_pos *= np.array([1.0, 5, 10.0, 10.0, 5.0, 1.0])
@@ -442,8 +443,8 @@ class CassieInitializer:
         #     env.v_x_desired = 0.
         #     env.v_y_desired = np.random.uniform(-0.3, 0.3)
 
-        # env.v_x_desired = np.random.uniform(-0.1, 0.7)
-        # env.v_y_desired = 0.
+        env.v_x_desired = 0.
+        env.v_y_desired = 0.
 
         # print("Robot state is reset")
         #if the robot is moving to the left, the first step is the left one

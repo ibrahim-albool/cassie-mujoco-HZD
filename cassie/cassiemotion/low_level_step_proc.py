@@ -20,13 +20,26 @@ class CassieLowStepProcessor:
             env.D = np.array([15., 15.0, 15.0, 25., 5])
             env.P = np.array([500, 500, 500., 400., 20])
         else:
-            env.D = pd_gains[:5] * env.D_max
-            env.Kfp = pd_gains[5:11] * env.Kfp_gain + env.Kfp_offset
-            env.Kt = pd_gains[11:15] * env.Kt_max
-            env.D[4] = 0
-            # env.P = np.array([2000, 1000, 1500., 1500., 0])
-            env.P[4] = 0
-            env.P[:4] = pd_gains[15:] * np.array([3000, 3000, 3000., 3000.])
+            # env.D = pd_gains[:5] * env.D_max
+            # env.Kfp = pd_gains[5:11] * env.Kfp_gain + env.Kfp_offset
+            env.Kfp = pd_gains[:6] * env.Kfp_gain + env.Kfp_offset
+            # env.Kfp *= 0.
+            # env.Kt = pd_gains[11:15] * env.Kt_max
+            # env.D[4] = 0
+            # # env.P = np.array([2000, 1000, 1500., 1500., 0])
+            # env.P[4] = 0
+            # env.P[:4] = pd_gains[15:] * np.array([3000, 3000, 3000., 3000.])
+
+            env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])
+            env.D = np.array([17.96661103, 17.82049251, 17.86629963, 17.84049392, 0.])
+            env.Kt = np.array([800.77866793, 15, - 800.54372501, - 15])
+
+            # print("P= " + str(env.P))
+            # print("D= " + str(env.D))
+            # print("Kt= " + str(env.Kt))
+
+
+
 
 
         # calculate the average of :
@@ -221,11 +234,11 @@ class CassieLowStepProcessor:
 
     def init_desired_spd(self):
         env = self.env
-        # env.v_x_desired = 0.3
-        if np.random.rand() > 0.4:
-            env.v_x_desired = np.random.uniform(-0.5, 1.0)
-            env.v_y_desired = 0.
-        else:
-            env.v_x_desired = 0.
-            env.v_y_desired = np.random.uniform(-0.3, 0.3)
+        env.v_x_desired = 0.5
+        # if np.random.rand() > 0.4:
+        #     env.v_x_desired = np.random.uniform(-0.5, 1.0)
+        #     env.v_y_desired = 0.
+        # else:
+        #     env.v_x_desired = 0.
+        #     env.v_y_desired = np.random.uniform(-0.3, 0.3)
 
