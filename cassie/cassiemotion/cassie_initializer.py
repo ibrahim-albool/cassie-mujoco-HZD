@@ -63,7 +63,7 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(38)
+        env.action_space = np.zeros(47)
         #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
@@ -127,9 +127,9 @@ class CassieInitializer:
         # Pitch : 5 to 30
         # Knee : 5 to 20
         # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
-        env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])
+        env.D = np.array([15.0, 15.0, 15.0, 15., 5.0])
         # env.D_max = np.array([25.0, 25.0, 32.0, 25.0, 20.0])
-        env.D_max = np.array([140.0, 140.0, 140.0, 140.0, 120.0])
+        env.D_max = np.array([28.0, 25.0, 25.0, 25.0, 25.0])
 
         # Kpx:-, Kdx:-/+, Kpy:-, Kdy:-/+
         env.Kfp = np.array([-0.5, -0.5, -0.5, -0.5, -0.5, -0.5])
@@ -142,14 +142,15 @@ class CassieInitializer:
         env.hzd_y_fp_upper_thrsh = 0.085
         env.hzd_y_fp_lower_thrsh = -0.085
         # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
-        env.Kfp_gain = np.array([-100.0, -10., -100.0, -100, -100.0, -100])
+                                  #-2   #-10    -5        -1.5
+        env.Kfp_gain = np.array([-2.0, -10., -5.0, -1.5, -1.5, -10])
         env.Kfp_offset = np.array([0.0, 0., 0.0, 0.0, 0.0, 0.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
         env.Kt = np.array([0.5, 0.5, -0.5, -0.5])
         # env.Kt_max = np.array([5.0, 2.5, -5.0, -2.5])
         # env.Kt_max = np.array([120.0, 55.0, -120.0, -55.0])
-        env.Kt_max = np.array([3000.0, 100.0, -3000.0, -100.0])
+        env.Kt_max = np.array([2000.0, 25.0, -2000.0, -25.0])
 
         env.delta_sw_hpitch = 0.
         env.delta_sw_hroll = 0.
@@ -460,7 +461,7 @@ class CassieInitializer:
         env.ref_traj_st_leg = np.zeros((8,))
 
         # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
-        env.D = np.array([35.0, 30.0, 15.0, 15., 5.0])
+        env.D = np.array([15.0, 15.0, 15.0, 15., 5.0])
         env.Kfp = np.array([-0.5, -0.5, -0.5, -0.5, -0.5, -0.5])
         env.x_sum_1 = 0
         env.x_err_1 = 0
