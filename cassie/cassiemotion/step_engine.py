@@ -45,7 +45,7 @@ class CassieControlEngine:
             avg_state += self.get_full_state()
             env.internal_loop_counter += 1
         avg_state /= env.simrate
-        # self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True, include_orientation=False)
+
 
         height = env.sim.qpos()[2]
 
@@ -82,7 +82,8 @@ class CassieControlEngine:
         #         done = True
         #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
         #
-        # if done or env.counter == env.step_length-1:
+        # if done or env.counter == 0 and env.prev_counter == env.step_length - 1:
+        #     self.state_plotter.plot_rewards()
         #     self.state_plotter.plot_robot_hzd_velocity_control()
         #     self.state_plotter.plot_robot_height()
         #     self.state_plotter.plot_trajectories(plot_sw=True,
@@ -91,6 +92,9 @@ class CassieControlEngine:
         #                                          plot_cycles=False,
         #                                          plot_roll=True, plot_yaw=True,
         #                                          plot_pitch=True, plot_knee=True)
+        self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True,
+                                                       include_orientation=False)
+        env.prev_counter = env.counter
 
         # if done or env.counter == env.step_length-1:
         #     from datetime import datetime

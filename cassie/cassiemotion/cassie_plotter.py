@@ -98,189 +98,191 @@ class CassieStatePlotter:
             env.trajectories_st = np.zeros_like(env.trajectories_sw)
 
     def plot_trajectories(self, plot_sw=True, plot_st=True, plot_orient=False, plot_cycles=False, plot_roll=False, plot_yaw=False, plot_pitch=True, plot_knee=True):
+        # left_leg_swinging is flipped here as it happens right after the switch to show the data in the previous step
+        # so if left_leg_swinging = True that means the right leg was swining or the represented data is for the right leg
         env = self.env
         ref_traj_pos = env.trajectories_sw_ref[:4]
         ref_traj_vel = env.trajectories_sw_ref[4:]
         leg = 'Right'
-        if env.left_leg_swinging:
+        if not env.left_leg_swinging:
             leg = 'Left'
 
         if plot_roll and plot_sw:
             plt.figure('Roll Swing Curves')
             plt.subplot(311)
             plt.title(leg + ' Roll Position Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[0, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[0, :-2])
+            plt.plot(ref_traj_pos[0, :-1])
+            plt.plot(env.trajectories_sw[0, :-1])
 
             plt.subplot(312)
             plt.title(leg + ' Roll Velocity Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[0, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[4, :-2])
+            plt.plot(ref_traj_vel[0, :-1])
+            plt.plot(env.trajectories_sw[4, :-1])
 
             plt.subplot(313)
             plt.title(leg + ' Roll Torque Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[8, :-2])
+            plt.plot(env.trajectories_sw[8, :-1])
             plt.get_current_fig_manager().window.setGeometry(0, 0, 960, 530)
 
         if plot_yaw and plot_sw:
             plt.figure('Yaw Swing Curves')
             plt.subplot(311)
             plt.title(leg + ' Yaw Position Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[1, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[1, :-2])
+            plt.plot(ref_traj_pos[1, :-1])
+            plt.plot(env.trajectories_sw[1, :-1])
 
             plt.subplot(312)
             plt.title(leg + ' Yaw Velocity Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[1, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[5, :-2])
+            plt.plot(ref_traj_vel[1, :-1])
+            plt.plot(env.trajectories_sw[5, :-1])
 
             plt.subplot(313)
             plt.title(leg + ' Yaw Torque Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[9, :-2])
+            plt.plot(env.trajectories_sw[9, :-1])
             plt.get_current_fig_manager().window.setGeometry(960, 0, 960, 530)
 
         if plot_pitch and plot_sw:
             plt.figure('Pitch Swing Curves')
             plt.subplot(311)
             plt.title(leg + ' Pitch Position Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[2, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[2, :-2])
+            plt.plot(ref_traj_pos[2, :-1])
+            plt.plot(env.trajectories_sw[2, :-1])
 
             plt.subplot(312)
             plt.title(leg + ' Pitch Velocity Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[2, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[6, :-2])
+            plt.plot(ref_traj_vel[2, :-1])
+            plt.plot(env.trajectories_sw[6, :-1])
 
             plt.subplot(313)
             plt.title(leg + ' Pitch Torque Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[10, :-2])
+            plt.plot(env.trajectories_sw[10, :-1])
             plt.get_current_fig_manager().window.setGeometry(1920, 0, 960, 520)
 
         if plot_knee and plot_sw:
             plt.figure('Knee Swing Curves')
             plt.subplot(311)
             plt.title(leg + ' Knee Position Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[3, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[3, :-2])
+            plt.plot(ref_traj_pos[3, :-1])
+            plt.plot(env.trajectories_sw[3, :-1])
             plt.subplot(312)
             plt.title(leg + ' Knee Velocity Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[3, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[7, :-2])
+            plt.plot(ref_traj_vel[3, :-1])
+            plt.plot(env.trajectories_sw[7, :-1])
             plt.subplot(313)
             plt.title(leg + ' Knee Torque Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[11, :-2])
+            plt.plot(env.trajectories_sw[11, :-1])
             plt.get_current_fig_manager().window.setGeometry(2880, 0, 960, 520)
 
         ref_traj_pos = env.trajectories_st_ref[:4]
         ref_traj_vel = env.trajectories_st_ref[4:]
         leg = 'Right'
-        if not env.left_leg_swinging:
+        if env.left_leg_swinging:
             leg = 'Left'
 
         if plot_roll and plot_st:
             plt.figure('Roll Stance Curves')
             plt.subplot(311)
             plt.title(leg + ' Roll Position Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[0, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[0, :-2])
+            plt.plot(ref_traj_pos[0, :-1])
+            plt.plot(env.trajectories_st[0, :-1])
 
             plt.subplot(312)
             plt.title(leg + ' Roll Velocity Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[0, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[4, :-2])
+            plt.plot(ref_traj_vel[0, :-1])
+            plt.plot(env.trajectories_st[4, :-1])
 
             plt.subplot(313)
             plt.title(leg + ' Roll Torque Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[8, :-2])
+            plt.plot(env.trajectories_st[8, :-1])
             plt.get_current_fig_manager().window.setGeometry(0, 550, 960, 530)
 
         if plot_yaw and plot_st:
             plt.figure('Yaw Stance Curves')
             plt.subplot(311)
             plt.title(leg + ' Yaw Position Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[1, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[1, :-2])
+            plt.plot(ref_traj_pos[1, :-1])
+            plt.plot(env.trajectories_st[1, :-1])
 
             plt.subplot(312)
             plt.title(leg + ' Yaw Velocity Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[1, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[5, :-2])
+            plt.plot(ref_traj_vel[1, :-1])
+            plt.plot(env.trajectories_st[5, :-1])
 
             plt.subplot(313)
             plt.title(leg + ' Yaw Torque Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[9, :-2])
+            plt.plot(env.trajectories_st[9, :-1])
             plt.get_current_fig_manager().window.setGeometry(960, 550, 960, 530)
 
         if plot_pitch and plot_st:
             plt.figure('Pitch Stance Curves')
             plt.subplot(311)
             plt.title(leg + ' Pitch Position Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[2, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[2, :-2])
+            plt.plot(ref_traj_pos[2, :-1])
+            plt.plot(env.trajectories_st[2, :-1])
 
             plt.subplot(312)
             plt.title(leg + ' Pitch Velocity Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[2, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[6, :-2])
+            plt.plot(ref_traj_vel[2, :-1])
+            plt.plot(env.trajectories_st[6, :-1])
 
             plt.subplot(313)
             plt.title(leg + ' Pitch Torque Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[10, :-2])
+            plt.plot(env.trajectories_st[10, :-1])
             plt.get_current_fig_manager().window.setGeometry(1920, 570, 960, 520)
 
         if plot_knee and plot_st:
             plt.figure('Knee Stance Curves')
             plt.subplot(311)
             plt.title(leg + ' Knee Position Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[3, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[3, :-2])
+            plt.plot(ref_traj_pos[3, :-1])
+            plt.plot(env.trajectories_st[3, :-1])
             plt.subplot(312)
             plt.title(leg + ' Knee Velocity Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[3, :-2])
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[7, :-2])
+            plt.plot(ref_traj_vel[3, :-1])
+            plt.plot(env.trajectories_st[7, :-1])
             plt.subplot(313)
             plt.title(leg + ' Knee Torque Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[11, :-2])
+            plt.plot(env.trajectories_st[11, :-1])
             plt.get_current_fig_manager().window.setGeometry(2880, 570, 960, 520)
 
         if plot_roll and plot_orient:
             plt.figure('Roll Orientation Plots')
             plt.subplot(311)
             plt.title('Roll Phi Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_orient[0, :-2])
+            plt.plot(env.trajectories_orient[0, :-1])
             plt.subplot(312)
             # plt.title('Roll Phi_dot Plot')
-            # plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_orient[2, :-2])
+            # plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_orient[2, :-1])
             plt.title('Roll Lateral COM diff Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_orient[8, :-2])
-            if not env.left_leg_swinging:
+            plt.plot(env.trajectories_orient[8, :-1])
+            if env.left_leg_swinging:
                 plt.subplot(313)
                 plt.title('Left Orient HZD Cont. Torque Component')
-                plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_orient[4, :-2])
+                plt.plot(env.trajectories_orient[4, :-1])
             else:
                 plt.subplot(313)
                 plt.title('Right Orient HZD Cont. Torque Component')
-                plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_orient[6, :-2])
+                plt.plot(env.trajectories_orient[6, :-1])
             plt.get_current_fig_manager().window.setGeometry(960, 0, 960, 530)
 
         if plot_pitch and plot_orient:
             plt.figure('Pitch Orientation Plots')
             plt.subplot(311)
             plt.title('Pitch Theta Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_orient[1, :-2])
+            plt.plot(env.trajectories_orient[1, :-1])
             plt.subplot(312)
             # plt.title('Pitch Theta_dot Plot')
-            # plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_orient[3, :-2])
+            # plt.plot(env.trajectories_orient[3, :-1])
             plt.title('Longitudinal COM diff Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_orient[9, :-2])
-            if not env.left_leg_swinging:
+            plt.plot(env.trajectories_orient[9, :-1])
+            if env.left_leg_swinging:
                 plt.subplot(313)
                 plt.title('Left Orient HZD Cont. Torque Component')
-                plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_orient[5, :-2])
+                plt.plot(env.trajectories_orient[5, :-1])
             else:
                 plt.subplot(313)
                 plt.title('Right Orient HZD Cont. Torque Component')
-                plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_orient[7, :-2])
+                plt.plot(env.trajectories_orient[7, :-1])
             plt.get_current_fig_manager().window.setGeometry(2880, 0, 960, 520)
 
         if plot_pitch and plot_cycles:
