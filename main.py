@@ -70,7 +70,7 @@ if __name__ == "__main__":
     parser.add_argument("--c_lr",               default=1e-4,          type=float) # adam learning rate for critic
     parser.add_argument("--eps",                default=1e-6,          type=float) # adam eps
     parser.add_argument("--kl",                 default=0.04,          type=float) # kl abort threshold
-    parser.add_argument("--grad_clip",          default=0.10,          type=float) # gradient norm clip
+    parser.add_argument("--grad_clip",          default=0.05,          type=float) # gradient norm clip
 
     parser.add_argument("--batch_size",         default=64,            type=int)   # batch size for policy update
     parser.add_argument("--epochs",             default=3,             type=int)   # number of updates per iter

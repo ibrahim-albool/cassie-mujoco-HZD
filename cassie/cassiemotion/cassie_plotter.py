@@ -28,21 +28,52 @@ class CassieStatePlotter:
                 env.trajectories_sw[0:4, env.trajectories_cnt:env.trajectories_cnt + 1] = qpos[:4]
                 env.trajectories_sw[4:8, env.trajectories_cnt:env.trajectories_cnt + 1] = qvel[:4]
                 env.trajectories_sw[8:12, env.trajectories_cnt:env.trajectories_cnt + 1] = torques[:4]
+                env.trajectories_sw_ref[:, env.trajectories_cnt] = np.array([env.u.leftLeg.motorPd.pTarget[0],
+                                                                             env.u.leftLeg.motorPd.pTarget[1],
+                                                                             env.u.leftLeg.motorPd.pTarget[2],
+                                                                             env.u.leftLeg.motorPd.pTarget[3],
+                                                                             env.u.leftLeg.motorPd.dTarget[0],
+                                                                             env.u.leftLeg.motorPd.dTarget[1],
+                                                                             env.u.leftLeg.motorPd.dTarget[2],
+                                                                             env.u.leftLeg.motorPd.dTarget[3]])
             else:
                 env.trajectories_sw[0:4, env.trajectories_cnt:env.trajectories_cnt + 1] = qpos[5:-1]
                 env.trajectories_sw[4:8, env.trajectories_cnt:env.trajectories_cnt + 1] = qvel[5:-1]
                 env.trajectories_sw[8:12, env.trajectories_cnt:env.trajectories_cnt + 1] = torques[5:-1]
-            env.trajectories_sw_ref[:, env.trajectories_cnt] = env.ref_traj_sw_leg
+                env.trajectories_sw_ref[:, env.trajectories_cnt] = np.array([env.u.rightLeg.motorPd.pTarget[0],
+                                                                             env.u.rightLeg.motorPd.pTarget[1],
+                                                                             env.u.rightLeg.motorPd.pTarget[2],
+                                                                             env.u.rightLeg.motorPd.pTarget[3],
+                                                                             env.u.rightLeg.motorPd.dTarget[0],
+                                                                             env.u.rightLeg.motorPd.dTarget[1],
+                                                                             env.u.rightLeg.motorPd.dTarget[2],
+                                                                             env.u.rightLeg.motorPd.dTarget[3]])
+
         if include_stance:
             if not env.left_leg_swinging:
                 env.trajectories_st[0:4, env.trajectories_cnt:env.trajectories_cnt + 1] = qpos[:4]
                 env.trajectories_st[4:8, env.trajectories_cnt:env.trajectories_cnt + 1] = qvel[:4]
                 env.trajectories_st[8:12, env.trajectories_cnt:env.trajectories_cnt + 1] = torques[:4]
+                env.trajectories_st_ref[:, env.trajectories_cnt] = np.array([env.u.rightLeg.motorPd.pTarget[0],
+                                                                             env.u.rightLeg.motorPd.pTarget[1],
+                                                                             env.u.rightLeg.motorPd.pTarget[2],
+                                                                             env.u.rightLeg.motorPd.pTarget[3],
+                                                                             env.u.rightLeg.motorPd.dTarget[0],
+                                                                             env.u.rightLeg.motorPd.dTarget[1],
+                                                                             env.u.rightLeg.motorPd.dTarget[2],
+                                                                             env.u.rightLeg.motorPd.dTarget[3]])
             else:
                 env.trajectories_st[0:4, env.trajectories_cnt:env.trajectories_cnt + 1] = qpos[5:-1]
                 env.trajectories_st[4:8, env.trajectories_cnt:env.trajectories_cnt + 1] = qvel[5:-1]
                 env.trajectories_st[8:12, env.trajectories_cnt:env.trajectories_cnt + 1] = torques[5:-1]
-            env.trajectories_st_ref[[1, 3, 5, 7], env.trajectories_cnt] = env.ref_traj_st_leg
+                env.trajectories_st_ref[:, env.trajectories_cnt] = np.array([env.u.leftLeg.motorPd.pTarget[0],
+                                                                             env.u.leftLeg.motorPd.pTarget[1],
+                                                                             env.u.leftLeg.motorPd.pTarget[2],
+                                                                             env.u.leftLeg.motorPd.pTarget[3],
+                                                                             env.u.leftLeg.motorPd.dTarget[0],
+                                                                             env.u.leftLeg.motorPd.dTarget[1],
+                                                                             env.u.leftLeg.motorPd.dTarget[2],
+                                                                             env.u.leftLeg.motorPd.dTarget[3]])
             # print(qpos[5])
         if include_orientation:
             env.trajectories_orient[0, env.trajectories_cnt:env.trajectories_cnt + 1] = env.phi
@@ -94,12 +125,12 @@ class CassieStatePlotter:
             plt.figure('Yaw Swing Curves')
             plt.subplot(311)
             plt.title(leg + ' Yaw Position Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[0, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[1, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[1, :-2])
 
             plt.subplot(312)
             plt.title(leg + ' Yaw Velocity Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[0, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[1, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_sw[5, :-2])
 
             plt.subplot(313)
@@ -166,12 +197,12 @@ class CassieStatePlotter:
             plt.figure('Yaw Stance Curves')
             plt.subplot(311)
             plt.title(leg + ' Yaw Position Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[0, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_pos[1, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[1, :-2])
 
             plt.subplot(312)
             plt.title(leg + ' Yaw Velocity Plot')
-            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[0, :-2])
+            plt.plot(np.arange(ref_traj_pos.shape[1] - 2), ref_traj_vel[1, :-2])
             plt.plot(np.arange(ref_traj_pos.shape[1] - 2), env.trajectories_st[5, :-2])
 
             plt.subplot(313)
