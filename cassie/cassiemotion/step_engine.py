@@ -84,6 +84,7 @@ class CassieControlEngine:
         #
         # if done or env.counter == env.step_length-1:
         #     self.state_plotter.plot_robot_hzd_velocity_control()
+        #     self.state_plotter.plot_robot_height()
         #     self.state_plotter.plot_trajectories(plot_sw=True,
         #                                          plot_st=True,
         #                                          plot_orient=False,

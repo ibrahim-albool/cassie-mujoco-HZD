@@ -92,9 +92,9 @@ class CassieRewardProcessor:
         pelvis_height = qpos[2]
         pelvis_height_error = 0.
         if pelvis_height < 0.90:
-            pelvis_height_error = - 45 * (pelvis_height - 0.90) ** 2
+            pelvis_height_error = - 150 * (pelvis_height - 0.90) ** 2
         elif pelvis_height > 1.:
-            pelvis_height_error = -60 * (pelvis_height - 1.) ** 2
+            pelvis_height_error = -100 * (pelvis_height - 1.) ** 2
 
 
         # COM reward
@@ -132,6 +132,12 @@ class CassieRewardProcessor:
                             1.0])  # pelvis_height_error
 
         reward = np.concatenate((weights[:5] * np.exp(- errors[:5] * exp_weights), weights[5:] * errors[5:]))
+
+        if not env.robot_is_initializing:
+            if len(env.reward_list.shape) == 1:
+                env.reward_list = reward.reshape((-1, 1))
+            else:
+                env.reward_list = np.concatenate((env.reward_list, reward.reshape((-1, 1))), axis=1)
 
         reward = np.sum(reward)
 

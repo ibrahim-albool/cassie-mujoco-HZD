@@ -11,6 +11,7 @@ class CassieStatePlotter:
         env = self.env
         if env.robot_is_initializing:
             return None
+        env.height_list.append(env.sim.qpos()[2])
         torques = np.array([env.cassie_state.motor.torque[0],
                             env.cassie_state.motor.torque[1],
                             env.cassie_state.motor.torque[2],
@@ -317,5 +318,16 @@ class CassieStatePlotter:
         plt.plot(env.y_integ_list)
 
         plt.get_current_fig_manager().window.setGeometry(1920, 0, 960, 520)
+        plt.show()
 
+    def plot_robot_height(self):
+        env = self.env
+        plt.figure('Robot Height and reward')
+        plt.subplot(211)
+        plt.title('Height')
+        plt.plot(env.height_list)
+        plt.subplot(212)
+        plt.title('Height reward')
+        plt.plot(env.reward_list[-1])
+        plt.get_current_fig_manager().window.setGeometry(1920, 0, 960, 520)
         plt.show()
