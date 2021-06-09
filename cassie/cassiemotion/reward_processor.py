@@ -133,7 +133,7 @@ class CassieRewardProcessor:
 
         reward = np.concatenate((weights[:5] * np.exp(- errors[:5] * exp_weights), weights[5:] * errors[5:]))
 
-        if not env.robot_is_initializing:
+        if env.record_reward_from_start_of_episode or not env.robot_is_initializing:
             if len(env.reward_list.shape) == 1:
                 env.reward_list = reward.reshape((-1, 1))
             else:

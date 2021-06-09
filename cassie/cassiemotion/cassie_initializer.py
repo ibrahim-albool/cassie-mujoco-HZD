@@ -318,6 +318,8 @@ class CassieInitializer:
         env.foot_init_pos = -1.87
         # env.foot_init_pos = -1.92
         env.reward_list = np.zeros((8,))
+        # whether to start recording the rewards from the start of the episode or after the waiting period
+        env.record_reward_from_start_of_episode = True
 
     def reset(self):
         env = self.env
