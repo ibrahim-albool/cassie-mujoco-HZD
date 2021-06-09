@@ -27,7 +27,7 @@ class CassieLowStepProcessor:
             env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])
             # env.Kfp[:3] = np.array([-0.93531036, -1.26725531, -0.5520571])
                                     # P     D     I
-            env.Kfp = np.array([-0.1, -0.1, -0.1, -0.1, -0.1, -0.1])
+            env.Kfp = np.array([-1.0, -0.2, -0.1, -0.1, -0.1, -0.1])
 
             # print("P= " + str(env.P))
             # print("D= " + str(env.D))
