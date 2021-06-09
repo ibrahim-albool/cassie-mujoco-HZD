@@ -33,8 +33,14 @@ class CassieTrajectory:
             # print("go")
             # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
             # env.start_traj_sw_leg[[0, 2]] = qpos[[5, 7]]
-            env.start_traj_sw_leg = env.end_traj_st_leg
-            env.start_traj_st_leg = env.end_traj_sw_leg
+            env.start_traj_sw_leg = np.array([qpos[5, 0],
+                                              env.u.rightLeg.motorPd.pTarget[1],
+                                              qpos[7, 0],
+                                              env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
+            env.start_traj_st_leg = np.array([env.u.leftLeg.motorPd.pTarget[0],
+                                              env.u.leftLeg.motorPd.pTarget[1],
+                                              env.u.leftLeg.motorPd.pTarget[2],
+                                              env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4])
             env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1])
         else:
@@ -54,8 +60,14 @@ class CassieTrajectory:
             # print("go")
             # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
             # env.start_traj_sw_leg[[0, 2]] = qpos[[0, 2]]
-            env.start_traj_sw_leg = env.end_traj_st_leg
-            env.start_traj_st_leg = env.end_traj_sw_leg
+            env.start_traj_sw_leg = np.array([qpos[0, 0],
+                                              env.u.leftLeg.motorPd.pTarget[1],
+                                              qpos[2, 0],
+                                              env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
+            env.start_traj_st_leg = np.array([env.u.rightLeg.motorPd.pTarget[0],
+                                              env.u.rightLeg.motorPd.pTarget[1],
+                                              env.u.rightLeg.motorPd.pTarget[2],
+                                              env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1])
             env.end_traj_st_leg = self.left_to_right_transform(qpos[:4])
 
@@ -96,6 +108,7 @@ class CassieTrajectory:
         alphas_sw = np.concatenate((env.start_traj_sw_leg, alphas[:4], env.end_traj_sw_leg), axis=1)
         alphas_st = np.concatenate((env.start_traj_st_leg, alphas[4:], env.end_traj_st_leg), axis=1)
 
+
         self.fill_in_alphas_sw(alphas_sw[:, 1:-1])
         self.fill_in_alphas_st(alphas_st[:, 1:-1])
 
@@ -123,6 +136,7 @@ class CassieTrajectory:
 
         env.ref_traj_st_leg[:4] = np.dot(alphas_st, taws_pos)
         env.ref_traj_st_leg[4:] = np.dot(alphas_st, taws_vel)
+
         # ---------------------------------------------
         if env.trigger_swinging:
             env.counter += 1
