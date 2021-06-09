@@ -29,9 +29,10 @@ class CassieHZD:
 
         env.delta_sw_hpitch *= taw
         env.delta_sw_hroll *= taw
+        # if not env.robot_is_initializing:
+        #     self.capture_step_controller_states(qvel[0], env.delta_sw_hpitch, integral_x, qvel[1], env.delta_sw_hroll,
+        #                                         integral_y)
 
-        self.capture_step_controller_states(qvel[0], env.delta_sw_hpitch, integral_x, qvel[1], env.delta_sw_hroll,
-                                            integral_y)
 
     def instantaneous_process(self):
         env = self.env
@@ -64,7 +65,7 @@ class CassieHZD:
             foot_theta = env.theta_fl
         else:
             foot_theta = env.theta_fr
-        env.gamma_sw_foot = 200. * foot_theta
+        env.gamma_sw_foot = 500. * foot_theta
 
     def capture_step_controller_states(self, qvel0, delta_sw_hpitch, integral_x, qvel1, delta_sw_hroll, integral_y):
         env = self.env

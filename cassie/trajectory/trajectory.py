@@ -70,6 +70,11 @@ class CassieTrajectory:
                                               env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1])
             env.end_traj_st_leg = self.left_to_right_transform(qpos[:4])
+        # print("start_sw" + str(env.start_traj_sw_leg))
+        # print("end_sw" + str(env.end_traj_sw_leg))
+        # print("start_st" + str(env.start_traj_st_leg))
+        # print("end_st" + str(env.end_traj_st_leg))
+        # print("Left Swing?: " + str(env.left_leg_swinging))
 
     # Generates speed and position trajectories basically for all the motors of the swinging leg except for the ankle's motor.
     # The function also generates the trajectory for the hip motors (roll and pitch) of the stance leg in the reverse direction
@@ -141,13 +146,13 @@ class CassieTrajectory:
         if env.trigger_swinging:
             env.counter += 1
             if env.counter >= env.step_length:
-                # if env.end_of_step_impact_is_ready:
+                if env.end_of_step_impact_is_ready:
                     env.left_leg_swinging = not env.left_leg_swinging
                     env.trajectories_cnt = 0
                     env.counter = 0
-                    # env.end_of_step_impact_is_ready = False
-                # else:
-                #     env.counter = env.step_length - 1
+                    env.end_of_step_impact_is_ready = False
+                else:
+                    env.counter = env.step_length - 1
         else:
             env.ref_traj_sw_leg[4:] = 0.
             env.counter = 0
@@ -155,50 +160,50 @@ class CassieTrajectory:
     def fill_in_alphas_sw(self, alphas):
         env = self.env
         if env.left_leg_swinging:
-            alphas[0] = alphas[0] * env.joint_gain[0] + env.joint_offset[0]
-            alphas[1] = alphas[1] * env.joint_gain[1] + env.joint_offset[1]
-            alphas[2] = alphas[2] * env.joint_gain[2] + env.joint_offset[2]
-            alphas[3] = alphas[3] * env.joint_gain[3] + env.joint_offset[3]
+            alphas[0] = alphas[0] * env.swing_joints_gain[0] + env.swing_joints_offset[0]
+            alphas[1] = alphas[1] * env.swing_joints_gain[1] + env.swing_joints_offset[1]
+            alphas[2] = alphas[2] * env.swing_joints_gain[2] + env.swing_joints_offset[2]
+            alphas[3] = alphas[3] * env.swing_joints_gain[3] + env.swing_joints_offset[3]
         else:
-            alphas[0] = alphas[0] * env.joint_gain[5] + env.joint_offset[5]
-            alphas[1] = alphas[1] * env.joint_gain[6] + env.joint_offset[6]
-            alphas[2] = alphas[2] * env.joint_gain[7] + env.joint_offset[7]
-            alphas[3] = alphas[3] * env.joint_gain[8] + env.joint_offset[8]
+            alphas[0] = alphas[0] * env.swing_joints_gain[5] + env.swing_joints_offset[5]
+            alphas[1] = alphas[1] * env.swing_joints_gain[6] + env.swing_joints_offset[6]
+            alphas[2] = alphas[2] * env.swing_joints_gain[7] + env.swing_joints_offset[7]
+            alphas[3] = alphas[3] * env.swing_joints_gain[8] + env.swing_joints_offset[8]
 
     def fill_in_alphas_st(self, alphas):
         env = self.env
         if env.left_leg_swinging:
-            alphas[0] = alphas[0] * env.joint_gain[5] + env.joint_offset[5]
-            alphas[1] = alphas[1] * env.joint_gain[6] + env.joint_offset[6]
-            alphas[2] = alphas[2] * env.joint_gain[7] + env.joint_offset[7]
-            alphas[3] = alphas[3] * env.joint_gain[8] + env.joint_offset[8]
+            alphas[0] = alphas[0] * env.stance_joints_gain[5] + env.stance_joints_offset[5]
+            alphas[1] = alphas[1] * env.stance_joints_gain[6] + env.stance_joints_offset[6]
+            alphas[2] = alphas[2] * env.stance_joints_gain[7] + env.stance_joints_offset[7]
+            alphas[3] = alphas[3] * env.stance_joints_gain[8] + env.stance_joints_offset[8]
         else:
-            alphas[0] = alphas[0] * env.joint_gain[0] + env.joint_offset[0]
-            alphas[1] = alphas[1] * env.joint_gain[1] + env.joint_offset[1]
-            alphas[2] = alphas[2] * env.joint_gain[2] + env.joint_offset[2]
-            alphas[3] = alphas[3] * env.joint_gain[3] + env.joint_offset[3]
+            alphas[0] = alphas[0] * env.stance_joints_gain[0] + env.stance_joints_offset[0]
+            alphas[1] = alphas[1] * env.stance_joints_gain[1] + env.stance_joints_offset[1]
+            alphas[2] = alphas[2] * env.stance_joints_gain[2] + env.stance_joints_offset[2]
+            alphas[3] = alphas[3] * env.stance_joints_gain[3] + env.stance_joints_offset[3]
 
     def right_to_left_transform(self, right):
         env = self.env
         left = self.clip_right_joint_position(right).reshape(-1, )
-        left[:2] = (left[:2] - env.joint_offset[5:7]) / env.joint_gain[5:7]
-        left[:2] = left[:2] * env.joint_gain[:2] + env.joint_offset[:2]
+        left[:2] = (left[:2] - env.swing_joints_offset[5:7]) / env.swing_joints_gain[5:7]
+        left[:2] = left[:2] * env.swing_joints_gain[:2] + env.swing_joints_offset[:2]
         return left.reshape(-1, 1)
 
     def left_to_right_transform(self, left):
         env = self.env
         right = self.clip_left_joint_position(left).reshape(-1, )
-        right[:2] = (right[:2] - env.joint_offset[:2]) / env.joint_gain[:2]
-        right[:2] = right[:2] * env.joint_gain[5:7] + env.joint_offset[5:7]
+        right[:2] = (right[:2] - env.swing_joints_offset[:2]) / env.swing_joints_gain[:2]
+        right[:2] = right[:2] * env.swing_joints_gain[5:7] + env.swing_joints_offset[5:7]
         return right.reshape(-1, 1)
 
     def clip_right_joint_position(self, right):
         env = self.env
-        return np.clip(right, env.joints_lower_limit[5:-1].reshape(-1, 1), env.joints_upper_limit[5:-1].reshape(-1, 1))
+        return np.clip(right, env.swing_joints_lower_limit[5:-1].reshape(-1, 1), env.swing_joints_upper_limit[5:-1].reshape(-1, 1))
 
     def clip_left_joint_position(self, left):
         env = self.env
-        return np.clip(left, env.joints_lower_limit[:4].reshape(-1, 1), env.joints_upper_limit[:4].reshape(-1, 1))
+        return np.clip(left, env.swing_joints_lower_limit[:4].reshape(-1, 1), env.swing_joints_upper_limit[:4].reshape(-1, 1))
 
     def process_averages(self):
         env = self.env

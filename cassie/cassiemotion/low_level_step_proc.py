@@ -110,7 +110,7 @@ class CassieLowStepProcessor:
                 if env.trigger_swinging:
                     # env.left_leg_swinging = not env.left_leg_swinging
                     # env.counter = 0
-                    if not env.robot_is_initializing:
+                    if not env.robot_is_initializing and env.counter > 30:
                         env.end_of_step_impact_is_ready = True
                         # print("Left end_of_step_impact_is_ready")
                 else:
@@ -136,7 +136,7 @@ class CassieLowStepProcessor:
                 if env.trigger_swinging:
                     # env.left_leg_swinging = not env.left_leg_swinging
                     # env.counter = 0
-                    if not env.robot_is_initializing:
+                    if not env.robot_is_initializing and env.counter > 30:
                         env.end_of_step_impact_is_ready = True
                         # print("Right end_of_step_impact_is_ready")
                 else:
@@ -192,10 +192,10 @@ class CassieLowStepProcessor:
 
             env.u.leftLeg.motorPd.pTarget[0] += env.delta_sw_hroll
             env.u.leftLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
-            env.u.leftLeg.motorPd.pTarget[0] = np.clip(env.u.leftLeg.motorPd.pTarget[0], env.joints_lower_limit[0],
-                                                       env.joints_upper_limit[0])
-            env.u.leftLeg.motorPd.pTarget[2] = np.clip(env.u.leftLeg.motorPd.pTarget[2], env.joints_lower_limit[2],
-                                                       env.joints_upper_limit[2])
+            env.u.leftLeg.motorPd.pTarget[0] = np.clip(env.u.leftLeg.motorPd.pTarget[0], env.swing_joints_lower_limit[0],
+                                                       env.swing_joints_upper_limit[0])
+            env.u.leftLeg.motorPd.pTarget[2] = np.clip(env.u.leftLeg.motorPd.pTarget[2], env.swing_joints_lower_limit[2],
+                                                       env.swing_joints_upper_limit[2])
 
             env.u.rightLeg.motorPd.torque[0] += env.u_st_hroll
             env.u.rightLeg.motorPd.torque[2] += env.u_st_hpitch
@@ -211,10 +211,10 @@ class CassieLowStepProcessor:
 
             env.u.rightLeg.motorPd.pTarget[0] += env.delta_sw_hroll
             env.u.rightLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
-            env.u.rightLeg.motorPd.pTarget[0] = np.clip(env.u.rightLeg.motorPd.pTarget[0], env.joints_lower_limit[5],
-                                                        env.joints_upper_limit[5])
-            env.u.rightLeg.motorPd.pTarget[2] = np.clip(env.u.rightLeg.motorPd.pTarget[2], env.joints_lower_limit[7],
-                                                        env.joints_upper_limit[7])
+            env.u.rightLeg.motorPd.pTarget[0] = np.clip(env.u.rightLeg.motorPd.pTarget[0], env.swing_joints_lower_limit[5],
+                                                        env.swing_joints_upper_limit[5])
+            env.u.rightLeg.motorPd.pTarget[2] = np.clip(env.u.rightLeg.motorPd.pTarget[2], env.swing_joints_lower_limit[7],
+                                                        env.swing_joints_upper_limit[7])
 
             env.u.leftLeg.motorPd.torque[0] += env.u_st_hroll
             env.u.leftLeg.motorPd.torque[2] += env.u_st_hpitch
@@ -229,7 +229,7 @@ class CassieLowStepProcessor:
 
     def init_desired_spd(self):
         env = self.env
-        env.v_x_desired = 0.5
+        env.v_x_desired = 0.1
         # if np.random.rand() > 0.4:
         #     env.v_x_desired = np.random.uniform(-0.5, 1.0)
         #     env.v_y_desired = 0.
