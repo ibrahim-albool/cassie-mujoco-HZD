@@ -300,3 +300,22 @@ class CassieStatePlotter:
 
         if plot_roll or plot_yaw or plot_pitch or plot_knee:
             plt.show()
+
+    def plot_robot_hzd_velocity_control(self):
+        env = self.env
+        plt.figure('HZD Foot Placement Robot Velocity Controller Plots')
+        plt.subplot(211)
+        plt.title('Longitudinal Velocity')
+        plt.plot(env.x_v_list)
+        plt.plot(env.x_cntrl_list)
+        plt.plot(env.x_integ_list)
+
+        plt.subplot(212)
+        plt.title('Lateral Velocity')
+        plt.plot(env.y_v_list)
+        plt.plot(env.y_cntrl_list)
+        plt.plot(env.y_integ_list)
+
+        plt.get_current_fig_manager().window.setGeometry(1920, 0, 960, 520)
+
+        plt.show()

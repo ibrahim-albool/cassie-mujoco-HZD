@@ -81,8 +81,9 @@ class CassieControlEngine:
         #         env.countert = 0
         #         done = True
         #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
-        # #
+        #
         # if done or env.counter == env.step_length-1:
+        #     self.state_plotter.plot_robot_hzd_velocity_control()
         #     self.state_plotter.plot_trajectories(plot_sw=True,
         #                                          plot_st=True,
         #                                          plot_orient=False,

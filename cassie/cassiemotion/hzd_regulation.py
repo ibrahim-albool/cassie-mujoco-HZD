@@ -30,6 +30,9 @@ class CassieHZD:
         env.delta_sw_hpitch *= taw
         env.delta_sw_hroll *= taw
 
+        self.capture_step_controller_states(qvel[0], env.delta_sw_hpitch, integral_x, qvel[1], env.delta_sw_hroll,
+                                            integral_y)
+
     def instantaneous_process(self):
         env = self.env
         Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
@@ -62,3 +65,12 @@ class CassieHZD:
         else:
             foot_theta = env.theta_fr
         env.gamma_sw_foot = 200. * foot_theta
+
+    def capture_step_controller_states(self, qvel0, delta_sw_hpitch, integral_x, qvel1, delta_sw_hroll, integral_y):
+        env = self.env
+        env.x_v_list.append(qvel0)
+        env.x_cntrl_list.append(delta_sw_hpitch)
+        env.x_integ_list.append(integral_x)
+        env.y_v_list.append(qvel1)
+        env.y_cntrl_list.append(delta_sw_hroll)
+        env.y_integ_list.append(integral_y)

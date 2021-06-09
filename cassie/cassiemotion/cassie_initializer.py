@@ -496,5 +496,11 @@ class CassieInitializer:
         env.reward_list = []
 
         # print("reset")
+        env.x_v_list = []
+        env.x_integ_list = []
+        env.x_cntrl_list = []
+        env.y_v_list = []
+        env.y_integ_list = []
+        env.y_cntrl_list = []
 
         return env.control_engine.get_full_state()
