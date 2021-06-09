@@ -21,11 +21,13 @@ class CassieLowStepProcessor:
             env.P = np.array([500, 500, 500., 400., 20])
         else:
             env.D = pd_gains[:5] * env.D_max
-            env.Kfp = pd_gains[5:11] * env.Kfp_gain + env.Kfp_offset
-            env.Kt = pd_gains[11:15] * env.Kt_max
+            # env.Kfp = pd_gains[5:11] * env.Kfp_gain + env.Kfp_offset
+            env.Kt = pd_gains[5:9] * env.Kt_max
             # # env.P = np.array([2000, 1000, 1500., 1500., 0])
             env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])
-
+            # env.Kfp[:3] = np.array([-0.93531036, -1.26725531, -0.5520571])
+                                    # P     D     I
+            env.Kfp = np.array([-0.1, -0.1, -0.1, -0.1, -0.1, -0.1])
 
             # print("P= " + str(env.P))
             # print("D= " + str(env.D))

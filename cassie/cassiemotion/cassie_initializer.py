@@ -63,7 +63,7 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(47)
+        env.action_space = np.zeros(41)
         #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
