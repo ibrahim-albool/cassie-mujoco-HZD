@@ -107,20 +107,20 @@ class CassieInitializer:
         env.ref_traj_st_leg = np.zeros((8,))
 
         # swing joints limits                    LR       LY    LP     LK       LF     RR    RY    RP     RK      RF
-        env.swing_joints_upper_limit = np.array([0.01  , 0.1 , 1.42, -0.609, -0.454, 0.075, 0.1 , 1.42, -0.609, -0.454])
-        env.swing_joints_lower_limit = np.array([-0.075, -0.1 , 0.  , -2.9  , -2.51 , -0.01, -0.1 , 0.  , -2.9  , -2.51])
+        env.swing_joints_upper_limit = np.array([0.3  , 0.1 , 1.42 , -1.3   , -0.454, 0.150, 0.1  , 1.42, -1.30  , -0.454])
+        env.swing_joints_lower_limit = np.array([-0.15, -0.1 , 0.  , -1.95  , -2.51 , -0.30, -0.1 , 0.  , -1.95  , -2.51])
 
         # swing joints params                LR      LY    LP      LK      LF      RR     RY    RP     RK      RF
-        env.swing_joints_offset = np.array([0.01  , 0.1 , 0.  , -2.9  , -2.51 , -0.01 , -0.1, 0.  , -2.9  , -2.51])
-        env.swing_joints_gain =   np.array([-0.085 , -0.2 , 1.42, 2.291, 2.056, 0.085, 0.2, 1.42, 2.291, 2.056])
+        env.swing_joints_offset = np.array([-0.15  , 0.1  , 0.  , -1.95  , -2.51 , 0.15 , -0.1, 0.  , -1.95  , -2.51])
+        env.swing_joints_gain =   np.array([0.45   , -0.2 , 1.42, 0.65   , 2.056 , -0.45, 0.2 , 1.42, 0.65   , 2.056])
 
         # stance joints limits                     LR       LY    LP     LK       LF     RR    RY    RP     RK      RF
-        env.stance_joints_upper_limit = np.array([0.01  , 0.1 , 0.65, -1.10, -0.454, 0.075, 0.1 , 0.65, -1.10, -0.454])
-        env.stance_joints_lower_limit = np.array([-0.075, -0.1 , 0.  , -1.45  , -2.51 , -0.01, -0.1 , 0.  , -1.45  , -2.51])
+        env.stance_joints_upper_limit = np.array([0.30  , 0.1  , 0.65, -1.10  , -0.454, 0.150, 0.1  , 0.65, -1.10  , -0.454])
+        env.stance_joints_lower_limit = np.array([-0.15 , -0.1 , 0.  , -1.45  , -2.51 , -0.30, -0.1 , 0.  , -1.45  , -2.51])
 
         # stance joints params               LR      LY    LP      LK      LF      RR     RY    RP     RK      RF
-        env.stance_joints_offset = np.array([0.01  , 0.1 , 0.  , -1.45  , -2.51 , -0.01 , -0.1, 0.  , -1.45  , -2.51])
-        env.stance_joints_gain =   np.array([-0.085 , -0.2 , 0.65, 0.35, 2.056, 0.085, 0.2, 0.65, 0.35, 2.056])
+        env.stance_joints_offset = np.array([-0.15  , 0.1 , 0.  , -1.45  , -2.51 , 0.15  , -0.1, 0.  , -1.45  , -2.51])
+        env.stance_joints_gain =   np.array([0.45   , -0.2, 0.65, 0.35   , 2.056 , -0.45 , 0.2 , 0.65, 0.35   , 2.056])
 
         # Absolute limits
         # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)
