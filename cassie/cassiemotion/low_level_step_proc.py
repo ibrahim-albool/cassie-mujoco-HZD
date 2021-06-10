@@ -23,6 +23,7 @@ class CassieLowStepProcessor:
             env.D = pd_gains[:5] * env.D_max
             env.Kt = pd_gains[5:9] * env.Kt_max
             env.Kfp = pd_gains[9:15] * env.Kfp_gain + env.Kfp_offset
+            env.Ktt = pd_gains[15:] * env.Ktt_max
             # # env.P = np.array([2000, 1000, 1500., 1500., 0])
             env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])
             # env.Kfp[:3] = np.array([-0.93531036, -1.26725531, -0.5520571])
@@ -187,8 +188,10 @@ class CassieLowStepProcessor:
             for i in range(4):
                 env.u.leftLeg.motorPd.pTarget[i] = env.ref_traj_sw_leg[i]
                 env.u.leftLeg.motorPd.dTarget[i] = env.ref_traj_sw_leg[i + 4]
-                env.u.rightLeg.motorPd.pTarget[i] = env.ref_traj_st_leg[i]
-                env.u.rightLeg.motorPd.dTarget[i] = env.ref_traj_st_leg[i + 4]
+
+            for i in range(2):
+                env.u.rightLeg.motorPd.pTarget[i * 2 + 1] = env.ref_traj_st_leg[i]
+                env.u.rightLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
 
             env.u.leftLeg.motorPd.pTarget[0] += env.delta_sw_hroll
             env.u.leftLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
@@ -197,8 +200,12 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.pTarget[2] = np.clip(env.u.leftLeg.motorPd.pTarget[2], env.swing_joints_lower_limit[2],
                                                        env.swing_joints_upper_limit[2])
 
-            env.u.rightLeg.motorPd.torque[0] += env.u_st_hroll
-            env.u.rightLeg.motorPd.torque[2] += env.u_st_hpitch
+            env.u.rightLeg.motorPd.pGain[0] = 0.
+            env.u.rightLeg.motorPd.dGain[0] = 0.
+            env.u.rightLeg.motorPd.pGain[2] = 0.
+            env.u.rightLeg.motorPd.dGain[2] = 0.
+            env.u.rightLeg.motorPd.torque[0] = env.u_st_hroll
+            env.u.rightLeg.motorPd.torque[2] = env.u_st_hpitch
 
         else:
             env.u.rightLeg.motorPd.torque[4] = env.gamma_sw_foot
@@ -206,8 +213,10 @@ class CassieLowStepProcessor:
             for i in range(4):
                 env.u.rightLeg.motorPd.pTarget[i] = env.ref_traj_sw_leg[i]
                 env.u.rightLeg.motorPd.dTarget[i] = env.ref_traj_sw_leg[i + 4]
-                env.u.leftLeg.motorPd.pTarget[i] = env.ref_traj_st_leg[i]
-                env.u.leftLeg.motorPd.dTarget[i] = env.ref_traj_st_leg[i + 4]
+
+            for i in range(2):
+                env.u.leftLeg.motorPd.pTarget[i * 2 + 1] = env.ref_traj_st_leg[i]
+                env.u.leftLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
 
             env.u.rightLeg.motorPd.pTarget[0] += env.delta_sw_hroll
             env.u.rightLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
@@ -216,8 +225,12 @@ class CassieLowStepProcessor:
             env.u.rightLeg.motorPd.pTarget[2] = np.clip(env.u.rightLeg.motorPd.pTarget[2], env.swing_joints_lower_limit[7],
                                                         env.swing_joints_upper_limit[7])
 
-            env.u.leftLeg.motorPd.torque[0] += env.u_st_hroll
-            env.u.leftLeg.motorPd.torque[2] += env.u_st_hpitch
+            env.u.leftLeg.motorPd.pGain[0] = 0.
+            env.u.leftLeg.motorPd.dGain[0] = 0.
+            env.u.leftLeg.motorPd.pGain[2] = 0.
+            env.u.leftLeg.motorPd.dGain[2] = 0.
+            env.u.leftLeg.motorPd.torque[0] = env.u_st_hroll
+            env.u.leftLeg.motorPd.torque[2] = env.u_st_hpitch
 
         if env.robot_is_initializing:
             env.u.rightLeg.motorPd.torque[4] = 0
@@ -229,7 +242,7 @@ class CassieLowStepProcessor:
 
     def init_desired_spd(self):
         env = self.env
-        env.v_x_desired = 0.5
+        env.v_x_desired = 0.3
         # if np.random.rand() > 0.4:
         #     env.v_x_desired = np.random.uniform(-0.5, 1.0)
         #     env.v_y_desired = 0.

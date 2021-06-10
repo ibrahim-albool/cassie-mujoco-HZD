@@ -14,7 +14,7 @@ class CassieTrajectory:
         if not env.left_leg_swinging:
             # the first execution
             if not env.both_impacts_has_occurred:
-                env.end_traj_st_leg = qpos[5:-1]
+                env.end_traj_st_leg = qpos[[6, 8]]
                 env.end_traj_sw_leg = qpos[:4]
                 # print("both_impacts_has_occurred")
                 return None
@@ -25,7 +25,7 @@ class CassieTrajectory:
                 # qpos[8] = -1.335
                 qpos[3] = -1.28
                 qpos[8] = -1.28
-                env.end_traj_st_leg = qpos[5:-1]
+                env.end_traj_st_leg = qpos[[6, 8]]
                 env.end_traj_sw_leg = qpos[:4]
                 # print("robot_is_initializing")
                 # env.impact_filter_alpha = 0.6
@@ -37,16 +37,14 @@ class CassieTrajectory:
                                               env.u.rightLeg.motorPd.pTarget[1],
                                               qpos[7, 0],
                                               env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.start_traj_st_leg = np.array([env.u.leftLeg.motorPd.pTarget[0],
-                                              env.u.leftLeg.motorPd.pTarget[1],
-                                              env.u.leftLeg.motorPd.pTarget[2],
+            env.start_traj_st_leg = np.array([env.u.leftLeg.motorPd.pTarget[1],
                                               env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4])
-            env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1])
+            env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1])[[1, 3]]
         else:
             # the first execution
             if not env.both_impacts_has_occurred:
-                env.end_traj_st_leg = qpos[:4]
+                env.end_traj_st_leg = qpos[[1, 3]]
                 env.end_traj_sw_leg = qpos[5:-1]
                 return None
             # at first impact feed with the desired Cassie pose
@@ -54,7 +52,7 @@ class CassieTrajectory:
                 # knee
                 qpos[3] = -1.28
                 qpos[8] = -1.28
-                env.end_traj_st_leg = qpos[:4]
+                env.end_traj_st_leg = qpos[[1, 3]]
                 env.end_traj_sw_leg = qpos[5:-1]
                 return None
             # print("go")
@@ -64,12 +62,10 @@ class CassieTrajectory:
                                               env.u.leftLeg.motorPd.pTarget[1],
                                               qpos[2, 0],
                                               env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.start_traj_st_leg = np.array([env.u.rightLeg.motorPd.pTarget[0],
-                                              env.u.rightLeg.motorPd.pTarget[1],
-                                              env.u.rightLeg.motorPd.pTarget[2],
+            env.start_traj_st_leg = np.array([env.u.rightLeg.motorPd.pTarget[1],
                                               env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1])
-            env.end_traj_st_leg = self.left_to_right_transform(qpos[:4])
+            env.end_traj_st_leg = self.left_to_right_transform(qpos[:4])[[1, 3]]
         # print("start_sw" + str(env.start_traj_sw_leg))
         # print("end_sw" + str(env.end_traj_sw_leg))
         # print("start_st" + str(env.start_traj_st_leg))
@@ -89,30 +85,27 @@ class CassieTrajectory:
         #     env.foot_rest_counter = 0.
         if env.robot_is_initializing:
             if not env.left_leg_swinging:
-                env.ref_traj_sw_leg[:4] = qpos[5:-1, 0]
+                env.ref_traj_sw_leg[[0, 2]] = qpos[[5, 7], 0]
             else:
-                env.ref_traj_sw_leg[:4] = qpos[:4, 0]
-            env.ref_traj_sw_leg[:4] = env.end_traj_st_leg[:, 0]
-            env.ref_traj_st_leg[:4] = env.end_traj_sw_leg[:, 0]
+                env.ref_traj_sw_leg[[0, 2]] = qpos[[0, 2], 0]
+            env.ref_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[:, 0]
+            env.ref_traj_st_leg[:2] = env.end_traj_sw_leg[[1, 3], 0]
             return None
 
         # process alphas : ----------------------------
-        alphas = alphas.reshape(8, -1)
-        # alphas 8x4
+        alphas = alphas.reshape(6, -1)
+        # alphas 6x4
         # first four rows are for position sw
         # 1) Roll (different configuration)
         # 2) Yaw  (different configuration)
         # 3) Pitch (same configuration)
         # 4) Knee (same configuration)
-        # second four rows are for position stance
-        # 5) Roll (different configuration)
-        # 6) Yaw  (different configuration)
-        # 7) Pitch (same configuration)
-        # 8) Knee (same configuration)
+        # second two rows are for position stance
+        # 5) Yaw  (different configuration)
+        # 6) Knee (same configuration)
 
         alphas_sw = np.concatenate((env.start_traj_sw_leg, alphas[:4], env.end_traj_sw_leg), axis=1)
         alphas_st = np.concatenate((env.start_traj_st_leg, alphas[4:], env.end_traj_st_leg), axis=1)
-
 
         self.fill_in_alphas_sw(alphas_sw[:, 1:-1])
         self.fill_in_alphas_st(alphas_st[:, 1:-1])
@@ -139,8 +132,13 @@ class CassieTrajectory:
         env.ref_traj_sw_leg[:4] = np.dot(alphas_sw, taws_pos)
         env.ref_traj_sw_leg[4:] = np.dot(alphas_sw, taws_vel)
 
-        env.ref_traj_st_leg[:4] = np.dot(alphas_st, taws_pos)
-        env.ref_traj_st_leg[4:] = np.dot(alphas_st, taws_vel)
+        env.ref_traj_st_leg[:2] = np.dot(alphas_st, taws_pos)
+        env.ref_traj_st_leg[2:] = np.dot(alphas_st, taws_vel)
+
+        # print("alphas_sw: " + str(alphas_sw))
+        # print("alphas_st: " + str(alphas_st))
+        # print("ref_traj_sw_leg: " + str(env.ref_traj_sw_leg[:4]) + " taws pos: " + str(taws_pos))
+        # print("ref_traj_st_leg: " + str(env.ref_traj_st_leg[:4]))
 
         # ---------------------------------------------
         if env.trigger_swinging:
@@ -173,15 +171,15 @@ class CassieTrajectory:
     def fill_in_alphas_st(self, alphas):
         env = self.env
         if env.left_leg_swinging:
-            alphas[0] = alphas[0] * env.stance_joints_gain[5] + env.stance_joints_offset[5]
-            alphas[1] = alphas[1] * env.stance_joints_gain[6] + env.stance_joints_offset[6]
-            alphas[2] = alphas[2] * env.stance_joints_gain[7] + env.stance_joints_offset[7]
-            alphas[3] = alphas[3] * env.stance_joints_gain[8] + env.stance_joints_offset[8]
+            alphas[0] = alphas[0] * env.stance_joints_gain[6] + env.stance_joints_offset[6]
+            # knee of right leg
+            alphas[1] = alphas[1] * env.stance_joints_gain[8] + env.stance_joints_offset[8]
         else:
-            alphas[0] = alphas[0] * env.stance_joints_gain[0] + env.stance_joints_offset[0]
-            alphas[1] = alphas[1] * env.stance_joints_gain[1] + env.stance_joints_offset[1]
-            alphas[2] = alphas[2] * env.stance_joints_gain[2] + env.stance_joints_offset[2]
-            alphas[3] = alphas[3] * env.stance_joints_gain[3] + env.stance_joints_offset[3]
+            # yaw of left leg
+            alphas[0] = alphas[0] * env.stance_joints_gain[1] + env.stance_joints_gain[1]
+            # knee of left leg
+            alphas[1] = alphas[1] * env.stance_joints_gain[3] + env.stance_joints_gain[3]
+
 
     def right_to_left_transform(self, right):
         env = self.env
