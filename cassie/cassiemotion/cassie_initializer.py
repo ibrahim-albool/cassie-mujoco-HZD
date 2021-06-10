@@ -63,7 +63,7 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(41)
+        env.action_space = np.zeros(47)
         #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
@@ -115,12 +115,12 @@ class CassieInitializer:
         env.swing_joints_gain =   np.array([-0.085 , -0.2 , 1.42, 2.291, 2.056, 0.085, 0.2, 1.42, 2.291, 2.056])
 
         # stance joints limits                     LR       LY    LP     LK       LF     RR    RY    RP     RK      RF
-        env.stance_joints_upper_limit = np.array([0.01  , 0.1 , 1.42, -0.609, -0.454, 0.075, 0.1 , 1.42, -0.609, -0.454])
+        env.stance_joints_upper_limit = np.array([0.01  , 0.1 , 0.65, -1.10, -0.454, 0.075, 0.1 , 0.65, -1.10, -0.454])
         env.stance_joints_lower_limit = np.array([-0.075, -0.1 , 0.  , -1.45  , -2.51 , -0.01, -0.1 , 0.  , -1.45  , -2.51])
 
         # stance joints params               LR      LY    LP      LK      LF      RR     RY    RP     RK      RF
         env.stance_joints_offset = np.array([0.01  , 0.1 , 0.  , -1.45  , -2.51 , -0.01 , -0.1, 0.  , -1.45  , -2.51])
-        env.stance_joints_gain =   np.array([-0.085 , -0.2 , 1.42, 0.841, 2.056, 0.085, 0.2, 1.42, 0.841, 2.056])
+        env.stance_joints_gain =   np.array([-0.085 , -0.2 , 0.65, 0.35, 2.056, 0.085, 0.2, 0.65, 0.35, 2.056])
 
         # Absolute limits
         # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)
@@ -151,7 +151,7 @@ class CassieInitializer:
         env.hzd_y_fp_lower_thrsh = -0.085
         # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
                                   #-2   #-10    -5        -1.5
-        env.Kfp_gain = np.array([-2.0, -10., -5.0, -1.5, -1.5, -10])
+        env.Kfp_gain = np.array([-2.0, -1., -1.0, -1.5, -1.5, -1.5])
         env.Kfp_offset = np.array([0.0, 0., 0.0, 0.0, 0.0, 0.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-

@@ -40,12 +40,12 @@ class CassieRewardProcessor:
         joint_error = np.sum(weight * np.square(ref_pos - qpos[env.pos_idx]))
         joint_vel_error = np.sum(weight * np.square(ref_vel - qvel[env.vel_idx]))
 
-        # joint_error *= 0.8
-        # joint_error += 0.15 * np.square(env.phi - env.phi_desired) + 0.15 * np.square(env.theta - env.theta_desired)
+        joint_error *= 0.8
+        joint_error += 0.1 * np.square(env.phi - env.phi_desired) + 0.1 * np.square(env.theta - env.theta_desired)
 
-        # joint_vel_error *= 0.8
-        # joint_vel_error += 0.15 * np.square(env.sim.qvel()[3] - env.phi_rate_desired) + 0.15 * np.square(
-        #     env.sim.qvel()[4] - env.theta_rate_desired)
+        joint_vel_error *= 0.8
+        joint_vel_error += 0.1 * np.square(env.sim.qvel()[3] - env.phi_rate_desired) + 0.1 * np.square(
+            env.sim.qvel()[4] - env.theta_rate_desired)
 
         # print("ref,act pos: " + str(ref_pos) + ", " + str(qpos[env.pos_idx]))
 
@@ -92,9 +92,9 @@ class CassieRewardProcessor:
         pelvis_height = qpos[2]
         pelvis_height_error = 0.
         if pelvis_height < 0.90:
-            pelvis_height_error = - 150 * (pelvis_height - 0.90) ** 2
+            pelvis_height_error = - 45 * (pelvis_height - 0.90) ** 2
         elif pelvis_height > 1.:
-            pelvis_height_error = -100 * (pelvis_height - 1.) ** 2
+            pelvis_height_error = -60 * (pelvis_height - 1.) ** 2
 
 
         # COM reward
