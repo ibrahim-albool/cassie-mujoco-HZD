@@ -22,8 +22,8 @@ class CassieControlEngine:
         # print("min,max actions: " + str(np.max(action)) + ", " + str(np.min(action)))
         # action = np.random.rand(39)
         action = np.clip(action, 0., 1.)
-        alphas = action[:32]
-        pd_gains = action[32:]
+        alphas = action[:24]
+        pd_gains = action[24:]
 
         self.trajectory.process_averages()
         self.step_proc.check_legs_impact()
@@ -82,7 +82,8 @@ class CassieControlEngine:
         #         done = True
         #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
         #
-        # if done or env.counter == 0 and env.prev_counter == env.step_length - 1:
+        # if done or (env.counter == 0 and env.prev_counter == env.step_length - 1) or \
+        #         (env.counter == env.step_length - 1 and env.prev_counter == env.step_length - 1):
         #     self.state_plotter.plot_rewards()
         #     self.state_plotter.plot_robot_hzd_velocity_control()
         #     self.state_plotter.plot_robot_height()
@@ -92,9 +93,9 @@ class CassieControlEngine:
         #                                          plot_cycles=False,
         #                                          plot_roll=True, plot_yaw=True,
         #                                          plot_pitch=True, plot_knee=True)
-        self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True,
-                                                       include_orientation=False)
-        env.prev_counter = env.counter
+        # self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True,
+        #                                                include_orientation=False)
+        # env.prev_counter = env.counter
 
         # if done or env.counter == env.step_length-1:
         #     from datetime import datetime

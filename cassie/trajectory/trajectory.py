@@ -176,9 +176,9 @@ class CassieTrajectory:
             alphas[1] = alphas[1] * env.stance_joints_gain[8] + env.stance_joints_offset[8]
         else:
             # yaw of left leg
-            alphas[0] = alphas[0] * env.stance_joints_gain[1] + env.stance_joints_gain[1]
+            alphas[0] = alphas[0] * env.stance_joints_gain[1] + env.stance_joints_offset[1]
             # knee of left leg
-            alphas[1] = alphas[1] * env.stance_joints_gain[3] + env.stance_joints_gain[3]
+            alphas[1] = alphas[1] * env.stance_joints_gain[3] + env.stance_joints_offset[3]
 
 
     def right_to_left_transform(self, right):
