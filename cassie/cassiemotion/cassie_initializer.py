@@ -122,6 +122,8 @@ class CassieInitializer:
         env.stance_joints_offset = np.array([-0.15  , 0.1 , 0.1 , -1.50  , -2.51 , 0.15  , -0.1, 0.1 , -1.50  , -2.51])
         env.stance_joints_gain =   np.array([0.45   , -0.2, 0.70, 0.66   , 2.056 , -0.45 , 0.2 , 0.70, 0.66   , 2.056])
 
+        env.joints_torque_limit = np.array([80, 60, 80, 190, 45])
+
         env.init_counter = 0
 
         # Absolute limits
