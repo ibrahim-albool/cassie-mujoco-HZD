@@ -49,18 +49,18 @@ class CassieHZD:
         env.u_st_hroll = Kproll * (env.phi - env.phi_desired) + Kdroll * (env.sim.qvel()[3] - env.phi_rate_desired)
         env.u_st_hpitch = Kppitch * (env.theta - env.theta_desired) + Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
 
-        ft_pos = np.zeros((6,))
-        env.sim.foot_pos(ft_pos)
-        s = (ft_pos[:2] + ft_pos[3:5]) / 2
-        r = qpos[:2] - s
-        r_x = r[0] * np.cos(env.psi) - r[1] * np.sin(env.psi)
-        r_y = r[0] * np.sin(env.psi) + r[1] * np.cos(env.psi)
-        env.r_x = r_x
-        env.r_y = r_y
+        # ft_pos = np.zeros((6,))
+        # env.sim.foot_pos(ft_pos)
+        # s = (ft_pos[:2] + ft_pos[3:5]) / 2
+        # r = qpos[:2] - s
+        # r_x = r[0] * np.cos(env.psi) - r[1] * np.sin(env.psi)
+        # r_y = r[0] * np.sin(env.psi) + r[1] * np.cos(env.psi)
+        # env.r_x = r_x
+        # env.r_y = r_y
 
-
-        env.u_st_hroll += r_y * Kr_y
-        env.u_st_hpitch += r_x * Kr_x
+        # env.u_st_hroll += r_y * Kr_y
+        # print(Kr_y)
+        # env.u_st_hpitch += r_x * Kr_x
 
         # print("e_theta = " + str(env.theta - env.theta_desired))
         # print("theta,theta_d = " + str(env.theta) + "," + str(env.sim.qvel()[4]))

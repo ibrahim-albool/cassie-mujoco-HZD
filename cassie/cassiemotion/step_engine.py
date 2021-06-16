@@ -27,6 +27,12 @@ class CassieControlEngine:
 
         self.trajectory.process_averages()
         self.step_proc.check_legs_impact()
+        if env.robot_is_initializing:
+            if env.init_counter < 10:
+                env.init_counter += 1
+            else:
+                env.robot_is_initializing = False
+
         self.step_proc.process_pd_gains(pd_gains)
         if env.counter == 0 and env.trigger_swinging and not env.robot_is_initializing or env.first_tick:
             self.trajectory.process_trajectories()
@@ -77,7 +83,7 @@ class CassieControlEngine:
         # if done:
         #     env.countert += 1
         #     done = False
-        #     if env.countert > 1250:
+        #     if env.countert > 800:
         #         env.countert = 0
         #         done = True
         #         print("done,t,r:" + str(env.sim.time()) + ", " + str(reward))
