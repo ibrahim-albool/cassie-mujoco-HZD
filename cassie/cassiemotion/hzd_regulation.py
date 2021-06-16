@@ -33,47 +33,13 @@ class CassieHZD:
         #     self.capture_step_controller_states(qvel[0], env.delta_sw_hpitch, integral_x, qvel[1], env.delta_sw_hroll,
         #                                         integral_y)
 
-
     def instantaneous_process(self):
         env = self.env
         Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
-        Kr_x, Kr_y = env.Ktt
-
-        qpos = np.copy(env.sim.qpos())
-
-        # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
-
-        # Kproll, Kdroll = 55.5,10.5
-        # print("Kppitch,Kppitch: " + str([Kppitch,Kdpitch]))
 
         env.u_st_hroll = Kproll * (env.phi - env.phi_desired) + Kdroll * (env.sim.qvel()[3] - env.phi_rate_desired)
         env.u_st_hpitch = Kppitch * (env.theta - env.theta_desired) + Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
 
-        # ft_pos = np.zeros((6,))
-        # env.sim.foot_pos(ft_pos)
-        # s = (ft_pos[:2] + ft_pos[3:5]) / 2
-        # r = qpos[:2] - s
-        # r_x = r[0] * np.cos(env.psi) - r[1] * np.sin(env.psi)
-        # r_y = r[0] * np.sin(env.psi) + r[1] * np.cos(env.psi)
-        # env.r_x = r_x
-        # env.r_y = r_y
-
-        # env.u_st_hroll += r_y * Kr_y
-        # print(Kr_y)
-        # env.u_st_hpitch += r_x * Kr_x
-
-        # print("e_theta = " + str(env.theta - env.theta_desired))
-        # print("theta,theta_d = " + str(env.theta) + "," + str(env.sim.qvel()[4]))
-        # print("phi,hroll_p,phi_d,hroll_d = " + str([env.phi, env.u_st_hroll_p, env.sim.qvel()[3], env.u_st_hroll_d]))
-        # print("psi,psi_d = " + str(env.psi) + "," + str(env.sim.qvel()[5]))
-
-        # if env.robot_is_initializing:
-        #     ft_pos = np.zeros((6,))
-        #     env.sim.foot_pos(ft_pos)
-        #     s = (ft_pos[0] + ft_pos[3]) / 2
-        #     qpos = np.copy(env.sim.qpos())
-        #     env.gamma_sw_foot = env.P[4] * (s - qpos[0])
-        # else:
         foot_theta = 0.
         if env.left_leg_swinging:
             foot_theta = env.theta_fl

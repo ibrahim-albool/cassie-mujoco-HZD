@@ -13,7 +13,7 @@ class CassieEnv:
         return self.control_engine.processStep(action)
 
     def reset(self):
-        return self.control_engine.initializer.reset()
+        return self.initializer.reset()
 
     def get_damping(self):
         return np.array(self.sim.get_dof_damping())

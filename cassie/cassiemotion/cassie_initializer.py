@@ -92,8 +92,10 @@ class CassieInitializer:
         env.default_ipos = env.sim.get_body_ipos()
 
 
-        env.step_time = 0.352  # 352ms
+        env.step_time = 0.350  # 350ms
+        env.step_const = 1.0 / env.step_time
         env.step_start_time = 0.0
+        env.step_force_end_time = 1.0
 
         env.start_traj_sw_leg = np.zeros((4, 1))
         env.end_traj_sw_leg = np.zeros((4, 1))
@@ -522,5 +524,9 @@ class CassieInitializer:
         env.height_list = []
 
         env.prev_counter = 0
+        env.step_start_time = 0.0
+        env.s = 0.
+        env.s_prev = 0.
+        env.swap_legs = False
 
         return env.control_engine.get_full_state()

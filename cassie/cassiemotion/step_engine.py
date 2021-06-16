@@ -3,19 +3,22 @@ import numpy as np
 from . import CassieInitializer, CassieHZD, CassieLowStepProcessor, CassieRewardProcessor, CassieStatePlotter
 from ..cassiemujoco import pd_in_t, state_out_t
 from ..trajectory import CassieTrajectory
+from ..trajectory import TrajectoryUtils
 
 
 class CassieControlEngine:
     def __init__(self, cassie_env, dynamics_randomization):
         self.env = cassie_env
-        self.initializer = CassieInitializer(cassie_env, dynamics_randomization)
-        self.trajectory = CassieTrajectory(cassie_env)
-        self.hzd = CassieHZD(cassie_env)
-        self.step_proc = CassieLowStepProcessor(cassie_env)
-        self.reward_proc = CassieRewardProcessor(cassie_env)
-        self.state_plotter = CassieStatePlotter(cassie_env)
+        cassie_env.initializer = CassieInitializer(cassie_env, dynamics_randomization)
+        cassie_env.trajectory = CassieTrajectory(cassie_env)
+        cassie_env.trajectory_utils = TrajectoryUtils(cassie_env)
+        cassie_env.hzd = CassieHZD(cassie_env)
+        cassie_env.step_proc = CassieLowStepProcessor(cassie_env)
+        cassie_env.reward_proc = CassieRewardProcessor(cassie_env)
+        cassie_env.state_plotter = CassieStatePlotter(cassie_env)
         cassie_env.u = pd_in_t()
         cassie_env.cassie_state = state_out_t()
+
 
     def processStep(self, action):
         env = self.env
@@ -25,29 +28,34 @@ class CassieControlEngine:
         alphas = action[:24]
         pd_gains = action[24:]
 
-        self.trajectory.process_averages()
-        self.step_proc.check_legs_impact()
+        env.trajectory.process_averages()
+        env.step_proc.check_legs_impact()
         if env.robot_is_initializing:
             if env.init_counter < 10:
                 env.init_counter += 1
             else:
                 env.robot_is_initializing = False
 
-        self.step_proc.process_pd_gains(pd_gains)
-        if env.counter == 0 and env.trigger_swinging and not env.robot_is_initializing or env.first_tick:
-            self.trajectory.process_trajectories()
-        self.trajectory.get_current_location(alphas)
+        env.step_proc.process_pd_gains(pd_gains)
+        if env.swap_legs and env.trigger_swinging and not env.robot_is_initializing or env.first_tick:
+            if not env.both_impacts_has_occurred or env.robot_is_initializing:
+                env.trajectory.prepare_standing_trajectories()
+            else:
+                env.trajectory.swap_legs_trajectories()
+            env.swap_legs = False
+        env.trajectory.prepare_alphas(alphas)
 
         env.first_tick = False
         env.internal_loop_counter = 0
         reward = 0
         avg_state = np.zeros_like(env.observation_space)
         for _ in range(env.simrate):
-            self.step_proc.calculate_phi_theta_psi()
-            self.hzd.periodic_process()
-            self.hzd.instantaneous_process()
-            self.step_proc.step_simulation()
-            reward += self.reward_proc.compute_reward()
+            env.step_proc.calculate_phi_theta_psi()
+            env.trajectory.process_instant_trajectories()
+            env.hzd.periodic_process()
+            env.hzd.instantaneous_process()
+            env.step_proc.step_simulation()
+            reward += env.reward_proc.compute_reward()
             avg_state += self.get_full_state()
             env.internal_loop_counter += 1
         avg_state /= env.simrate
@@ -90,16 +98,16 @@ class CassieControlEngine:
         #
         # if done or (env.counter == 0 and env.prev_counter == env.step_length - 1) or \
         #         (env.counter == env.step_length - 1 and env.prev_counter == env.step_length - 1):
-        #     self.state_plotter.plot_rewards()
-        #     self.state_plotter.plot_robot_hzd_velocity_control()
-        #     self.state_plotter.plot_robot_height()
-        #     self.state_plotter.plot_trajectories(plot_sw=True,
+        #     env.state_plotter.plot_rewards()
+        #     env.state_plotter.plot_robot_hzd_velocity_control()
+        #     env.state_plotter.plot_robot_height()
+        #     env.state_plotter.plot_trajectories(plot_sw=True,
         #                                          plot_st=True,
         #                                          plot_orient=False,
         #                                          plot_cycles=False,
         #                                          plot_roll=True, plot_yaw=True,
         #                                          plot_pitch=True, plot_knee=True)
-        # self.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True,
+        # env.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True,
         #                                                include_orientation=False)
         # env.prev_counter = env.counter
 

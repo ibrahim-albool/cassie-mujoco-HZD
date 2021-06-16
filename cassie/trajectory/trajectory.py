@@ -8,9 +8,12 @@ class CassieTrajectory:
         self.alphas = np.zeros((4, 6))
         self.env = cassie_env
 
-    def process_trajectories(self):
+    def prepare_standing_trajectories(self):
         env = self.env
         qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]
+        env.step_start_time = 0.
+        env.s = 0.
+        env.s_prev = 0.
         if not env.left_leg_swinging:
             # the first execution
             if not env.both_impacts_has_occurred:
@@ -30,17 +33,6 @@ class CassieTrajectory:
                 # print("robot_is_initializing")
                 # env.impact_filter_alpha = 0.6
                 return None
-            # print("go")
-            # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
-            # env.start_traj_sw_leg[[0, 2]] = qpos[[5, 7]]
-            env.start_traj_sw_leg = np.array([qpos[5, 0],
-                                              env.u.rightLeg.motorPd.pTarget[1],
-                                              qpos[7, 0],
-                                              env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.start_traj_st_leg = np.array([env.u.leftLeg.motorPd.pTarget[1],
-                                              env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4])
-            env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1])[[1, 3]]
         else:
             # the first execution
             if not env.both_impacts_has_occurred:
@@ -55,9 +47,24 @@ class CassieTrajectory:
                 env.end_traj_st_leg = qpos[[1, 3]]
                 env.end_traj_sw_leg = qpos[5:-1]
                 return None
-            # print("go")
-            # env.start_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[[1, 3]]
-            # env.start_traj_sw_leg[[0, 2]] = qpos[[0, 2]]
+
+    def swap_legs_trajectories(self):
+        env = self.env
+        qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]
+        env.step_start_time = env.sim.time()
+        env.s = 0.
+        env.s_prev = 0.
+        if not env.left_leg_swinging:
+            env.start_traj_sw_leg = np.array([qpos[5, 0],
+                                              env.u.rightLeg.motorPd.pTarget[1],
+                                              qpos[7, 0],
+                                              env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
+            env.start_traj_st_leg = np.array([env.u.leftLeg.motorPd.pTarget[1],
+                                              env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
+            env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4])
+            env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1])[[1, 3]]
+        else:
+
             env.start_traj_sw_leg = np.array([qpos[0, 0],
                                               env.u.leftLeg.motorPd.pTarget[1],
                                               qpos[2, 0],
@@ -66,30 +73,15 @@ class CassieTrajectory:
                                               env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1])
             env.end_traj_st_leg = self.left_to_right_transform(qpos[:4])[[1, 3]]
-        # print("start_sw" + str(env.start_traj_sw_leg))
-        # print("end_sw" + str(env.end_traj_sw_leg))
-        # print("start_st" + str(env.start_traj_st_leg))
-        # print("end_st" + str(env.end_traj_st_leg))
-        # print("Left Swing?: " + str(env.left_leg_swinging))
 
     # Generates speed and position trajectories basically for all the motors of the swinging leg except for the ankle's motor.
     # The function also generates the trajectory for the hip motors (roll and pitch) of the stance leg in the reverse direction
     # of the swing leg.
-    def get_current_location(self, alphas):
+    def prepare_alphas(self, alphas):
         env = self.env
         qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]
-        # if env.foot_rest_counter < 100.:
-        #     env.foot_rest_counter += 1.
-        #     env.counter = 0
-        # else:
-        #     env.foot_rest_counter = 0.
+
         if env.robot_is_initializing:
-            if not env.left_leg_swinging:
-                env.ref_traj_sw_leg[[0, 2]] = qpos[[5, 7], 0]
-            else:
-                env.ref_traj_sw_leg[[0, 2]] = qpos[[0, 2], 0]
-            env.ref_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[:, 0]
-            env.ref_traj_st_leg[:2] = env.end_traj_sw_leg[[1, 3], 0]
             return None
 
         # process alphas : ----------------------------
@@ -110,8 +102,24 @@ class CassieTrajectory:
         self.fill_in_alphas_sw(alphas_sw[:, 1:-1])
         self.fill_in_alphas_st(alphas_st[:, 1:-1])
 
-        taws_pos = env.taws_pos[:, env.counter]
-        taws_vel = env.taws_vel[:, env.counter]
+        env.alphas_sw = alphas_sw
+        env.alphas_st = alphas_st
+
+    def process_instant_trajectories(self):
+        env = self.env
+        qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]
+
+        self.calc_s()
+        env.trajectory_utils.calc_s_curves(env.s)
+
+        if env.robot_is_initializing:
+            if not env.left_leg_swinging:
+                env.ref_traj_sw_leg[[0, 2]] = qpos[[5, 7], 0]
+            else:
+                env.ref_traj_sw_leg[[0, 2]] = qpos[[0, 2], 0]
+            env.ref_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[:, 0]
+            env.ref_traj_st_leg[:2] = env.end_traj_sw_leg[[1, 3], 0]
+            return None
 
         # swinging leg ref_traj_sw_leg
         # 1) Roll Pos
@@ -129,11 +137,11 @@ class CassieTrajectory:
         # 3) Yaw Vel
         # 4) Knee Vel
 
-        env.ref_traj_sw_leg[:4] = np.dot(alphas_sw, taws_pos)
-        env.ref_traj_sw_leg[4:] = np.dot(alphas_sw, taws_vel)
+        env.ref_traj_sw_leg[:4] = env.trajectory_utils.bezier(env.alphas_sw, env.s)
+        env.ref_traj_sw_leg[4:] = env.trajectory_utils.dbezier(env.alphas_sw, env.s)
 
-        env.ref_traj_st_leg[:2] = np.dot(alphas_st, taws_pos)
-        env.ref_traj_st_leg[2:] = np.dot(alphas_st, taws_vel)
+        env.ref_traj_st_leg[:2] = env.trajectory_utils.bezier(env.alphas_st, env.s)
+        env.ref_traj_st_leg[2:] = env.trajectory_utils.dbezier(env.alphas_st, env.s)
 
         # print("alphas_sw: " + str(alphas_sw))
         # print("alphas_st: " + str(alphas_st))
@@ -143,17 +151,15 @@ class CassieTrajectory:
         # ---------------------------------------------
         if env.trigger_swinging:
             env.counter += 1
-            if env.counter >= env.step_length:
+            if env.s >= env.step_force_end_time:
                 if env.end_of_step_impact_is_ready:
                     env.left_leg_swinging = not env.left_leg_swinging
                     env.trajectories_cnt = 0
-                    env.counter = 0
+                    env.swap_legs = True
                     env.end_of_step_impact_is_ready = False
-                else:
-                    env.counter = env.step_length - 1
         else:
             env.ref_traj_sw_leg[4:] = 0.
-            env.counter = 0
+            env.ref_traj_st_leg[4:] = 0.
 
     def fill_in_alphas_sw(self, alphas):
         env = self.env
@@ -179,7 +185,6 @@ class CassieTrajectory:
             alphas[0] = alphas[0] * env.stance_joints_gain[1] + env.stance_joints_offset[1]
             # knee of left leg
             alphas[1] = alphas[1] * env.stance_joints_gain[3] + env.stance_joints_offset[3]
-
 
     def right_to_left_transform(self, right):
         env = self.env
@@ -210,3 +215,10 @@ class CassieTrajectory:
         if env.counter == env.step_length-1:
             env.v_x_ls = qvel[0]
             env.v_y_ls = qvel[1]
+
+    # calculating s for the next step
+    def calc_s(self):
+        env = self.env
+        s = env.s_prev + env.step_const * 5.0e-4;
+        env.s = min(env.s_prev, 1.00);
+        env.s_prev = s
