@@ -23,11 +23,14 @@ class TrajectoryUtils:
 
     def bezier(self, coeff, s):  # accepts S in row or column and returns an array of the same orientation
         (n, m) = coeff.shape
-        (x, y) = s.shape
+        if isinstance(s, float):
+            x = 1
+        else:
+            x = s.shape[0]
         m = m - 1  # Bezier polynomials have m terms for m-1 order
-        fcn = np.zeros((n, y))
-        for k in range(m):
-            fcn = fcn + coeff[:, k + 1] * self.singleterm_bezier(m, k + 1, s)
+        fcn = np.zeros((n,))
+        for k in range(m + 1):
+            fcn = fcn + coeff[:, k] * self.singleterm_bezier(m, k, s)
         return fcn
 
     def singleterm_bezier(self, m, k, s):
@@ -41,12 +44,11 @@ class TrajectoryUtils:
     def diff_coeff(self, coeff):
         M = coeff.shape[1] - 1
         A = np.zeros((M, M + 1))
-        print(M)
-        print(A.shape)
-        for i in np.arange(-1, M - 1):
-            A[i + 1, i + 1] = -(M - i) * comb(M, i, exact=False) / (comb(M - 1, i, exact=False) + np.finfo(float).eps)
-            A[i + 1, i + 2] = (i + 1) * comb(M, i + 1, exact=False) / (
-                    comb(M - 1, i, exact=False) + np.finfo(float).eps)
+
+        for i in range(M):
+            A[i, i] = -(M - i) * comb(M, i, exact=False) / (comb(M - 1, i, exact=False) + np.finfo(float).eps)
+            A[i, i + 1] = (i + 1) * comb(M, i + 1, exact=False) / (comb(M - 1, i, exact=False) + np.finfo(float).eps)
+
         A[M - 1, M] = M * comb(M, M, exact=False)
         return np.dot(coeff, np.transpose(A))
 
