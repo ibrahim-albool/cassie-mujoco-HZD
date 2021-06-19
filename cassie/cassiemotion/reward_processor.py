@@ -91,8 +91,8 @@ class CassieRewardProcessor:
         # pelvis height reward
         pelvis_height = qpos[2]
         pelvis_height_error = 0.
-        if pelvis_height < 0.90:
-            pelvis_height_error = - 45 * (pelvis_height - 0.90) ** 2
+        if pelvis_height < 0.85:
+            pelvis_height_error = - 45 * (pelvis_height - 0.85) ** 2
         elif pelvis_height > 1.:
             pelvis_height_error = -60 * (pelvis_height - 1.) ** 2
 
