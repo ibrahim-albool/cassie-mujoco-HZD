@@ -5,7 +5,7 @@ class CassieHZD:
     def __init__(self, cassie_env):
         self.env = cassie_env
 
-    def periodic_process(self):
+    def foot_placement_controller(self):
         env = self.env
         Kpx, Kdx, Kix, Kpy, Kdy, Kiy = env.Kfp
         qvel = np.copy(env.sim.qvel())
@@ -33,7 +33,7 @@ class CassieHZD:
         #     self.capture_step_controller_states(qvel[0], env.delta_sw_hpitch, integral_x, qvel[1], env.delta_sw_hroll,
         #                                         integral_y)
 
-    def instantaneous_process(self):
+    def torso_orient_controller(self):
         env = self.env
         Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
 
@@ -46,6 +46,26 @@ class CassieHZD:
         else:
             foot_theta = env.theta_fr
         env.gamma_sw_foot = 500. * foot_theta
+
+    def torque_compensator(self):
+        env = self.env
+        # abduction compensation
+        if env.abduction_com == 1:
+            env.st_abduction_comp = env.abduction_direction * env.u_abduction_cp * env.s_fast
+            env.sw_abduction_comp = - env.abduction_direction * env.u_abduction_cp * (1 - env.s_fast)
+        env.sw_abduction_comp += - env.abduction_direction * env.uHip_gravity_2 * env.s_fast
+        if env.left_leg_swinging:
+            st_thigh = 2
+        else:
+            st_thigh = 7
+        # knee compensation
+        if env.knee_com == 1:
+            env.st_knee_comp = env.u_knee_cp * env.s_fast * np.cos(env.h0(st_thigh))
+            env.sw_knee_comp = env.u_knee_cp * (1 - env.s_fast)
+        # thigh_compensation
+        if env.thigh_compensation == 1:
+            env.st_thigh_comp = env.u_thigh_cp * env.s_fast
+            env.sw_thigh_comp = env.u_thigh_cp * (1 - env.s_fast)
 
     def capture_step_controller_states(self, qvel0, delta_sw_hpitch, integral_x, qvel1, delta_sw_hroll, integral_y):
         env = self.env

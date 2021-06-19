@@ -533,5 +533,6 @@ class CassieInitializer:
         env.s = 0.
         env.s_prev = 0.
         env.swap_legs = False
+        env.trajectory_utils.calc_FK()
 
         return env.control_engine.get_full_state()

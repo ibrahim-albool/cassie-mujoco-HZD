@@ -52,8 +52,9 @@ class CassieControlEngine:
         for _ in range(env.simrate):
             env.step_proc.calculate_phi_theta_psi()
             env.trajectory.process_instant_trajectories()
-            env.hzd.periodic_process()
-            env.hzd.instantaneous_process()
+            env.trajectory_utils.calc_FK()
+            env.hzd.foot_placement_controller()
+            env.hzd.torso_orient_controller()
             env.step_proc.step_simulation()
             reward += env.reward_proc.compute_reward()
             avg_state += self.get_full_state()

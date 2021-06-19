@@ -55,3 +55,101 @@ class TrajectoryUtils:
     def dbezier(self, coeff, s):
         dcoeff = self.diff_coeff(coeff)
         return self.bezier(dcoeff, s)
+
+    def calc_IK(self):
+        env = self.env
+        h_joint, dh_joint = self.calc_IK_v1(env.hd, env.dhd)
+        if env.left_leg_swinging:
+            env.ref_traj_sw_leg[:4] = h_joint[:4]
+            env.ref_traj_sw_leg[4:] = dh_joint[:4]
+            env.ref_traj_st_leg[:2] = h_joint[[6, 8]]
+            env.ref_traj_st_leg[2:] = dh_joint[[6, 8]]
+        else:
+            env.ref_traj_sw_leg[:4] = h_joint[5:-1]
+            env.ref_traj_sw_leg[4:] = dh_joint[5:-1]
+            env.ref_traj_st_leg[:2] = h_joint[[1, 3]]
+            env.ref_traj_st_leg[2:] = dh_joint[[1, 3]]
+
+    def calc_FK(self):
+        env = self.env
+        qpos = np.copy(env.sim.qpos()).reshape(-1, )[env.pos_idx]
+        qvel = np.copy(env.sim.qvel()).reshape(-1, )[env.vel_idx]
+        env.h0 ,env.dh0 = self.calc_FK_v1(qpos, qvel)
+        env.hd, env.dhd = np.zeros((10,)), np.zeros((10,))
+        if env.left_leg_swinging:
+            env.hd[:4] = env.ref_traj_sw_leg[:4]
+            env.dhd[:4] = env.ref_traj_sw_leg[4:]
+            env.hd[5:-1] = np.array([qpos[5], env.ref_traj_st_leg[0], qpos[7], env.ref_traj_st_leg[1]])
+            env.dhd[5:-1] = np.array([qvel[5], env.ref_traj_st_leg[2], qvel[7], env.ref_traj_st_leg[3]])
+        else:
+            env.hd[5:-1] = env.ref_traj_sw_leg[:4]
+            env.dhd[5:-1] = env.ref_traj_sw_leg[4:]
+            env.hd[:4] = np.array([qpos[0], env.ref_traj_st_leg[0], qpos[2], env.ref_traj_st_leg[1]])
+            env.dhd[:4] = np.array([qvel[0], env.ref_traj_st_leg[2], qvel[2], env.ref_traj_st_leg[3]])
+        env.hd, env.dhd = self.calc_FK_v1(env.hd, env.dhd)
+
+    def calc_IK_v1(self, h0, dh0):
+        h_joint = h0
+        dh_joint = dh0
+        h0[3] = min(h0[3], 1.02)
+        h0[8] = min(h0[8], 1.02)
+        h_joint[2], h_joint[3] = self.inverse_kinematics_p(h0[2], h0[3])
+        h_joint[7], h_joint[8] = self.inverse_kinematics_p(h0[7], h0[8])
+        dh_joint[2], dh_joint[3] = self.inverse_kinematics_v(h0[2], h0[3], dh0[2], dh0[3])
+        dh_joint[7], dh_joint[8] = self.inverse_kinematics_v(h0[7], h0[8], dh0[7], dh0[8])
+        return h_joint, dh_joint
+
+    def calc_FK_v1(self, h_joint, dh_joint):
+        h0 = h_joint
+        dh0 = dh_joint
+        h0[2], h0[3] = self.forward_kinematics_p(h_joint[2], h_joint[3])
+        h0[7], h0[8] = self.forward_kinematics_p(h_joint[7], h_joint[8])
+        dh0[2], dh0[3] = self.forward_kinematics_v(h_joint[2], h_joint[3], dh_joint[2], dh_joint[3])
+        dh0[7], dh0[8] = self.forward_kinematics_v(h_joint[7], h_joint[8], dh_joint[7], dh_joint[8])
+        return h0, dh0
+
+    # takes leg angle, leg length
+    # returns joint pitch and joint knee
+    def inverse_kinematics_p(self, LA, LL):
+        t2 = LL ** 2
+        qFlexion = LA + np.arccos((t2 * 9.44822373393802e-1 + 2.839440665154953e-2) / LL) - 1.0 / 1.0e1
+        qKnee = -np.arccos(t2 * 1.889644746787604 - 1.001611186696901) - 7.0 / 2.0e2
+        return qFlexion, qKnee
+
+    # takes leg angle, leg length, dLA , dLL
+    # returns joint dpitch and joint dknee
+    def inverse_kinematics_v(self, LA, LL, dLA, dLL):
+        t2 = 1.0 / LL ** 2
+        t3 = LL ** 2
+        t4 = t3 + 3.005264000000002e-2
+        dqFlexion = dLA + dLL * 1.0 / np.sqrt(t2 * t4 ^ 2. * (-8.926893172654969e-1) + 1.0) * (
+                t2 * t4 * 9.44822373393802e-1 - 1.889644746787604)
+        t5 = t3 * 1.889644746787604 - 1.001611186696901
+        dqKnee = LL * dLL * 1.0 / np.sqrt(-t5 ** 2 + 1.0) * 3.779289493575208
+        return dqFlexion, dqKnee
+
+    # takes joint pitch and joint knee
+    # returns leg angle, leg length
+    def forward_kinematics_p(self, qFlexion, qKnee):
+        t2 = qKnee + 7.0 / 2.0e2
+        t3 = np.cos(t2)
+        t4 = t3 * 5.292e-1
+        t5 = t4 + 5.300526400000001e-1
+        LA = qFlexion - np.arccos(1.0 / np.sqrt(t5) * (t4 + 5.601052800000001e-1) * 9.44822373393802e-1) + 1.0 / 1.0e1
+        LL = np.sqrt(t5)
+        return LA, LL
+
+    # takes joint pitch, joint knee, joint dpitch and joint dknee
+    # returns dLA, dLL
+    def forward_kinematics_v(self, qFlexion, qKnee, dqFlexion, dqKnee):
+        t2 = qKnee + 7.0 / 2.0e2
+        t3 = np.sin(t2)
+        t4 = np.cos(t2)
+        t5 = t4 * 5.292e-1
+        t6 = t5 + 5.300526400000001e-1
+        t7 = t5 + 5.601052800000001e-1
+        t8 = 1.0 / np.sqrt(t6)
+        dLA = dqFlexion - dqKnee * 1.0 / np.sqrt((t7 ** 2. * (-8.926893172654969e-1)) / t6 + 1.0) * (
+                t3 * t8 * (1.0 / 2.0) - t3 * 1.0 / t6 ** (3.0 / 2.0) * t7 * (1.0 / 4.0))
+        dLL = dqKnee * t3 * t8 * (-2.646e-1)
+        return dLA, dLL
