@@ -210,10 +210,25 @@ class CassieTrajectory:
     def process_averages(self):
         env = self.env
         qvel = np.copy(env.sim.qvel())
+        # rotate the translational velocity vector around the z-axis
+        Rz = env.trajectory_utils.Rz(env.psi)
+        env.dq_b = np.matmul(np.transpose(Rz), qvel[:3])
 
-        if env.counter == env.step_length-1:
-            env.v_x_ls = qvel[0]
-            env.v_y_ls = qvel[1]
+        # filter the x, y, and z velocities
+        env.dqx_b_fil = env.trajectory_utils.first_order_filter(env.dqx_b_fil, env.dq_b[0], env.fil_para_x)
+        env.dqy_b_fil = env.trajectory_utils.first_order_filter(env.dqy_b_fil, env.dq_b[1], env.fil_para_y)
+        env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
+
+        # filter the desired velocities
+        env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, 0.0003)
+        env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.0003)
+
+        if env.s >= env.step_force_end_time:
+            env.v_x_ls = env.dqx_b_fil
+            env.v_y_ls = env.dqy_b_fil
+            env.v_final_avgy = env.lateral_velocity_weight * env.dqy_b_fil \
+                               + (1 - env.lateral_velocity_weight) * env.dqy_b_start
+            env.dqy_b_start = env.dqy_b_fil
 
     # calculating s for the next step
     def calc_s(self):

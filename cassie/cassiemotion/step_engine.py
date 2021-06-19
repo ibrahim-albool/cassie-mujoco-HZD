@@ -142,10 +142,10 @@ class CassieControlEngine:
         qvel = np.copy(env.sim.qvel())
 
         states = np.array([
-            env.v_x_desired,
-            env.v_y_desired,
-            qvel[0],
-            qvel[1],
+            env.tg_velocity_x_fil,
+            env.lateral_move_fil,
+            env.dqx_b_fil,
+            env.dqy_b_fil,
             env.phi,
             env.theta,
             env.psi,

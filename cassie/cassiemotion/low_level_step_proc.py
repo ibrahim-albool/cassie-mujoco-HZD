@@ -16,13 +16,14 @@ class CassieLowStepProcessor:
 
         if env.robot_is_initializing:
             env.Kt = np.array([1500, 25, -1000, -25])
-            env.Kfp = np.array([0, 0, 0, 0, 0, 0])
+            env.Kfp = np.array([0, 0, 0, 0])
             env.D = np.array([15, 15.0, 15, 25., 0])
             env.P = np.array([1500, 500, 500, 400., 0])
         else:
             # env.D = pd_gains[:5] * env.D_max
             # env.Kt = pd_gains[5:9] * env.Kt_max
-            env.Kfp = pd_gains[:6] * env.Kfp_gain + env.Kfp_offset
+            # env.Kfp = pd_gains[:4] * env.Kfp_gain + env.Kfp_offset
+            env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
             env.Kt = np.array([100, 20, -100, -20])
             env.P = np.array([400., 200., 500., 500., 0.])
             env.D = np.array([10. , 4.  , 15. , 15. , 0.])
@@ -197,7 +198,9 @@ class CassieLowStepProcessor:
                 env.u.rightLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
 
             env.u.leftLeg.motorPd.pTarget[0] += env.delta_sw_hroll
+            env.u.leftLeg.motorPd.dTarget[0] += env.delta_sw_dhroll
             env.u.leftLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
+            env.u.leftLeg.motorPd.dTarget[2] += env.delta_sw_dhpitch
 
             env.u.rightLeg.motorPd.pGain[0] = 0.
             env.u.rightLeg.motorPd.dGain[0] = 0.
@@ -227,7 +230,9 @@ class CassieLowStepProcessor:
                 env.u.leftLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
 
             env.u.rightLeg.motorPd.pTarget[0] += env.delta_sw_hroll
+            env.u.rightLeg.motorPd.dTarget[0] += env.delta_sw_dhroll
             env.u.rightLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
+            env.u.rightLeg.motorPd.dTarget[2] += env.delta_sw_dhpitch
 
             env.u.leftLeg.motorPd.pGain[0] = 0.
             env.u.leftLeg.motorPd.dGain[0] = 0.

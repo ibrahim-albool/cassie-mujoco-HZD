@@ -153,3 +153,11 @@ class TrajectoryUtils:
                 t3 * t8 * (1.0 / 2.0) - t3 * 1.0 / t6 ** (3.0 / 2.0) * t7 * (1.0 / 4.0))
         dLL = dqKnee * t3 * t8 * (-2.646e-1)
         return dLA, dLL
+
+    def first_order_filter(self, prev, new, para):
+        return prev * (1 - para) + new * para
+
+    # Rotate theta radians about the z-axis
+    def Rz(self, theta):
+        R = np.array([np.cos(theta), -np.sin(theta), 0, np.sin(theta), np.cos(theta), 0, 0, 0, 1]).reshape(3, 3)
+        return R

@@ -7,28 +7,39 @@ class CassieHZD:
 
     def foot_placement_controller(self):
         env = self.env
-        Kpx, Kdx, Kix, Kpy, Kdy, Kiy = env.Kfp
-        qvel = np.copy(env.sim.qvel())
-        Ts = 5e-4
+        Kpx, Kdx, Kpy, Kdy = env.Kfp
 
-        integral_x = Kix * Ts * env.x_err_1 + env.x_sum_1
-        integral_x = np.clip(integral_x, env.hzd_x_fp_lower_thrsh, env.hzd_x_fp_upper_thrsh)
-        env.delta_sw_hpitch = Kpx * (qvel[0] - env.v_x_desired) + Kdx * (qvel[0] - env.v_x_ls) + integral_x
-        env.delta_sw_hpitch = np.clip(env.delta_sw_hpitch, env.hzd_x_fp_lower_thrsh, env.hzd_x_fp_upper_thrsh)
-        env.x_err_1 = qvel[0] - env.v_x_desired
-        env.x_sum_1 = integral_x
+        if env.left_leg_swinging:
+            env.abduction_direction = -1
+            sw_abduction = 0
+        else:
+            env.abduction_direction = 1
+            sw_abduction = 5
 
-        integral_y = Kiy * Ts * env.y_err_1 + env.y_sum_1
-        integral_y = np.clip(integral_y, env.hzd_y_fp_lower_thrsh, env.hzd_y_fp_upper_thrsh)
-        env.delta_sw_hroll = Kpy * (qvel[1] - env.v_y_desired) + Kdy * (qvel[1] - env.v_y_ls) + integral_y
-        env.delta_sw_hroll = np.clip(env.delta_sw_hroll, env.hzd_y_fp_lower_thrsh, env.hzd_y_fp_upper_thrsh)
-        env.y_err_1 = qvel[1] - env.v_y_desired
-        env.y_sum_1 = integral_y
+        # foot placement in frontal plane + add roll angle in outputs
+        dqy_b_avg_1 = env.lateral_velocity_weight * env.dqy_b_fil + (1 - env.lateral_velocity_weight) * env.dqy_b_start
+        lateral_ftpl = (Kpy * dqy_b_avg_1 +
+                        Kdy * (dqy_b_avg_1 - env.v_final_avgy) +
+                        env.abduction_direction * env.init_lateral_velocity * np.median([0, 1, env.dqx_b_fil])
+                        ) * min(1.5 * env.s, 1)
+        p = 1
 
-        taw = float(env.simrate * env.counter + env.internal_loop_counter) / (env.simrate * env.step_length)
+        env.delta_sw_hroll = p * lateral_ftpl * env.s_slow + env.v_y_desired * env.s_slow - env.phi * env.s_slow
+        env.delta_sw_dhroll = p * lateral_ftpl * env.ds_slow + env.v_y_desired * env.ds_slow \
+                              - env.phi * env.ds_slow - env.sim.qvel()[3] * env.s_slow
 
-        env.delta_sw_hpitch *= taw
-        env.delta_sw_hroll *= taw
+        env.delta_sw_hroll = np.median([env.swing_joints_lower_limit[sw_abduction] + 0.1, env.delta_sw_hroll,
+                                        env.swing_joints_upper_limit[sw_abduction] - 0.1])
+
+        # foot placement in saggital plane + add pitch angle in outputs
+        env.delta_sw_hpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil)
+                               + env.sagittal_offset + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.s_slow \
+                              + env.theta * env.s_slow
+        env.delta_sw_dhpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil)
+                                + env.sagittal_offset + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.ds_slow \
+                               + env.theta * env.ds_slow \
+                               + env.sim.qvel()[4] * env.s_slow
+
         # if not env.robot_is_initializing:
         #     self.capture_step_controller_states(qvel[0], env.delta_sw_hpitch, integral_x, qvel[1], env.delta_sw_hroll,
         #                                         integral_y)

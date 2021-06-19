@@ -210,6 +210,18 @@ class CassieInitializer:
 
         env.v_k_counter = 0.
 
+        env.fil_para_x = 0.002
+        env.fil_para_y = 0.002
+        env.init_lateral_velocity = 0.1
+        env.lateral_velocity_weight = 1.
+        env.tg_velocity_x_fil = 0.
+        env.sagittal_offset = -0.01
+
+        env.dq_b = np.zeros((3,))
+        env.dqx_b_fil = 0.
+        env.dqy_b_fil = 0.
+        env.dqz_b_fil = 0.
+
         env.phi_desired = 0.
         env.phi_rate_desired = 0.
         env.theta_desired = 0.
@@ -525,6 +537,15 @@ class CassieInitializer:
         env.v_y_k = 0.
         env.v_x_k_1 = 0.
         env.v_y_k_1 = 0.
+
+        env.dq_b = np.zeros((3,))
+        env.dqx_b_fil = 0.
+        env.dqy_b_fil = 0.
+        env.dqz_b_fil = 0.
+        env.tg_velocity_x_fil = 0.
+        env.lateral_move_fil = 0.
+        env.v_final_avgy = 0.
+        env.dqy_b_start = 0.
 
         env.v_x_sum = 0.
         env.v_y_sum = 0.
