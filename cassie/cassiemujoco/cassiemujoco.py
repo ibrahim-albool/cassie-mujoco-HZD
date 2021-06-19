@@ -37,6 +37,11 @@ class CassieSim:
         cassie_sim_step(self.c, y, u)
         return y
 
+    def step_w_state_out(self, u):
+        y = state_out_t()
+        cassie_sim_step_w_state_out(self.c, y, u)
+        return y
+
     def step_pd(self, u):
         y = state_out_t()
         cassie_sim_step_pd(self.c, y, u)

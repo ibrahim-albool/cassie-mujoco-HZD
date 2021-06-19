@@ -340,6 +340,9 @@ class struct_c__SA_pd_in_t(ctypes.Structure):
 cassie_sim_step_pd = _libraries['./libcassiemujoco.so'].cassie_sim_step_pd
 cassie_sim_step_pd.restype = None
 cassie_sim_step_pd.argtypes = [POINTER_T(struct_cassie_sim), POINTER_T(struct_c__SA_state_out_t), POINTER_T(struct_c__SA_pd_in_t)]
+cassie_sim_step_w_state_out = _libraries['./libcassiemujoco.so'].cassie_sim_step_w_state_out
+cassie_sim_step_w_state_out.restype = None
+cassie_sim_step_w_state_out.argtypes = [POINTER_T(struct_cassie_sim), POINTER_T(struct_c__SA_state_out_t), POINTER_T(struct_c__SA_cassie_user_in_t)]
 cassie_sim_time = _libraries['./libcassiemujoco.so'].cassie_sim_time
 cassie_sim_time.restype = POINTER_T(ctypes.c_double)
 cassie_sim_time.argtypes = [POINTER_T(struct_cassie_sim)]
@@ -453,14 +456,6 @@ cassie_sim_body_ipos.argtypes = [POINTER_T(struct_cassie_sim)]
 cassie_sim_set_body_ipos = _libraries['./libcassiemujoco.so'].cassie_sim_set_body_ipos
 cassie_sim_set_body_ipos.restype = None
 cassie_sim_set_body_ipos.argtypes = [POINTER_T(struct_cassie_sim), POINTER_T(ctypes.c_double)]
-
-cassie_sim_ground_friction = _libraries['./libcassiemujoco.so'].cassie_sim_ground_friction
-cassie_sim_ground_friction.restype = POINTER_T(ctypes.c_double)
-cassie_sim_ground_friction.argtypes = [POINTER_T(struct_cassie_sim)]
-
-cassie_sim_set_ground_friction = _libraries['./libcassiemujoco.so'].cassie_sim_set_ground_friction
-cassie_sim_set_ground_friction.restype = None
-cassie_sim_set_ground_friction.argtypes = [POINTER_T(struct_cassie_sim), POINTER_T(ctypes.c_double)]
 
 cassie_sim_geom_rgba = _libraries['./libcassiemujoco.so'].cassie_sim_geom_rgba
 cassie_sim_geom_rgba.restype = POINTER_T(ctypes.c_float)
@@ -732,5 +727,4 @@ __all__ = \
     'cassie_sim_dof_damping', 'cassie_sim_set_dof_damping',
     'cassie_sim_body_mass', 'cassie_sim_set_body_mass',
     'cassie_sim_body_ipos', 'cassie_sim_set_body_ipos',
-    'cassie_sim_ground_friction', 'cassie_sim_set_ground_friction',
-    'cassie_sim_set_const', 'cassie_sim_geom_rgba', 'cassie_sim_set_geom_rgba']
+    'cassie_sim_set_const', 'cassie_sim_geom_rgba', 'cassie_sim_set_geom_rgba', 'cassie_sim_step_w_state_out']
