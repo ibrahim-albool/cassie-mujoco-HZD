@@ -20,7 +20,6 @@ class CassieTrajectory:
                 env.end_traj_st_leg = qpos[[6, 8]]
                 env.end_traj_sw_leg = qpos[:4]
                 # print("both_impacts_has_occurred")
-                return None
             # at first impact feed with the desired Cassie pose
             elif env.robot_is_initializing:
                 # knee
@@ -32,13 +31,11 @@ class CassieTrajectory:
                 env.end_traj_sw_leg = qpos[:4]
                 # print("robot_is_initializing")
                 # env.impact_filter_alpha = 0.6
-                return None
         else:
             # the first execution
             if not env.both_impacts_has_occurred:
                 env.end_traj_st_leg = qpos[[1, 3]]
                 env.end_traj_sw_leg = qpos[5:-1]
-                return None
             # at first impact feed with the desired Cassie pose
             elif env.robot_is_initializing:
                 # knee
@@ -46,7 +43,16 @@ class CassieTrajectory:
                 qpos[8] = -1.28
                 env.end_traj_st_leg = qpos[[1, 3]]
                 env.end_traj_sw_leg = qpos[5:-1]
-                return None
+
+        if not env.left_leg_swinging:
+            env.ref_traj_sw_leg[2] = qpos[7, 0]
+        else:
+            env.ref_traj_sw_leg[2] = qpos[2, 0]
+        env.ref_traj_sw_leg[0] = 0.
+        env.ref_traj_sw_leg[3] = env.end_traj_st_leg[1, 0]
+        env.ref_traj_sw_leg[1] = 0.
+        env.ref_traj_st_leg[1] = env.end_traj_sw_leg[3, 0]
+        env.ref_traj_st_leg[0] = 0.
 
     def swap_legs_trajectories(self):
         env = self.env
@@ -109,18 +115,12 @@ class CassieTrajectory:
         env = self.env
         qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]
 
-        self.calc_s()
-        env.trajectory_utils.calc_s_curves(env.s)
-
         if env.robot_is_initializing:
-            if not env.left_leg_swinging:
-                env.ref_traj_sw_leg[[0, 2]] = qpos[[5, 7], 0]
-            else:
-                env.ref_traj_sw_leg[[0, 2]] = qpos[[0, 2], 0]
-            env.ref_traj_sw_leg[[1, 3]] = env.end_traj_st_leg[:, 0]
-            env.ref_traj_st_leg[:2] = env.end_traj_sw_leg[[1, 3], 0]
             return None
 
+        self.calc_s()
+        env.trajectory_utils.calc_s_curves(env.s)
+        # print("s = " + str(env.s))
         # swinging leg ref_traj_sw_leg
         # 1) Roll Pos
         # 2) Yaw  Pos
@@ -150,7 +150,6 @@ class CassieTrajectory:
 
         # ---------------------------------------------
         if env.trigger_swinging:
-            env.counter += 1
             if env.s >= env.step_force_end_time:
                 if env.end_of_step_impact_is_ready:
                     env.left_leg_swinging = not env.left_leg_swinging
@@ -219,6 +218,6 @@ class CassieTrajectory:
     # calculating s for the next step
     def calc_s(self):
         env = self.env
-        s = env.s_prev + env.step_const * 5.0e-4;
-        env.s = min(env.s_prev, 1.00);
+        s = env.s_prev + env.step_const * 5.0e-4
+        env.s = min(env.s_prev, 1.00)
         env.s_prev = s

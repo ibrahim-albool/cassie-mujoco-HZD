@@ -16,8 +16,13 @@ class CassieInitializer:
         env.qvel_init = np.array(env.sim.qvel())
 
         #Roll
-        env.qpos_init[7] = -0.0325
-        env.qpos_init[21] = 0.0325
+        env.qpos_init[7] = 0
+        env.qpos_init[21] = 0
+
+        # Yaw
+        env.qpos_init[8] = 0
+        env.qpos_init[22] = 0
+
         # #Knee
         # env.qpos_init[14] = -1.335
         # env.qpos_init[28] = -1.335

@@ -30,14 +30,14 @@ class CassieControlEngine:
 
         env.trajectory.process_averages()
         env.step_proc.check_legs_impact()
-        if env.robot_is_initializing:
-            if env.init_counter < 10:
-                env.init_counter += 1
-            else:
-                env.robot_is_initializing = False
+        # if env.robot_is_initializing:
+        #     if env.init_counter < 10:
+        #         env.init_counter += 1
+        #     else:
+        #         env.robot_is_initializing = False
 
         env.step_proc.process_pd_gains(pd_gains)
-        if env.swap_legs and env.trigger_swinging and not env.robot_is_initializing or env.first_tick:
+        if env.s == 0. and env.trigger_swinging and not env.robot_is_initializing or env.first_tick:
             if not env.both_impacts_has_occurred or env.robot_is_initializing:
                 env.trajectory.prepare_standing_trajectories()
             else:
