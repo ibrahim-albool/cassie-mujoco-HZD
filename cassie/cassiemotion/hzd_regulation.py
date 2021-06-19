@@ -49,18 +49,21 @@ class CassieHZD:
 
     def torque_compensator(self):
         env = self.env
+        if env.left_leg_swinging:
+            st_thigh = 2
+            env.abduction_direction = -1
+        else:
+            st_thigh = 7
+            env.abduction_direction = 1
         # abduction compensation
         if env.abduction_com == 1:
             env.st_abduction_comp = env.abduction_direction * env.u_abduction_cp * env.s_fast
             env.sw_abduction_comp = - env.abduction_direction * env.u_abduction_cp * (1 - env.s_fast)
         env.sw_abduction_comp += - env.abduction_direction * env.uHip_gravity_2 * env.s_fast
-        if env.left_leg_swinging:
-            st_thigh = 2
-        else:
-            st_thigh = 7
+
         # knee compensation
         if env.knee_com == 1:
-            env.st_knee_comp = env.u_knee_cp * env.s_fast * np.cos(env.h0(st_thigh))
+            env.st_knee_comp = env.u_knee_cp * env.s_fast * np.cos(env.h0[st_thigh])
             env.sw_knee_comp = env.u_knee_cp * (1 - env.s_fast)
         # thigh_compensation
         if env.thigh_compensation == 1:

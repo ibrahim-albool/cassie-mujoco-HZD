@@ -55,6 +55,7 @@ class CassieControlEngine:
             env.trajectory_utils.calc_FK()
             env.hzd.foot_placement_controller()
             env.hzd.torso_orient_controller()
+            env.hzd.torque_compensator()
             env.step_proc.step_simulation()
             reward += env.reward_proc.compute_reward()
             avg_state += self.get_full_state()

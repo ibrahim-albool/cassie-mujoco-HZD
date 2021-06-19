@@ -20,12 +20,13 @@ class CassieLowStepProcessor:
             env.D = np.array([15, 15.0, 15, 25., 0])
             env.P = np.array([1500, 500, 500, 400., 0])
         else:
-            env.D = pd_gains[:5] * env.D_max
-            env.Kt = pd_gains[5:9] * env.Kt_max
-            env.Kfp = pd_gains[9:15] * env.Kfp_gain + env.Kfp_offset
-            env.Ktt = pd_gains[15:] * env.Ktt_max
-            # # env.P = np.array([2000, 1000, 1500., 1500., 0])
-            env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])
+            # env.D = pd_gains[:5] * env.D_max
+            # env.Kt = pd_gains[5:9] * env.Kt_max
+            env.Kfp = pd_gains[:6] * env.Kfp_gain + env.Kfp_offset
+            env.Kt = np.array([100, 20, -100, -20])
+            env.P = np.array([400., 200., 500., 500., 0.])
+            env.D = np.array([10. , 4.  , 15. , 15. , 0.])
+            # env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])
             # env.Kfp[:3] = np.array([-0.93531036, -1.26725531, -0.5520571])
                                     # P     D     I
             # env.Kfp = np.array([-1.0, -0.2, -0.1, -0.1, -0.1, -0.1])
@@ -205,6 +206,15 @@ class CassieLowStepProcessor:
             env.u.rightLeg.motorPd.torque[0] = env.u_st_hroll
             env.u.rightLeg.motorPd.torque[2] = env.u_st_hpitch
 
+            if not env.robot_is_initializing:
+                # torque compensation
+                env.u.rightLeg.motorPd.torque[0] += env.st_abduction_comp
+                env.u.leftLeg.motorPd.torque[0] += env.sw_abduction_comp
+                env.u.rightLeg.motorPd.torque[2] += env.st_thigh_comp
+                env.u.leftLeg.motorPd.torque[2] += env.sw_thigh_comp
+                env.u.rightLeg.motorPd.torque[3] += env.st_knee_comp
+                env.u.leftLeg.motorPd.torque[3] += env.sw_knee_comp
+
         else:
             env.u.rightLeg.motorPd.torque[4] = env.gamma_sw_foot
 
@@ -225,6 +235,15 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.dGain[2] = 0.
             env.u.leftLeg.motorPd.torque[0] = env.u_st_hroll
             env.u.leftLeg.motorPd.torque[2] = env.u_st_hpitch
+
+            if not env.robot_is_initializing:
+                # torque compensation
+                env.u.leftLeg.motorPd.torque[0] += env.st_abduction_comp
+                env.u.rightLeg.motorPd.torque[0] += env.sw_abduction_comp
+                env.u.leftLeg.motorPd.torque[2] += env.st_thigh_comp
+                env.u.rightLeg.motorPd.torque[2] += env.sw_thigh_comp
+                env.u.leftLeg.motorPd.torque[3] += env.st_knee_comp
+                env.u.rightLeg.motorPd.torque[3] += env.sw_knee_comp
 
         if env.robot_is_initializing:
             env.u.rightLeg.motorPd.torque[4] = 0

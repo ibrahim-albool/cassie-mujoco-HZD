@@ -68,7 +68,7 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(41)
+        env.action_space = np.zeros(30)
         #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
@@ -342,6 +342,24 @@ class CassieInitializer:
         # whether to start recording the rewards from the start of the episode or after the waiting period
         env.record_reward_from_start_of_episode = False
 
+        env.abduction_com = 1
+        env.thigh_compensation = 1
+        env.knee_com = 1
+
+        env.st_abduction_comp = 0.
+        env.sw_abduction_comp = 0.
+        env.st_thigh_comp = 0.
+        env.sw_thigh_comp = 0.
+        env.st_knee_comp = 0.
+        env.sw_knee_comp = 0.
+
+        env.uHip_gravity_2 = 1.2
+        env.u_abduction_cp = 40.
+        env.u_thigh_cp = -10.
+        env.u_knee_cp = 120.
+
+
+
     def reset(self):
         env = self.env
         # env.phase = random.randint(0, env.phaselen)
@@ -534,5 +552,17 @@ class CassieInitializer:
         env.s_prev = 0.
         env.swap_legs = False
         env.trajectory_utils.calc_FK()
+
+        env.st_abduction_comp = 0.
+        env.sw_abduction_comp = 0.
+        env.st_thigh_comp = 0.
+        env.sw_thigh_comp = 0.
+        env.st_knee_comp = 0.
+        env.sw_knee_comp = 0.
+
+        env.s_fast = 0.
+        env.ds_fast = 0.
+        env.s_slow = 0.
+        env.ds_slow = 0.
 
         return env.control_engine.get_full_state()
