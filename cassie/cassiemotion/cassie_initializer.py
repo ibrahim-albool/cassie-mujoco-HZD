@@ -256,7 +256,7 @@ class CassieInitializer:
         # env.impact_filter_alpha = 0.015
         env.impact_filter_alpha = 0.6
         env.impact_filter_thrshld_heavy = -80.
-        env.impact_filter_thrshld_light = -50.
+        env.impact_filter_thrshld_light = -40.
         env.impact_left_filter_mmry = 0.
         env.impact_right_filter_mmry = 0.
 

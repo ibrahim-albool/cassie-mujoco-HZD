@@ -148,11 +148,14 @@ class CassieTrajectory:
         # print("ref_traj_sw_leg: " + str(env.ref_traj_sw_leg[:4]) + " taws pos: " + str(taws_pos))
         # print("ref_traj_st_leg: " + str(env.ref_traj_st_leg[:4]))
 
-        # ---------------------------------------------
+
+    def monitor_end_of_step(self):
+        env = self.env
         if env.trigger_swinging:
             if env.s >= env.step_force_end_time:
                 if env.end_of_step_impact_is_ready:
                     env.left_leg_swinging = not env.left_leg_swinging
+                    env.s = 0.
                     env.trajectories_cnt = 0
                     env.swap_legs = True
                     env.end_of_step_impact_is_ready = False

@@ -30,6 +30,7 @@ class CassieControlEngine:
 
         env.trajectory.process_averages()
         env.step_proc.check_legs_impact()
+        env.trajectory.monitor_end_of_step()
         # if env.robot_is_initializing:
         #     if env.init_counter < 10:
         #         env.init_counter += 1

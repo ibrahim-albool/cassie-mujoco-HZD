@@ -107,7 +107,7 @@ class CassieLowStepProcessor:
                 1 - env.impact_filter_alpha) * env.impact_left_filter_mmry
         right_filter_out = env.impact_filter_alpha * rightFootForce + (
                 1 - env.impact_filter_alpha) * env.impact_right_filter_mmry
-        # print("left_filter_out, impact_left_filter_mmry: " + str(left_filter_out) + ", " + str(env.impact_left_filter_mmry))
+        # print("right_filter_out, impact_right_filter_mmry: " + str(right_filter_out) + ", " + str(env.impact_right_filter_mmry))
         if left_filter_out <= env.impact_filter_thrshld_heavy < env.impact_left_filter_mmry or \
                 left_filter_out <= env.impact_filter_thrshld_light < env.impact_left_filter_mmry:
             if env.left_leg_swinging:
