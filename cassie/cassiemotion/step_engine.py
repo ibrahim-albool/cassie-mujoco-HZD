@@ -26,7 +26,7 @@ class CassieControlEngine:
         # action = np.random.rand(39)
         action = np.clip(action, 0., 1.)
         alphas = action[:24]
-        pd_gains = action[24:]
+        pd_gains = None #action[24:]
 
         env.trajectory.process_averages()
         env.step_proc.check_legs_impact()
