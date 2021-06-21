@@ -364,3 +364,27 @@ class CassieStatePlotter:
 
         plt.get_current_fig_manager().window.setGeometry(1920, 0, 960, 520)
         plt.show()
+
+    def plot_stance_joints(self):
+        env = self.env
+        import matplotlib.pyplot as plt
+        x = np.arange(0., len(env.y_thigh_list) * 5e-4, 5e-4)
+        # plt.plot(x, env.knee_joint_list)
+        # plt.plot(x, env.qsL_1)
+        plt.figure('Thigh, Knee, dThigh, dKnee stance curves')
+        plt.subplot(411)
+        plt.plot(x, env.y_thigh_list)
+        plt.subplot(412)
+        plt.plot(x, env.y_knee_list)
+        plt.subplot(413)
+        plt.plot(x, env.dy_thigh_list)
+        plt.subplot(414)
+        plt.plot(x, env.dy_knee_list)
+
+        plt.figure('Abduction , dAbduction stance curves')
+        plt.subplot(211)
+        plt.plot(x, env.y_abduction_list)
+        plt.subplot(212)
+        plt.plot(x, env.dy_abduction_list)
+
+        plt.show()

@@ -17,8 +17,8 @@ class CassieLowStepProcessor:
         if env.robot_is_initializing:
             env.Kt = np.array([1500, 25, -1000, -25])
             env.Kfp = np.array([0, 0, 0, 0])
-            env.D = np.array([15, 15.0, 15, 25., 0])
-            env.P = np.array([1300, 500, 1200, 1500., 0])
+            env.D = np.array([4., 4., 15., 30., 80.])
+            env.P = np.array([400, 200, 400, 900., 600.])
         else:
             # env.D = pd_gains[:5] * env.D_max
             # env.Kt = pd_gains[5:9] * env.Kt_max
@@ -160,7 +160,7 @@ class CassieLowStepProcessor:
                 env.two_legs_impacts_counter += 1
             # print("Right Leg Impact")
             # _sleep(2)
-        if env.two_legs_impacts_counter > 1 and env.sim.time() > 0.61:
+        if env.two_legs_impacts_counter > 1 and env.sim.time() > 2.0:
             if env.robot_is_initializing:
                 self.init_desired_spd()
             env.robot_is_initializing = False
@@ -309,27 +309,12 @@ class CassieLowStepProcessor:
 
     def step_simulation_stance(self):
         env = self.env
-        # env.u.rightLeg.motorPd.torque[4] = 0
-        # env.u.leftLeg.motorPd.torque[4] = 0
-        # env.u.leftLeg.motorPd.pTarget[4] = env.foot_init_pos
-        # env.u.rightLeg.motorPd.pTarget[4] = env.foot_init_pos
-        env.u.rightLeg.motorPd.pGain[4] = 0.
-        env.u.rightLeg.motorPd.dGain[4] = 0.
-        env.u.leftLeg.motorPd.pGain[4] = 0.
-        env.u.leftLeg.motorPd.dGain[4] = 0.
-        env.u.leftLeg.motorPd.pTarget[4] = env.gamma_sw_foot
-        env.u.rightLeg.motorPd.pTarget[4] = env.gamma_sw_foot
 
-        for i in range(4):
-            env.u.leftLeg.motorPd.pGain[i] = env.P[i]
-            env.u.rightLeg.motorPd.pGain[i] = env.P[i]
-            env.u.leftLeg.motorPd.dGain[i] = env.D[i]
-            env.u.rightLeg.motorPd.dGain[i] = env.D[i]
+        for i in range(5):
+            env.u.leftLeg.motorPd.pGain[i] = 0.
+            env.u.leftLeg.motorPd.dGain[i] = 0.
+            env.u.rightLeg.motorPd.pGain[i] = 0.
+            env.u.rightLeg.motorPd.dGain[i] = 0.
 
-            env.u.leftLeg.motorPd.pTarget[i] = env.init_joints[i]
-            env.u.leftLeg.motorPd.dTarget[i] = 0.
-            env.u.rightLeg.motorPd.pTarget[i] = env.init_joints[i + 5]
-            env.u.rightLeg.motorPd.dTarget[i] = 0.
-            env.u.rightLeg.motorPd.torque[i] = 0.
-            env.u.leftLeg.motorPd.torque[i] = 0.
-
+            env.u.leftLeg.motorPd.torque[i] = env.u_stance[i]
+            env.u.rightLeg.motorPd.torque[i] = env.u_stance[i + 5]

@@ -52,6 +52,9 @@ class CassieControlEngine:
         avg_state = np.zeros_like(env.observation_space)
         for _ in range(env.simrate):
             env.step_proc.calculate_phi_theta_psi()
+            env.trajectory_utils.calc_s_LR()
+            if env.robot_is_initializing:
+                env.hzd.stance_stage_controller()
             env.trajectory.process_instant_trajectories()
             env.trajectory_utils.calc_FK()
             env.hzd.foot_placement_controller()
@@ -82,6 +85,8 @@ class CassieControlEngine:
 
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
 
+        # if done:
+        #     env.state_plotter.plot_stance_joints()
 
         # if done:
         #     print("done")

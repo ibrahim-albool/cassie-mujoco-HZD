@@ -89,3 +89,57 @@ class CassieHZD:
         env.y_v_list.append(qvel1)
         env.y_cntrl_list.append(delta_sw_hroll)
         env.y_integ_list.append(integral_y)
+
+    def stance_stage_controller(self):
+        env = self.env
+        qpos = np.copy(env.sim.qpos())[env.pos_idx]
+        qvel = np.copy(env.sim.qvel())[env.vel_idx]
+
+        Kp_abduction_stand, Kp_rotation_stand, Kp_thigh_stand, Kp_knee_stand, Kp_toe_stand = env.P
+        Kd_abduction_stand, Kd_rotation_stand, Kd_thigh_stand, Kd_knee_stand, Kd_toe_stand = env.D
+
+        env.u_stance = np.zeros((10,))
+
+        # Based on the commanded roll angle, and lateral_shift,
+        # decide the Leg Length Difference in right and left
+        # leg.
+
+
+        left_tune = - env.s2 * max(env.s_L, env.s_R) * (env.Kp_lateral_stand * (env.phi - env.roll_des_fil - (-env.lateral_shift)) + env.Kd_lateral_stand * env.sim.qvel()[3])
+        right_tune = env.s2 * max(env.s_L, env.s_R) * (env.Kp_lateral_stand * (env.phi - env.roll_des_fil - (-env.lateral_shift)) + env.Kd_lateral_stand * env.sim.qvel()[3])
+
+        # Inverse kinematics
+        qthigh_d_L, qknee_d_L = env.trajectory_utils.inverse_kinematics_p(env.pitch_des_fil, min(env.LL_des_fil + left_tune, 0.9))
+        qthigh_d_R, qknee_d_R = env.trajectory_utils.inverse_kinematics_p(env.pitch_des_fil, min(env.LL_des_fil + right_tune, 0.9))
+        dqthigh_d_L, dqknee_d_L = env.trajectory_utils.inverse_kinematics_v(env.pitch_des_fil, min(env.LL_des_fil + left_tune, 0.9), 0, 0)
+        dqthigh_d_R, dqknee_d_R = env.trajectory_utils.inverse_kinematics_v(env.pitch_des_fil, min(env.LL_des_fil + right_tune, 0.9), 0, 0)
+        y_thigh = np.array([qpos[2] - qthigh_d_L, qpos[7] - qthigh_d_R])
+        dy_thigh = np.array([qvel[2] - dqthigh_d_L, qvel[7] - dqthigh_d_R])
+        y_knee = np.array([qpos[3] - qknee_d_L, qpos[8] - qknee_d_R])
+        dy_knee = np.array([qvel[3] - dqknee_d_L, qvel[8] - dqknee_d_R])
+
+
+        # calculate the torque ( except toe).
+        env.u_stance[[0, 5]] = - (Kp_abduction_stand * np.array([qpos[0] - env.standing_abduction_offset, qpos[5] - (- env.standing_abduction_offset)]) + Kd_abduction_stand * np.array([qvel[0], qvel[5]]))
+        env.u_stance[[1, 6]] = - (Kp_rotation_stand * np.array([qpos[1],qpos[6]]) + Kd_rotation_stand * np.array([qvel[1], qvel[6]]))
+        env.u_stance[[2, 7]] = - (Kp_thigh_stand * y_thigh + Kd_thigh_stand * dy_thigh)
+        env.u_stance[[3, 8]] = - (Kp_knee_stand * y_knee + Kd_knee_stand * dy_knee)
+
+        # Capture to plot the errors in Thigh, Knee, and Abduction
+        # env.y_thigh_list.append(y_thigh)
+        # env.y_knee_list.append(y_knee)
+        # env.dy_thigh_list.append(dy_thigh)
+        # env.dy_knee_list.append(dy_knee)
+        # env.y_abduction_list.append(np.array([qpos[0] - standing_abduction_offset, qpos[5] - (- standing_abduction_offset)]))
+        # env.dy_abduction_list.append(np.array([qvel[0], qvel[5]]))
+
+
+        ft_pos = np.zeros((6,))
+        env.sim.foot_pos(ft_pos)
+
+        # calculate the toe torque
+        P_feedback_toe = (np.copy(env.sim.qpos())[0] - env.stand_offset - (ft_pos[0] + ft_pos[3]) / 2.)
+        env.P_feedback_toe_fil = env.trajectory_utils.first_order_filter(env.P_feedback_toe_fil, P_feedback_toe, 0.02)
+        u_toe = - (Kp_toe_stand * env.P_feedback_toe_fil + Kd_toe_stand * (env.dqx_b_fil - 0))
+        env.u_stance[[4, 9]] = min(env.s_L, env.s_R) * u_toe
+        env.u_stance[[4, 9]] = env.trajectory_utils.clamp(env.u_stance[[4, 9]], -15, 15)

@@ -16,8 +16,8 @@ class CassieInitializer:
         env.qvel_init = np.array(env.sim.qvel())
 
         #Roll
-        env.qpos_init[7] = 0
-        env.qpos_init[21] = 0
+        env.qpos_init[7] = 0.04
+        env.qpos_init[21] = -0.04
 
         # Yaw
         env.qpos_init[8] = 0
@@ -372,6 +372,20 @@ class CassieInitializer:
         env.u_thigh_cp = -10.
         env.u_knee_cp = 120.
 
+        env.stance_thre_lb = 35.
+        env.stance_thre_ub = 72.
+
+        env.s2 = 0.
+        env.pitch_des_fil = 0.0
+        env.roll_des_fil = 0.0
+        env.LL_des_fil = 0.90
+        env.lateral_shift = 0.
+        env.Kp_lateral_stand = 0.025
+        env.Kd_lateral_stand = 2.
+
+        env.stand_offset = 0.02
+        env.standing_abduction_offset = 0.04
+
 
 
     def reset(self):
@@ -587,5 +601,23 @@ class CassieInitializer:
         env.ds_fast = 0.
         env.s_slow = 0.
         env.ds_slow = 0.
+
+        env.P_feedback_toe_fil = 0.
+
+        env.knee_joint_list = []
+        env.qsL_1 = []
+
+        env.y_thigh_list = []
+        env.y_knee_list = []
+        env.y_abduction_list = []
+        env.dy_thigh_list = []
+        env.dy_knee_list = []
+        env.dy_abduction_list = []
+
+        env.s2 = 0.
+        env.pitch_des_fil = 0.0
+        env.roll_des_fil = 0.0
+        env.LL_des_fil = 0.90
+        env.lateral_shift = 0.
 
         return env.control_engine.get_full_state()

@@ -122,7 +122,7 @@ class TrajectoryUtils:
         t2 = 1.0 / LL ** 2
         t3 = LL ** 2
         t4 = t3 + 3.005264000000002e-2
-        dqFlexion = dLA + dLL * 1.0 / np.sqrt(t2 * t4 ^ 2. * (-8.926893172654969e-1) + 1.0) * (
+        dqFlexion = dLA + dLL * 1.0 / np.sqrt(t2 * t4 ** 2. * (-8.926893172654969e-1) + 1.0) * (
                 t2 * t4 * 9.44822373393802e-1 - 1.889644746787604)
         t5 = t3 * 1.889644746787604 - 1.001611186696901
         dqKnee = LL * dLL * 1.0 / np.sqrt(-t5 ** 2 + 1.0) * 3.779289493575208
@@ -161,3 +161,22 @@ class TrajectoryUtils:
     def Rz(self, theta):
         R = np.array([np.cos(theta), -np.sin(theta), 0, np.sin(theta), np.cos(theta), 0, 0, 0, 1]).reshape(3, 3)
         return R
+
+    def calc_s_LR(self):
+        env = self.env
+
+        s_L = (-env.cassie_state.leftFoot.heelForce[2] - env.stance_thre_lb) / (env.stance_thre_ub - env.stance_thre_lb)
+        s_R = (-env.cassie_state.rightFoot.heelForce[2] - env.stance_thre_lb) / (env.stance_thre_ub - env.stance_thre_lb)
+        env.s_L = np.median([0, 1, s_L])
+        env.s_R = np.median([0, 1, s_R])
+        env.knee_joint_list.append(env.s_L)
+        env.qsL_1.append(env.s_R)
+
+    def clamp(self, a, lim1, lim2):
+        # CLAMP Clamp value between two bounds.
+        # Find which limit is min and max
+        a_min = np.minimum(lim1, lim2)
+        a_max = np.maximum(lim1, lim2)
+        # Clamp value between limits
+        b = np.maximum(np.minimum(a, a_max), a_min)
+        return b
