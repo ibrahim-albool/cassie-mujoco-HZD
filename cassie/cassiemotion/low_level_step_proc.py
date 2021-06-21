@@ -18,12 +18,12 @@ class CassieLowStepProcessor:
             env.Kt = np.array([1500, 25, -1000, -25])
             env.Kfp = np.array([0, 0, 0, 0])
             env.D = np.array([15, 15.0, 15, 25., 0])
-            env.P = np.array([1500, 500, 500, 400., 0])
+            env.P = np.array([1300, 500, 1200, 1500., 0])
         else:
             # env.D = pd_gains[:5] * env.D_max
             # env.Kt = pd_gains[5:9] * env.Kt_max
-            # env.Kfp = pd_gains[:4] * env.Kfp_gain + env.Kfp_offset
-            env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
+            env.Kfp = pd_gains[:4] * env.Kfp_gain + env.Kfp_offset
+            # env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
             env.Kt = np.array([100, 20, -100, -20])
             env.P = np.array([400., 200., 500., 500., 0.])
             env.D = np.array([10. , 4.  , 15. , 15. , 0.])
@@ -256,29 +256,18 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.pTarget[4] = env.foot_init_pos
             env.u.rightLeg.motorPd.pTarget[4] = env.foot_init_pos
 
-            env.u.leftLeg.motorPd.pGain[0] = env.P[0]
-            env.u.rightLeg.motorPd.pGain[0] = env.P[0]
-            env.u.leftLeg.motorPd.dGain[0] = env.D[0]
-            env.u.rightLeg.motorPd.dGain[0] = env.D[0]
-            env.u.leftLeg.motorPd.pGain[1] = env.P[1]
-            env.u.rightLeg.motorPd.pGain[1] = env.P[1]
-            env.u.leftLeg.motorPd.dGain[1] = env.D[1]
-            env.u.rightLeg.motorPd.dGain[1] = env.D[1]
+            for i in range(4):
+                env.u.leftLeg.motorPd.pGain[i] = env.P[i]
+                env.u.rightLeg.motorPd.pGain[i] = env.P[i]
+                env.u.leftLeg.motorPd.dGain[i] = env.D[i]
+                env.u.rightLeg.motorPd.dGain[i] = env.D[i]
 
-            env.u.leftLeg.motorPd.pTarget[0] = 0.
-            env.u.rightLeg.motorPd.pTarget[0] = 0.
-            env.u.leftLeg.motorPd.dTarget[0] = 0.
-            env.u.rightLeg.motorPd.dTarget[0] = 0.
-
-            env.u.leftLeg.motorPd.pTarget[1] = 0.
-            env.u.rightLeg.motorPd.pTarget[1] = 0.
-            env.u.leftLeg.motorPd.dTarget[1] = 0.
-            env.u.rightLeg.motorPd.dTarget[1] = 0.
-
-            env.u.rightLeg.motorPd.torque[0] = 0
-            env.u.leftLeg.motorPd.torque[0] = 0
-            env.u.rightLeg.motorPd.torque[1] = 0
-            env.u.leftLeg.motorPd.torque[1] = 0
+                env.u.leftLeg.motorPd.pTarget[i] = env.init_joints[i]
+                env.u.leftLeg.motorPd.dTarget[i] = 0.
+                env.u.rightLeg.motorPd.pTarget[i] = env.init_joints[i + 5]
+                env.u.rightLeg.motorPd.dTarget[i] = 0.
+                env.u.rightLeg.motorPd.torque[i] = 0.
+                env.u.leftLeg.motorPd.torque[i] = 0.
 
 
         # env.cassie_state = env.sim.step_pd(env.u)
@@ -302,20 +291,21 @@ class CassieLowStepProcessor:
         qvel = np.copy(env.sim.qvel())[env.vel_idx]
 
         for i in range(5):
-            if env.left_leg_swinging:
-                env.u.leftLeg.motorPd.pTarget[i] = np.clip(env.u.leftLeg.motorPd.pTarget[i],
-                                                           env.swing_joints_lower_limit[i],
-                                                           env.swing_joints_upper_limit[i])
-                env.u.rightLeg.motorPd.pTarget[i] = np.clip(env.u.rightLeg.motorPd.pTarget[i],
-                                                            env.stance_joints_lower_limit[i + 5],
-                                                            env.stance_joints_upper_limit[i + 5])
-            else:
-                env.u.rightLeg.motorPd.pTarget[i] = np.clip(env.u.rightLeg.motorPd.pTarget[i],
-                                                            env.swing_joints_lower_limit[i + 5],
-                                                            env.swing_joints_upper_limit[i + 5])
-                env.u.leftLeg.motorPd.pTarget[i] = np.clip(env.u.leftLeg.motorPd.pTarget[i],
-                                                           env.stance_joints_lower_limit[i],
-                                                           env.stance_joints_upper_limit[i])
+            if not env.robot_is_initializing:
+                if env.left_leg_swinging:
+                    env.u.leftLeg.motorPd.pTarget[i] = np.clip(env.u.leftLeg.motorPd.pTarget[i],
+                                                               env.swing_joints_lower_limit[i],
+                                                               env.swing_joints_upper_limit[i])
+                    env.u.rightLeg.motorPd.pTarget[i] = np.clip(env.u.rightLeg.motorPd.pTarget[i],
+                                                                env.stance_joints_lower_limit[i + 5],
+                                                                env.stance_joints_upper_limit[i + 5])
+                else:
+                    env.u.rightLeg.motorPd.pTarget[i] = np.clip(env.u.rightLeg.motorPd.pTarget[i],
+                                                                env.swing_joints_lower_limit[i + 5],
+                                                                env.swing_joints_upper_limit[i + 5])
+                    env.u.leftLeg.motorPd.pTarget[i] = np.clip(env.u.leftLeg.motorPd.pTarget[i],
+                                                               env.stance_joints_lower_limit[i],
+                                                               env.stance_joints_upper_limit[i])
 
             u_.torque[i] = u.leftLeg.motorPd.torque[i] + u.leftLeg.motorPd.pGain[i] * (
                     u.leftLeg.motorPd.pTarget[i] - qpos[i]) + u.leftLeg.motorPd.dGain[i] * (

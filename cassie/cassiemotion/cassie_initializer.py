@@ -68,7 +68,7 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(24)
+        env.action_space = np.zeros(28)
         #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
@@ -97,7 +97,7 @@ class CassieInitializer:
         env.default_ipos = env.sim.get_body_ipos()
 
 
-        env.step_time = 0.350  # 350ms
+        env.step_time = 0.400  # 350ms
         env.step_const = 1.0 / env.step_time
         env.step_start_time = 0.0
         env.step_force_end_time = 1.0
@@ -133,6 +133,8 @@ class CassieInitializer:
 
         env.init_counter = 0
 
+        env.init_joints = np.array([0.0860, 9.2e-5, 0.4538, -1.2080, -1.6546, -0.0857, -1.2271e-4, 0.4537, -1.2078, -1.6547])
+
         # Absolute limits
         # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)
         # env.joint_gain = np.array([0.54, 0.836, 2.319, 2.291, 2.056]).reshape(-1, 1)
@@ -162,8 +164,8 @@ class CassieInitializer:
         env.hzd_y_fp_lower_thrsh = -0.085
         # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
                                   #-2   #-10    -5        -1.5
-        env.Kfp_gain = np.array([-2.0, -1., -1.0, -1.5, -1.5, -1.5])
-        env.Kfp_offset = np.array([0.0, 0., 0.0, 0.0, 0.0, 0.0])
+        env.Kfp_gain = np.array([3.0, 3., 3.0, 3.])
+        env.Kfp_offset = np.array([0.0, 0., 0.0, 0.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
         env.Kt = np.array([0.5, 0.5, -0.5, -0.5])
