@@ -171,104 +171,11 @@ class CassieLowStepProcessor:
 
     def step_simulation(self):
         env = self.env
-        qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]
-        qvel = np.copy(env.sim.qvel()).reshape(-1, 1)[env.vel_idx]
-        env.u = pd_in_t()
-        for i in range(5):
-            env.u.leftLeg.motorPd.pGain[i] = env.P[i]
-            env.u.rightLeg.motorPd.pGain[i] = env.P[i]
-
-            env.u.leftLeg.motorPd.dGain[i] = env.D[i]
-            env.u.rightLeg.motorPd.dGain[i] = env.D[i]
-
-            env.u.leftLeg.motorPd.torque[i] = 0  # Feedforward torque
-            env.u.rightLeg.motorPd.torque[i] = 0
-        # print("P: " + str(env.P))
-        # print("D: " + str(env.D))
-
-        if env.left_leg_swinging:
-            env.u.leftLeg.motorPd.torque[4] = env.gamma_sw_foot
-
-            for i in range(4):
-                env.u.leftLeg.motorPd.pTarget[i] = env.ref_traj_sw_leg[i]
-                env.u.leftLeg.motorPd.dTarget[i] = env.ref_traj_sw_leg[i + 4]
-
-            for i in range(2):
-                env.u.rightLeg.motorPd.pTarget[i * 2 + 1] = env.ref_traj_st_leg[i]
-                env.u.rightLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
-
-            env.u.leftLeg.motorPd.pTarget[0] += env.delta_sw_hroll
-            env.u.leftLeg.motorPd.dTarget[0] += env.delta_sw_dhroll
-            env.u.leftLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
-            env.u.leftLeg.motorPd.dTarget[2] += env.delta_sw_dhpitch
-
-            env.u.rightLeg.motorPd.pGain[0] = 0.
-            env.u.rightLeg.motorPd.dGain[0] = 0.
-            env.u.rightLeg.motorPd.pGain[2] = 0.
-            env.u.rightLeg.motorPd.dGain[2] = 0.
-            env.u.rightLeg.motorPd.torque[0] = env.u_st_hroll
-            env.u.rightLeg.motorPd.torque[2] = env.u_st_hpitch
-
-            if not env.robot_is_initializing:
-                # torque compensation
-                env.u.rightLeg.motorPd.torque[0] += env.st_abduction_comp
-                env.u.leftLeg.motorPd.torque[0] += env.sw_abduction_comp
-                env.u.rightLeg.motorPd.torque[2] += env.st_thigh_comp
-                env.u.leftLeg.motorPd.torque[2] += env.sw_thigh_comp
-                env.u.rightLeg.motorPd.torque[3] += env.st_knee_comp
-                env.u.leftLeg.motorPd.torque[3] += env.sw_knee_comp
-
-        else:
-            env.u.rightLeg.motorPd.torque[4] = env.gamma_sw_foot
-
-            for i in range(4):
-                env.u.rightLeg.motorPd.pTarget[i] = env.ref_traj_sw_leg[i]
-                env.u.rightLeg.motorPd.dTarget[i] = env.ref_traj_sw_leg[i + 4]
-
-            for i in range(2):
-                env.u.leftLeg.motorPd.pTarget[i * 2 + 1] = env.ref_traj_st_leg[i]
-                env.u.leftLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
-
-            env.u.rightLeg.motorPd.pTarget[0] += env.delta_sw_hroll
-            env.u.rightLeg.motorPd.dTarget[0] += env.delta_sw_dhroll
-            env.u.rightLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
-            env.u.rightLeg.motorPd.dTarget[2] += env.delta_sw_dhpitch
-
-            env.u.leftLeg.motorPd.pGain[0] = 0.
-            env.u.leftLeg.motorPd.dGain[0] = 0.
-            env.u.leftLeg.motorPd.pGain[2] = 0.
-            env.u.leftLeg.motorPd.dGain[2] = 0.
-            env.u.leftLeg.motorPd.torque[0] = env.u_st_hroll
-            env.u.leftLeg.motorPd.torque[2] = env.u_st_hpitch
-
-            if not env.robot_is_initializing:
-                # torque compensation
-                env.u.leftLeg.motorPd.torque[0] += env.st_abduction_comp
-                env.u.rightLeg.motorPd.torque[0] += env.sw_abduction_comp
-                env.u.leftLeg.motorPd.torque[2] += env.st_thigh_comp
-                env.u.rightLeg.motorPd.torque[2] += env.sw_thigh_comp
-                env.u.leftLeg.motorPd.torque[3] += env.st_knee_comp
-                env.u.rightLeg.motorPd.torque[3] += env.sw_knee_comp
 
         if env.robot_is_initializing:
-            env.u.rightLeg.motorPd.torque[4] = 0
-            env.u.leftLeg.motorPd.torque[4] = 0
-            env.u.leftLeg.motorPd.pTarget[4] = env.foot_init_pos
-            env.u.rightLeg.motorPd.pTarget[4] = env.foot_init_pos
-
-            for i in range(4):
-                env.u.leftLeg.motorPd.pGain[i] = env.P[i]
-                env.u.rightLeg.motorPd.pGain[i] = env.P[i]
-                env.u.leftLeg.motorPd.dGain[i] = env.D[i]
-                env.u.rightLeg.motorPd.dGain[i] = env.D[i]
-
-                env.u.leftLeg.motorPd.pTarget[i] = env.init_joints[i]
-                env.u.leftLeg.motorPd.dTarget[i] = 0.
-                env.u.rightLeg.motorPd.pTarget[i] = env.init_joints[i + 5]
-                env.u.rightLeg.motorPd.dTarget[i] = 0.
-                env.u.rightLeg.motorPd.torque[i] = 0.
-                env.u.leftLeg.motorPd.torque[i] = 0.
-
+            self.step_simulation_stance()
+        else:
+            self.step_simulation_walking()
 
         # env.cassie_state = env.sim.step_pd(env.u)
         env.u_ = self.clip_signals(env.u)
@@ -276,7 +183,7 @@ class CassieLowStepProcessor:
 
     def init_desired_spd(self):
         env = self.env
-        env.v_x_desired = 0.3
+        env.v_x_desired = 0.0
         # if np.random.rand() > 0.4:
         #     env.v_x_desired = np.random.uniform(-0.5, 1.0)
         #     env.v_y_desired = 0.
@@ -319,4 +226,110 @@ class CassieLowStepProcessor:
             u_.torque[i + 5] = np.clip(u_.torque[i + 5], -env.joints_torque_limit[i], env.joints_torque_limit[i])
 
         return u_
+
+    def step_simulation_walking(self):
+        env = self.env
+        qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]
+        qvel = np.copy(env.sim.qvel()).reshape(-1, 1)[env.vel_idx]
+        env.u = pd_in_t()
+        for i in range(5):
+            env.u.leftLeg.motorPd.pGain[i] = env.P[i]
+            env.u.rightLeg.motorPd.pGain[i] = env.P[i]
+
+            env.u.leftLeg.motorPd.dGain[i] = env.D[i]
+            env.u.rightLeg.motorPd.dGain[i] = env.D[i]
+
+            env.u.leftLeg.motorPd.torque[i] = 0  # Feedforward torque
+            env.u.rightLeg.motorPd.torque[i] = 0
+        # print("P: " + str(env.P))
+        # print("D: " + str(env.D))
+
+        if env.left_leg_swinging:
+            env.u.leftLeg.motorPd.torque[4] = env.gamma_sw_foot
+
+            for i in range(4):
+                env.u.leftLeg.motorPd.pTarget[i] = env.ref_traj_sw_leg[i]
+                env.u.leftLeg.motorPd.dTarget[i] = env.ref_traj_sw_leg[i + 4]
+
+            for i in range(2):
+                env.u.rightLeg.motorPd.pTarget[i * 2 + 1] = env.ref_traj_st_leg[i]
+                env.u.rightLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
+
+            env.u.leftLeg.motorPd.pTarget[0] += env.delta_sw_hroll
+            env.u.leftLeg.motorPd.dTarget[0] += env.delta_sw_dhroll
+            env.u.leftLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
+            env.u.leftLeg.motorPd.dTarget[2] += env.delta_sw_dhpitch
+
+            env.u.rightLeg.motorPd.pGain[0] = 0.
+            env.u.rightLeg.motorPd.dGain[0] = 0.
+            env.u.rightLeg.motorPd.pGain[2] = 0.
+            env.u.rightLeg.motorPd.dGain[2] = 0.
+            env.u.rightLeg.motorPd.torque[0] = env.u_st_hroll
+            env.u.rightLeg.motorPd.torque[2] = env.u_st_hpitch
+
+
+            # torque compensation
+            env.u.rightLeg.motorPd.torque[0] += env.st_abduction_comp
+            env.u.leftLeg.motorPd.torque[0] += env.sw_abduction_comp
+            env.u.rightLeg.motorPd.torque[2] += env.st_thigh_comp
+            env.u.leftLeg.motorPd.torque[2] += env.sw_thigh_comp
+            env.u.rightLeg.motorPd.torque[3] += env.st_knee_comp
+            env.u.leftLeg.motorPd.torque[3] += env.sw_knee_comp
+
+        else:
+            env.u.rightLeg.motorPd.torque[4] = env.gamma_sw_foot
+
+            for i in range(4):
+                env.u.rightLeg.motorPd.pTarget[i] = env.ref_traj_sw_leg[i]
+                env.u.rightLeg.motorPd.dTarget[i] = env.ref_traj_sw_leg[i + 4]
+
+            for i in range(2):
+                env.u.leftLeg.motorPd.pTarget[i * 2 + 1] = env.ref_traj_st_leg[i]
+                env.u.leftLeg.motorPd.dTarget[i * 2 + 1] = env.ref_traj_st_leg[i + 2]
+
+            env.u.rightLeg.motorPd.pTarget[0] += env.delta_sw_hroll
+            env.u.rightLeg.motorPd.dTarget[0] += env.delta_sw_dhroll
+            env.u.rightLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
+            env.u.rightLeg.motorPd.dTarget[2] += env.delta_sw_dhpitch
+
+            env.u.leftLeg.motorPd.pGain[0] = 0.
+            env.u.leftLeg.motorPd.dGain[0] = 0.
+            env.u.leftLeg.motorPd.pGain[2] = 0.
+            env.u.leftLeg.motorPd.dGain[2] = 0.
+            env.u.leftLeg.motorPd.torque[0] = env.u_st_hroll
+            env.u.leftLeg.motorPd.torque[2] = env.u_st_hpitch
+
+            # torque compensation
+            env.u.leftLeg.motorPd.torque[0] += env.st_abduction_comp
+            env.u.rightLeg.motorPd.torque[0] += env.sw_abduction_comp
+            env.u.leftLeg.motorPd.torque[2] += env.st_thigh_comp
+            env.u.rightLeg.motorPd.torque[2] += env.sw_thigh_comp
+            env.u.leftLeg.motorPd.torque[3] += env.st_knee_comp
+            env.u.rightLeg.motorPd.torque[3] += env.sw_knee_comp
+
+    def step_simulation_stance(self):
+        env = self.env
+        # env.u.rightLeg.motorPd.torque[4] = 0
+        # env.u.leftLeg.motorPd.torque[4] = 0
+        # env.u.leftLeg.motorPd.pTarget[4] = env.foot_init_pos
+        # env.u.rightLeg.motorPd.pTarget[4] = env.foot_init_pos
+        env.u.rightLeg.motorPd.pGain[4] = 0.
+        env.u.rightLeg.motorPd.dGain[4] = 0.
+        env.u.leftLeg.motorPd.pGain[4] = 0.
+        env.u.leftLeg.motorPd.dGain[4] = 0.
+        env.u.leftLeg.motorPd.pTarget[4] = env.gamma_sw_foot
+        env.u.rightLeg.motorPd.pTarget[4] = env.gamma_sw_foot
+
+        for i in range(4):
+            env.u.leftLeg.motorPd.pGain[i] = env.P[i]
+            env.u.rightLeg.motorPd.pGain[i] = env.P[i]
+            env.u.leftLeg.motorPd.dGain[i] = env.D[i]
+            env.u.rightLeg.motorPd.dGain[i] = env.D[i]
+
+            env.u.leftLeg.motorPd.pTarget[i] = env.init_joints[i]
+            env.u.leftLeg.motorPd.dTarget[i] = 0.
+            env.u.rightLeg.motorPd.pTarget[i] = env.init_joints[i + 5]
+            env.u.rightLeg.motorPd.dTarget[i] = 0.
+            env.u.rightLeg.motorPd.torque[i] = 0.
+            env.u.leftLeg.motorPd.torque[i] = 0.
 
