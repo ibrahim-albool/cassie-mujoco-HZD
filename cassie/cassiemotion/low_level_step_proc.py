@@ -17,8 +17,8 @@ class CassieLowStepProcessor:
         if env.robot_is_initializing:
             env.Kt = np.array([1500, 25, -1000, -25])
             env.Kfp = np.array([0, 0, 0, 0])
-            env.D = np.array([4., 4., 15., 30., 80.])
-            env.P = np.array([400, 200, 400, 900., 600.])
+            env.D = np.array([4., 4., 10., 20., 80.])
+            env.P = np.array([400, 200, 200, 500., 600.])
         else:
             # env.D = pd_gains[:5] * env.D_max
             # env.Kt = pd_gains[5:9] * env.Kt_max
@@ -160,7 +160,7 @@ class CassieLowStepProcessor:
                 env.two_legs_impacts_counter += 1
             # print("Right Leg Impact")
             # _sleep(2)
-        if env.two_legs_impacts_counter > 1 and env.sim.time() > 2.0:
+        if env.two_legs_impacts_counter > 1 and env.sim.time() > env.time_to_go_walking:
             if env.robot_is_initializing:
                 self.init_desired_spd()
             env.robot_is_initializing = False

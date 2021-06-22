@@ -104,6 +104,15 @@ class CassieHZD:
         # decide the Leg Length Difference in right and left
         # leg.
 
+        if env.sim.time() > env.time_to_go_walking - env.shift_time:
+            env.task_next = 1
+
+        if env.task_next == 1:
+            env.t1 = env.t1 + 5e-4
+            env.s1 = env.t1 / env.shift_time
+            env.lateral_shift = env.shift_distance * env.s1
+        else:
+            env.lateral_shift = 0
 
         left_tune = - env.s2 * max(env.s_L, env.s_R) * (env.Kp_lateral_stand * (env.phi - env.roll_des_fil - (-env.lateral_shift)) + env.Kd_lateral_stand * env.sim.qvel()[3])
         right_tune = env.s2 * max(env.s_L, env.s_R) * (env.Kp_lateral_stand * (env.phi - env.roll_des_fil - (-env.lateral_shift)) + env.Kd_lateral_stand * env.sim.qvel()[3])
@@ -143,3 +152,8 @@ class CassieHZD:
         u_toe = - (Kp_toe_stand * env.P_feedback_toe_fil + Kd_toe_stand * (env.dqx_b_fil - 0))
         env.u_stance[[4, 9]] = min(env.s_L, env.s_R) * u_toe
         env.u_stance[[4, 9]] = env.trajectory_utils.clamp(env.u_stance[[4, 9]], -15, 15)
+
+        env.t2 = env.t2 + 5e-4
+        env.s2 = min(env.t2 / env.standing_switch_time, 1)
+
+

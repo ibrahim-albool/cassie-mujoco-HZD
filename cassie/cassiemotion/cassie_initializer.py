@@ -380,8 +380,8 @@ class CassieInitializer:
         env.roll_des_fil = 0.0
         env.LL_des_fil = 0.90
         env.lateral_shift = 0.
-        env.Kp_lateral_stand = 0.025
-        env.Kd_lateral_stand = 2.
+        env.Kp_lateral_stand = 2.
+        env.Kd_lateral_stand = 0.025
 
         env.stand_offset = 0.02
         env.standing_abduction_offset = 0.04
@@ -615,9 +615,19 @@ class CassieInitializer:
         env.dy_abduction_list = []
 
         env.s2 = 0.
+        env.t2 = 0.
         env.pitch_des_fil = 0.0
         env.roll_des_fil = 0.0
         env.LL_des_fil = 0.90
         env.lateral_shift = 0.
+
+        env.t1 = 0.
+        env.s1 = 0.
+        env.shift_time = 0.5
+        env.shift_distance = 0.07
+        env.task_next = 2
+        env.task = 2
+        env.time_to_go_walking = 1.5
+        env.standing_switch_time = 0.4
 
         return env.control_engine.get_full_state()

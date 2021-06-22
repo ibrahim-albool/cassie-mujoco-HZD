@@ -66,6 +66,11 @@ class CassieControlEngine:
             env.internal_loop_counter += 1
         avg_state /= env.simrate
 
+        if env.task_next == 1 and env.s1 > 1:
+            env.task = env.task_next
+            env.P_feedback_toe_fil = 0
+            env.robot_is_initializing = False
+
 
         height = env.sim.qpos()[2]
 
