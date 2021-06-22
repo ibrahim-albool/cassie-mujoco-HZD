@@ -60,6 +60,11 @@ class CassieTrajectory:
         env.step_start_time = env.sim.time()
         env.s = 0.
         env.s_prev = 0.
+        env.left_leg_swinging = not env.left_leg_swinging
+        env.s = 0.
+        env.trajectories_cnt = 0
+        env.swap_legs = True
+        env.end_of_step_impact_is_ready = False
         if not env.left_leg_swinging:
             env.start_traj_sw_leg = np.array([qpos[5, 0],
                                               env.u.rightLeg.motorPd.pTarget[1],
@@ -236,6 +241,7 @@ class CassieTrajectory:
     # calculating s for the next step
     def calc_s(self):
         env = self.env
-        s = env.s_prev + env.step_const * 5.0e-4
-        env.s = min(env.s_prev, 1.00)
-        env.s_prev = s
+        env.s_prev = env.s
+        env.s_unsat_prev = env.s_unsat
+        env.s_unsat = env.s_prev + env.step_const * 5.0e-4
+        env.s = min(env.s_unsat, 1.00)

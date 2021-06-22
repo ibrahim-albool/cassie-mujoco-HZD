@@ -169,6 +169,13 @@ class CassieLowStepProcessor:
         env.impact_left_filter_mmry = left_filter_out
         env.impact_right_filter_mmry = right_filter_out
 
+        if env.left_leg_swinging:
+            env.swing_grf = -env.cassie_state.leftFoot.heelForce[2]
+            env.stance_grf = -env.cassie_state.rightFoot.heelForce[2]
+        else:
+            env.swing_grf = -env.cassie_state.rightFoot.heelForce[2]
+            env.stance_grf = -env.cassie_state.leftFoot.heelForce[2]
+
     def step_simulation(self):
         env = self.env
 

@@ -106,7 +106,7 @@ class CassieInitializer:
         env.end_traj_sw_leg = np.zeros((4, 1))
         env.start_traj_st_leg = np.zeros((2, 1))
         env.end_traj_st_leg = np.zeros((2, 1))
-        env.left_leg_swinging = False
+        env.left_leg_swinging = True
 
         # includes positions and velocities of the four joints
         env.ref_traj_sw_leg = np.zeros((8,))
@@ -524,7 +524,7 @@ class CassieInitializer:
         env.end_traj_sw_leg = np.zeros((4, 1))
         env.start_traj_st_leg = np.zeros((2, 1))
         env.end_traj_st_leg = np.zeros((2, 1))
-        env.left_leg_swinging = False
+        env.left_leg_swinging = True
 
         env.ref_traj_sw_leg = np.zeros((8,))
         env.ref_traj_st_leg = np.zeros((4,))
@@ -587,6 +587,8 @@ class CassieInitializer:
         env.step_start_time = 0.0
         env.s = 0.
         env.s_prev = 0.
+        env.s_unsat = 0.
+        env.s_unsat_prev = 0.
         env.swap_legs = False
         env.trajectory_utils.calc_FK()
 
@@ -627,6 +629,7 @@ class CassieInitializer:
         env.shift_distance = 0.07
         env.task_next = 2
         env.task = 2
+        env.task_prev = 2
         env.time_to_go_walking = 1.5
         env.standing_switch_time = 0.4
 
