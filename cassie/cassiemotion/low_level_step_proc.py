@@ -22,9 +22,9 @@ class CassieLowStepProcessor:
         else:
             # env.D = pd_gains[:5] * env.D_max
             # env.Kt = pd_gains[5:9] * env.Kt_max
-            # env.Kfp = pd_gains[:4] * env.Kfp_gain + env.Kfp_offset
+            env.Kfp = pd_gains[:4] * env.Kfp_gain + env.Kfp_offset
             # print(env.Kfp)
-            env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
+            # env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
             env.Kt = np.array([100, 20, -100, -20])
             env.P = np.array([400., 200., 500., 500., 0.])
             env.D = np.array([10. , 4.  , 15. , 15. , 0.])
@@ -162,8 +162,11 @@ class CassieLowStepProcessor:
             # print("Right Leg Impact")
             # _sleep(2)
         if env.two_legs_impacts_counter > 1 and env.sim.time() > env.time_to_go_walking:
-            if env.robot_is_initializing:
+            if env.task_prev == 2 and env.task == 1:
                 self.init_desired_spd()
+                # env.dqx_b_fil = 0.
+                # env.dqy_b_fil = 0.
+                # env.dqz_b_fil = 0.
             env.robot_is_initializing = False
             env.swap_legs = True
 
@@ -245,8 +248,10 @@ class CassieLowStepProcessor:
         LA, LL = env.trajectory_utils.forward_kinematics_p(env.ref_traj_sw_leg[2], env.ref_traj_sw_leg[3])
         dLA, dLL = env.trajectory_utils.forward_kinematics_v(env.ref_traj_sw_leg[2], env.ref_traj_sw_leg[3],
                                                              env.ref_traj_sw_leg[6], env.ref_traj_sw_leg[7])
+        # print("env.delta_sw_hpitch, env.tg_velocity_x_fil = " + str([env.delta_sw_hpitch, env.tg_velocity_x_fil]))
         LA += env.delta_sw_hpitch
         dLA += env.delta_sw_dhpitch
+        # print("LA, env.tg_velocity_x_fil = " + str([LA, env.tg_velocity_x_fil]))
 
         q_thigh_sw, q_knee_sw = env.trajectory_utils.inverse_kinematics_p(LA, LL)
         dq_thigh_sw, dq_knee_sw = env.trajectory_utils.inverse_kinematics_v(LA, LL, dLA, dLL)

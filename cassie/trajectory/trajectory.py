@@ -72,8 +72,8 @@ class CassieTrajectory:
                                               env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.start_traj_st_leg = np.array([env.u.leftLeg.motorPd.pTarget[1],
                                               env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4])
-            env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1])[[1, 3]]
+            env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4], True)
+            env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1], False)[[1, 3]]
         else:
 
             env.start_traj_sw_leg = np.array([qpos[0, 0],
@@ -82,8 +82,8 @@ class CassieTrajectory:
                                               env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.start_traj_st_leg = np.array([env.u.rightLeg.motorPd.pTarget[1],
                                               env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1])
-            env.end_traj_st_leg = self.left_to_right_transform(qpos[:4])[[1, 3]]
+            env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1], True)
+            env.end_traj_st_leg = self.left_to_right_transform(qpos[:4], False)[[1, 3]]
 
     # Generates speed and position trajectories basically for all the motors of the swinging leg except for the ankle's motor.
     # The function also generates the trajectory for the hip motors (roll and pitch) of the stance leg in the reverse direction
@@ -193,27 +193,35 @@ class CassieTrajectory:
             # knee of left leg
             alphas[1] = alphas[1] * env.stance_joints_gain[3] + env.stance_joints_offset[3]
 
-    def right_to_left_transform(self, right):
+    def right_to_left_transform(self, right, to_swing):
         env = self.env
-        left = self.clip_right_joint_position(right).reshape(-1, )
+        left = right.copy().reshape(-1,)
         left[:2] = (left[:2] - env.swing_joints_offset[5:7]) / env.swing_joints_gain[5:7]
         left[:2] = left[:2] * env.swing_joints_gain[:2] + env.swing_joints_offset[:2]
+        left = self.clip_right_joint_position(left, to_swing).reshape(-1, )
         return left.reshape(-1, 1)
 
-    def left_to_right_transform(self, left):
+    def left_to_right_transform(self, left, to_swing):
         env = self.env
-        right = self.clip_left_joint_position(left).reshape(-1, )
+        right = left.copy().reshape(-1,)
         right[:2] = (right[:2] - env.swing_joints_offset[:2]) / env.swing_joints_gain[:2]
         right[:2] = right[:2] * env.swing_joints_gain[5:7] + env.swing_joints_offset[5:7]
+        right = self.clip_left_joint_position(right, to_swing)
         return right.reshape(-1, 1)
 
-    def clip_right_joint_position(self, right):
+    def clip_right_joint_position(self, right, to_swing):
         env = self.env
-        return np.clip(right, env.swing_joints_lower_limit[5:-1].reshape(-1, 1), env.swing_joints_upper_limit[5:-1].reshape(-1, 1))
+        if to_swing:
+            return np.clip(right, env.swing_joints_lower_limit[5:-1], env.swing_joints_upper_limit[5:-1])
+        else:
+            return np.clip(right, env.stance_joints_lower_limit[5:-1], env.stance_joints_upper_limit[5:-1])
 
-    def clip_left_joint_position(self, left):
+    def clip_left_joint_position(self, left, to_swing):
         env = self.env
-        return np.clip(left, env.swing_joints_lower_limit[:4].reshape(-1, 1), env.swing_joints_upper_limit[:4].reshape(-1, 1))
+        if to_swing:
+            return np.clip(left, env.swing_joints_lower_limit[:4], env.swing_joints_upper_limit[:4])
+        else:
+            return np.clip(left, env.stance_joints_lower_limit[:4], env.stance_joints_upper_limit[:4])
 
     def process_averages(self):
         env = self.env
@@ -228,8 +236,8 @@ class CassieTrajectory:
         env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
 
         # filter the desired velocities
-        env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, 0.0003)
-        env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.0003)
+        env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, 0.001)
+        env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.001)
 
         if env.s >= env.step_force_end_time:
             env.v_x_ls = env.dqx_b_fil

@@ -28,8 +28,8 @@ class CassieHZD:
         env.delta_sw_dhroll = p * lateral_ftpl * env.ds_slow + env.v_y_desired * env.ds_slow \
                               - env.phi * env.ds_slow - env.sim.qvel()[3] * env.s_slow
 
-        env.delta_sw_hroll = np.median([env.swing_joints_lower_limit[sw_abduction] + 0.01, env.delta_sw_hroll,
-                                        env.swing_joints_upper_limit[sw_abduction] - 0.01])
+        env.delta_sw_hroll = np.median([env.swing_joints_lower_limit[sw_abduction] + 0.001, env.delta_sw_hroll,
+                                        env.swing_joints_upper_limit[sw_abduction] - 0.001])
 
         # foot placement in saggital plane + add pitch angle in outputs
         env.delta_sw_hpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil)
@@ -39,6 +39,8 @@ class CassieHZD:
                                 + env.sagittal_offset + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.ds_slow \
                                + env.theta * env.ds_slow \
                                + env.sim.qvel()[4] * env.s_slow
+
+        # print(env.delta_sw_hpitch)
 
         # if not env.robot_is_initializing:
         #     self.capture_step_controller_states(qvel[0], env.delta_sw_hpitch, integral_x, qvel[1], env.delta_sw_hroll,
