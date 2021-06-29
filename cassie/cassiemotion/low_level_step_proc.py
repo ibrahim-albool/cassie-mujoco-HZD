@@ -22,10 +22,11 @@ class CassieLowStepProcessor:
         else:
             # env.D = pd_gains[:5] * env.D_max
             # env.Kt = pd_gains[5:9] * env.Kt_max
-            env.Kfp = pd_gains[:4] * env.Kfp_gain + env.Kfp_offset
+            # env.Kfp = pd_gains[:4] * env.Kfp_gain + env.Kfp_offset
             # print(env.Kfp)
-            # env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
-            env.Kt = np.array([100, 20, -100, -20])
+            env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
+            env.Kfp = np.array([1.5, 1.0, 1.5, 1.0])
+            env.Kt = np.array([400, 25, -100, -20])
             env.P = np.array([400., 200., 500., 500., 0.])
             env.D = np.array([10. , 4.  , 15. , 15. , 0.])
             # env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])

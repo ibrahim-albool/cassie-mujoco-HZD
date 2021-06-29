@@ -1,6 +1,6 @@
 import numpy as np
 from time import sleep as _sleep
-from scipy import signal
+from scipy import interpolate
 
 
 class CassieTrajectory:
@@ -72,8 +72,8 @@ class CassieTrajectory:
                                               env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.start_traj_st_leg = np.array([env.u.leftLeg.motorPd.pTarget[1],
                                               env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4], True)
-            env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1], False)[[1, 3]]
+            # env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4], True)
+            # env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1], False)[[1, 3]]
         else:
 
             env.start_traj_sw_leg = np.array([qpos[0, 0],
@@ -82,8 +82,34 @@ class CassieTrajectory:
                                               env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.start_traj_st_leg = np.array([env.u.rightLeg.motorPd.pTarget[1],
                                               env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1], True)
-            env.end_traj_st_leg = self.left_to_right_transform(qpos[:4], False)[[1, 3]]
+            # env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1], True)
+            # env.end_traj_st_leg = self.left_to_right_transform(qpos[:4], False)[[1, 3]]
+
+        # if not env.left_leg_swinging:
+        #     env.start_traj_sw_leg = np.array([qpos[5, 0],
+        #                                       qpos[6, 0],
+        #                                       qpos[7, 0],
+        #                                       qpos[8, 0]]).reshape(-1, 1)
+        #     env.start_traj_st_leg = np.array([qpos[1, 0],
+        #                                       qpos[3, 0]]).reshape(-1, 1)
+        #     # env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4], True)
+        #     # env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1], False)[[1, 3]]
+        # else:
+        #
+        #     env.start_traj_sw_leg = np.array([qpos[0, 0],
+        #                                       qpos[1, 0],
+        #                                       qpos[2, 0],
+        #                                       qpos[4, 0]]).reshape(-1, 1)
+        #     env.start_traj_st_leg = np.array([qpos[6, 0],
+        #                                       qpos[8, 0]]).reshape(-1, 1)
+        #     env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1], True)
+        #     env.end_traj_st_leg = self.left_to_right_transform(qpos[:4], False)[[1, 3]]
+        # print(env.left_leg_swinging)
+        # if env.left_leg_swinging:
+        #     print("crnt stance: " + str(qpos[5:-1].reshape(-1,)))
+        # else:
+        #     print("crnt stance: " + str(qpos[:4].reshape(-1,)))
+        # print("start, end sw: " + str([env.start_traj_sw_leg.reshape(-1, ), env.end_traj_sw_leg.reshape(-1, )]))
 
     # Generates speed and position trajectories basically for all the motors of the swinging leg except for the ankle's motor.
     # The function also generates the trajectory for the hip motors (roll and pitch) of the stance leg in the reverse direction
@@ -107,11 +133,16 @@ class CassieTrajectory:
         # 5) Yaw  (different configuration)
         # 6) Knee (same configuration)
 
-        alphas_sw = np.concatenate((env.start_traj_sw_leg, alphas[:4], env.end_traj_sw_leg), axis=1)
-        alphas_st = np.concatenate((env.start_traj_st_leg, alphas[4:], env.end_traj_st_leg), axis=1)
+        if env.left_leg_swinging:
+            alphas = interpolate.interp1d(env.vel, env.HAlpha_right_joint, axis=0)(env.dqx_b_fil)[[0, 1, 2, 3, 6, 8], 2:]
+        else:
+            alphas = interpolate.interp1d(env.vel, env.HAlpha_left_joint, axis=0)(env.dqx_b_fil)[[5, 6, 7, 8, 1, 3], 2:]
 
-        self.fill_in_alphas_sw(alphas_sw[:, 1:-1])
-        self.fill_in_alphas_st(alphas_st[:, 1:-1])
+        alphas_sw = np.concatenate((env.start_traj_sw_leg, env.start_traj_sw_leg, alphas[:4]), axis=1)
+        alphas_st = np.concatenate((env.start_traj_st_leg, env.start_traj_st_leg, alphas[4:]), axis=1)
+
+        # self.fill_in_alphas_sw(alphas_sw[:, 2:])
+        # self.fill_in_alphas_st(alphas_st[:, 2:])
 
         env.alphas_sw = alphas_sw
         env.alphas_st = alphas_st
