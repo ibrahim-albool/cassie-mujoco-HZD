@@ -111,7 +111,7 @@ class TrajectoryUtils:
     # takes leg angle, leg length
     # returns joint pitch and joint knee
     def inverse_kinematics_p(self, LA, LL):
-        t2 = LL ** 2
+        t2 = np.power(LL, 2.)
         qFlexion = LA + np.arccos((t2 * 9.44822373393802e-1 + 2.839440665154953e-2) / LL) - 1.0 / 1.0e1
         qKnee = -np.arccos(t2 * 1.889644746787604 - 1.001611186696901) - 7.0 / 2.0e2
         return qFlexion, qKnee
