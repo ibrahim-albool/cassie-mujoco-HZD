@@ -1,6 +1,6 @@
 import numpy as np
 import os
-
+from ..cassiemujoco import pd_in_t
 
 class CassieInitializer:
     def __init__(self, cassie_env, dynamics_randomization=False):
@@ -391,6 +391,9 @@ class CassieInitializer:
     def reset(self):
         env = self.env
         # env.phase = random.randint(0, env.phaselen)
+
+        env.u = pd_in_t()
+
         env.time = 0
         env.counter = 0
 
