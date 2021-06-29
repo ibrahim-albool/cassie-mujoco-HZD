@@ -35,11 +35,12 @@ class CassieControlEngine:
         #         env.init_counter += 1
         #     else:
         #         env.robot_is_initializing = False
-
+        # print(env.tg_velocity_x_fil)
         env.step_proc.process_pd_gains(pd_gains)
         if (env.s_prev > 0.5 and env.swing_grf > env.stance_thre_ub) or env.s_unsat_prev >= env.step_force_end_time or (
                 env.task_prev == 2 and env.task == 1):
             env.trajectory.swap_legs_trajectories()
+            # print(env.left_leg_swinging)
             env.swap_legs = False
         env.trajectory.prepare_alphas(alphas)
 
@@ -67,6 +68,11 @@ class CassieControlEngine:
         if env.task_next == 1 and env.s1 > 1:
             env.task = env.task_next
             env.P_feedback_toe_fil = 0
+            qpos = np.copy(env.sim.qpos())[env.pos_idx]
+            env.u.rightLeg.motorPd.pTarget[3] = qpos[8]
+            env.u.leftLeg.motorPd.pTarget[3] = qpos[3]
+            env.u.rightLeg.motorPd.pTarget[2] = qpos[7]
+            env.u.leftLeg.motorPd.pTarget[2] = qpos[2]
             env.robot_is_initializing = False
 
 
