@@ -158,4 +158,16 @@ class CassieHZD:
         env.t2 = env.t2 + 5e-4
         env.s2 = min(env.t2 / env.standing_switch_time, 1)
 
+    def fix_pelvis_translation(self):
+        env = self.env
+        if env.fix_pelvis_translation:
+            cqpos = np.copy(env.sim.qpos())
+            cqvel = np.copy(env.sim.qvel())
+            cqpos[0] = 0.
+            cqpos[1] = 0.
+            cqpos[2] = 0.981
+            cqvel[[0, 1, 2]] = 0.
+            env.sim.set_qpos(cqpos)
+            env.sim.set_qvel(cqvel)
+
 

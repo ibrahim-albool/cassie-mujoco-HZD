@@ -62,6 +62,9 @@ class CassieControlEngine:
             reward += env.reward_proc.compute_reward()
             avg_state += self.get_full_state()
             env.internal_loop_counter += 1
+            env.hzd.fix_pelvis_translation()
+
+
         avg_state /= env.simrate
 
         env.task_prev = env.task

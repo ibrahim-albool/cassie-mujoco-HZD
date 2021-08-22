@@ -386,6 +386,8 @@ class CassieInitializer:
         env.stand_offset = 0.02
         env.standing_abduction_offset = 0.04
 
+        env.fix_pelvis_translation = True
+
 
 
     def reset(self):
