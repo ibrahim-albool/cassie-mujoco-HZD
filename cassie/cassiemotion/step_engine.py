@@ -57,7 +57,7 @@ class CassieControlEngine:
             env.trajectory_utils.calc_FK()
             env.hzd.foot_placement_controller()
             env.hzd.torso_orient_controller()
-            env.hzd.torque_compensator()
+            #env.hzd.torque_compensator()
             env.step_proc.step_simulation()
             reward += env.reward_proc.compute_reward()
             avg_state += self.get_full_state()
@@ -93,7 +93,8 @@ class CassieControlEngine:
                not (np.abs(env.psi) < 0.5) or \
                not (np.abs(env.phi) < 0.5) or \
                not (np.abs(env.theta) < 0.5) or \
-               not (env.steps_counter < 10000)
+               not (env.steps_counter < 10000) or \
+               not (env.time < 7500) # episode time 30 sec
 
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
 

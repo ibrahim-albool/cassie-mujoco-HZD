@@ -20,14 +20,14 @@ class CassieLowStepProcessor:
             env.D = np.array([4., 4., 10., 20., 80.])
             env.P = np.array([400, 200, 200, 500., 600.])
         else:
-            # env.D = pd_gains[:5] * env.D_max
-            # env.Kt = pd_gains[5:9] * env.Kt_max
-            env.Kfp = pd_gains[:4] * env.Kfp_gain + env.Kfp_offset
+            env.D = pd_gains[:5] * env.D_max
+            env.Kt = pd_gains[5:9] * env.Kt_max
+            env.Kfp = pd_gains[9:13] * env.Kfp_gain + env.Kfp_offset
             # print(env.Kfp)
             # env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
-            env.Kt = np.array([100, 20, -100, -20])
+            # env.Kt = np.array([100, 20, -100, -20])
             env.P = np.array([400., 200., 500., 500., 0.])
-            env.D = np.array([10. , 4.  , 15. , 15. , 0.])
+            # env.D = np.array([10. , 4.  , 15. , 15. , 0.])
             # env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])
             # env.Kfp[:3] = np.array([-0.93531036, -1.26725531, -0.5520571])
                                     # P     D     I
@@ -244,18 +244,6 @@ class CassieLowStepProcessor:
         qvel = np.copy(env.sim.qvel())[env.vel_idx]
         env.u = pd_in_t()
 
-        # Adding the foot placement controller to the LA the propagating back the results to the thigh and knee of the swing leg
-        LA, LL = env.trajectory_utils.forward_kinematics_p(env.ref_traj_sw_leg[2], env.ref_traj_sw_leg[3])
-        dLA, dLL = env.trajectory_utils.forward_kinematics_v(env.ref_traj_sw_leg[2], env.ref_traj_sw_leg[3],
-                                                             env.ref_traj_sw_leg[6], env.ref_traj_sw_leg[7])
-        # print("env.delta_sw_hpitch, env.tg_velocity_x_fil = " + str([env.delta_sw_hpitch, env.tg_velocity_x_fil]))
-        LA += env.delta_sw_hpitch
-        dLA += env.delta_sw_dhpitch
-        # print("LA, env.tg_velocity_x_fil = " + str([LA, env.tg_velocity_x_fil]))
-
-        q_thigh_sw, q_knee_sw = env.trajectory_utils.inverse_kinematics_p(LA, LL)
-        dq_thigh_sw, dq_knee_sw = env.trajectory_utils.inverse_kinematics_v(LA, LL, dLA, dLL)
-
         for i in range(5):
             env.u.leftLeg.motorPd.pGain[i] = env.P[i]
             env.u.rightLeg.motorPd.pGain[i] = env.P[i]
@@ -272,7 +260,7 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.torque[4] = env.gamma_sw_foot
 
             # Swing legs
-            for i in range(2):
+            for i in range(4):
                 env.u.leftLeg.motorPd.pTarget[i] = env.ref_traj_sw_leg[i]
                 env.u.leftLeg.motorPd.dTarget[i] = env.ref_traj_sw_leg[i + 4]
 
@@ -280,16 +268,14 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.dGain[0] *= 1 - env.s_L
             env.u.leftLeg.motorPd.pTarget[0] += env.delta_sw_hroll
             env.u.leftLeg.motorPd.dTarget[0] += env.delta_sw_dhroll
-            env.u.leftLeg.motorPd.torque[0] = env.s_L * env.u_st_hpitch
+            env.u.leftLeg.motorPd.torque[0] = env.s_L * env.u_st_hroll
 
             env.u.leftLeg.motorPd.pGain[2] *= 1 - env.s_L
             env.u.leftLeg.motorPd.dGain[2] *= 1 - env.s_L
-            env.u.leftLeg.motorPd.pTarget[2] = q_thigh_sw
-            env.u.leftLeg.motorPd.dTarget[2] = dq_thigh_sw
-            env.u.leftLeg.motorPd.torque[2] = env.s_L * env.u_st_hroll
+            env.u.leftLeg.motorPd.pTarget[2] = env.delta_sw_hpitch
+            env.u.leftLeg.motorPd.dTarget[2] = env.delta_sw_dhpitch
+            env.u.leftLeg.motorPd.torque[2] = env.s_L * env.u_st_hpitch
 
-            env.u.leftLeg.motorPd.pTarget[3] = q_knee_sw
-            env.u.leftLeg.motorPd.dTarget[3] = dq_knee_sw
 
             # Stance legs
             env.u.rightLeg.motorPd.pGain[0] = 0.
@@ -301,31 +287,17 @@ class CassieLowStepProcessor:
             env.u.rightLeg.motorPd.pGain[2] *= 1 - env.s_R
             env.u.rightLeg.motorPd.dGain[2] *= 1 - env.s_R
             env.u.rightLeg.motorPd.pTarget[2] = qpos[7]
+            env.u.rightLeg.motorPd.dTarget[2] = 0.
             env.u.rightLeg.motorPd.torque[2] = env.s_R * env.u_st_hpitch
 
             env.u.rightLeg.motorPd.pTarget[3] = env.ref_traj_st_leg[1]
-            # Setting the dq_thigh_st to zero and propagating back the results to dq_knee_st
-            LA, LL = env.trajectory_utils.forward_kinematics_p(qpos[7], env.ref_traj_st_leg[1])
-            dLA, dLL = env.trajectory_utils.forward_kinematics_v(qpos[7], env.ref_traj_st_leg[1],
-                                                                 qvel[7], env.ref_traj_st_leg[3])
-            dq_thigh_st, dq_knee_st = env.trajectory_utils.inverse_kinematics_v(LA, LL, 0., dLL)
-            env.u.rightLeg.motorPd.dTarget[2] = dq_thigh_st
-            env.u.rightLeg.motorPd.dTarget[3] = dq_knee_st
-
-
-            # torque compensation
-            env.u.rightLeg.motorPd.torque[0] += env.st_abduction_comp
-            env.u.leftLeg.motorPd.torque[0] += env.sw_abduction_comp
-            env.u.rightLeg.motorPd.torque[2] += env.st_thigh_comp
-            env.u.leftLeg.motorPd.torque[2] += env.sw_thigh_comp
-            env.u.rightLeg.motorPd.torque[3] += env.st_knee_comp
-            env.u.leftLeg.motorPd.torque[3] += env.sw_knee_comp
+            env.u.rightLeg.motorPd.dTarget[3] = env.ref_traj_st_leg[3]
 
         else:
             env.u.rightLeg.motorPd.torque[4] = env.gamma_sw_foot
 
             # Swing legs
-            for i in range(2):
+            for i in range(4):
                 env.u.rightLeg.motorPd.pTarget[i] = env.ref_traj_sw_leg[i]
                 env.u.rightLeg.motorPd.dTarget[i] = env.ref_traj_sw_leg[i + 4]
 
@@ -333,16 +305,14 @@ class CassieLowStepProcessor:
             env.u.rightLeg.motorPd.dGain[0] *= 1 - env.s_R
             env.u.rightLeg.motorPd.pTarget[0] += env.delta_sw_hroll
             env.u.rightLeg.motorPd.dTarget[0] += env.delta_sw_dhroll
-            env.u.rightLeg.motorPd.torque[0] = env.s_R * env.u_st_hpitch
+            env.u.rightLeg.motorPd.torque[0] = env.s_R * env.u_st_hroll
 
             env.u.rightLeg.motorPd.pGain[2] *= 1 - env.s_R
             env.u.rightLeg.motorPd.dGain[2] *= 1 - env.s_R
-            env.u.rightLeg.motorPd.pTarget[2] = q_thigh_sw
-            env.u.rightLeg.motorPd.dTarget[2] = dq_thigh_sw
-            env.u.rightLeg.motorPd.torque[2] = env.s_R * env.u_st_hroll
+            env.u.rightLeg.motorPd.pTarget[2] = env.delta_sw_hpitch
+            env.u.rightLeg.motorPd.dTarget[2] = env.delta_sw_dhpitch
+            env.u.rightLeg.motorPd.torque[2] = env.s_R * env.u_st_hpitch
 
-            env.u.rightLeg.motorPd.pTarget[3] = q_knee_sw
-            env.u.rightLeg.motorPd.dTarget[3] = dq_knee_sw
 
             # Stance legs
             env.u.leftLeg.motorPd.pGain[0] = 0.
@@ -354,24 +324,12 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.pGain[2] *= 1 - env.s_L
             env.u.leftLeg.motorPd.dGain[2] *= 1 - env.s_L
             env.u.leftLeg.motorPd.pTarget[2] = qpos[2]
+            env.u.leftLeg.motorPd.dTarget[2] = 0
             env.u.leftLeg.motorPd.torque[2] = env.s_L * env.u_st_hpitch
 
             env.u.leftLeg.motorPd.pTarget[3] = env.ref_traj_st_leg[1]
-            # Setting the dq_thigh_st to zero and propagating back the results to dq_knee_st
-            LA, LL = env.trajectory_utils.forward_kinematics_p(qpos[2], env.ref_traj_st_leg[1])
-            dLA, dLL = env.trajectory_utils.forward_kinematics_v(qpos[2], env.ref_traj_st_leg[1],
-                                                                 qvel[2], env.ref_traj_st_leg[3])
-            dq_thigh_st, dq_knee_st = env.trajectory_utils.inverse_kinematics_v(LA, LL, 0., dLL)
-            env.u.leftLeg.motorPd.dTarget[2] = dq_thigh_st
-            env.u.leftLeg.motorPd.dTarget[3] = dq_knee_st
+            env.u.leftLeg.motorPd.dTarget[3] = env.ref_traj_st_leg[3]
 
-            # torque compensation
-            env.u.leftLeg.motorPd.torque[0] += env.st_abduction_comp
-            env.u.rightLeg.motorPd.torque[0] += env.sw_abduction_comp
-            env.u.leftLeg.motorPd.torque[2] += env.st_thigh_comp
-            env.u.rightLeg.motorPd.torque[2] += env.sw_thigh_comp
-            env.u.leftLeg.motorPd.torque[3] += env.st_knee_comp
-            env.u.rightLeg.motorPd.torque[3] += env.sw_knee_comp
 
     def step_simulation_stance(self):
         env = self.env

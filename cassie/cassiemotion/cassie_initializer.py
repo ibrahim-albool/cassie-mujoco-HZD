@@ -68,7 +68,7 @@ class CassieInitializer:
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
-        env.action_space = np.zeros(28)
+        env.action_space = np.zeros(37)
         #env.action_space = np.zeros(29)
 
         dirname = os.path.dirname(__file__)
@@ -114,20 +114,20 @@ class CassieInitializer:
         env.ref_traj_st_leg = np.zeros((4,))
 
         # swing joints limits                    LR         LY       LP      LK        LF      RR       RY       RP       RK      RF
-        env.swing_joints_upper_limit = np.array([ 0.3000, 0.0767 , 1.2728 ,-1.0993 , -1.2494, 0.1500, 0.1090 , 1.2728, -1.0993, -1.2494])
-        env.swing_joints_lower_limit = np.array([-0.1500, -0.1090, 0.000  , -2.0967, -2.2794,-0.3000, -0.0767, 0.0   , -2.0967, -2.2794])
+        env.swing_joints_upper_limit = np.array([ 0.3000, 0.0767 , 1.2728 ,-0.609  , -1.2494, 0.1500, 0.1090 , 1.2728, -0.609 , -1.2494])
+        env.swing_joints_lower_limit = np.array([-0.1500, -0.1090, 0.000  , -2.9000, -2.2794,-0.3000, -0.0767, 0.0   , -2.9000, -2.2794])
 
         # swing joints params                LR      LY    LP      LK      LF      RR     RY      RP     RK      RF
-        env.swing_joints_offset = np.array([-0.1500,0.0767,0.00 ,-2.0967 ,-2.2794,0.1500,-0.0767,0.0000, -2.0967 ,-2.2794])
-        env.swing_joints_gain =   np.array([0.4500,-0.1857, 1.2728, 0.9974, 1.03, -0.4500, 0.1857, 1.2728, 0.9974, 1.03])
+        env.swing_joints_offset = np.array([-0.1500,0.0767,0.00 ,-2.9000 ,-2.2794,0.1500,  -0.0767,0.0000, -2.9000 ,-2.2794])
+        env.swing_joints_gain =   np.array([0.4500,-0.1857, 1.2728, 2.291 , 1.03 , -0.4500, 0.1857, 1.2728, 2.291, 1.03])
 
         # stance joints limits                      LR       LY      LP        LK       LF      RR      RY       RP       RK        RF
-        env.stance_joints_upper_limit = np.array([0.3000, 0.0968 , 1.00 , -1.1693, -1.3918, 0.1500, 0.0960 , 1.00 , -1.1693, -1.3918])
-        env.stance_joints_lower_limit = np.array([-0.1500, -0.0960, 0.00, -1.3520, -1.8402,-0.3000, -0.0968, 0.00 , -1.3520, -1.8402])
+        env.stance_joints_upper_limit = np.array([0.3000, 0.0968 , 1.2728 , -0.609 , -1.3918, 0.1500, 0.0960 , 1.2728 , -0.609 , -1.3918])
+        env.stance_joints_lower_limit = np.array([-0.1500, -0.0960, 0.00  , -2.9000, -1.8402,-0.3000, -0.0968, 0.00   , -2.9000, -1.8402])
 
         # stance joints params                 LR      LY      LP      LK      LF       RR       RY     RP      RK      RF
-        env.stance_joints_offset = np.array([-0.1500, 0.0968, 0.0000,-1.3520,-1.8402, 0.1500 ,-0.0968, 0.0000,-1.3520, -1.8402])
-        env.stance_joints_gain =   np.array([0.4500 ,-0.1928, 1.0000, 0.1827, 0.4484, -0.4500, 0.1928, 1.0000,0.1827 , 0.4484])
+        env.stance_joints_offset = np.array([-0.1500, 0.0968, 0.0000,-2.9000,-1.8402, 0.1500 ,-0.0968, 0.0000,-2.9000, -1.8402])
+        env.stance_joints_gain =   np.array([0.4500 ,-0.1928, 1.2728, 2.291 , 0.4484, -0.4500, 0.1928, 1.2728,2.291  , 0.4484])
 
         env.joints_torque_limit = np.array([80, 60, 80, 190, 45])
 
@@ -635,8 +635,8 @@ class CassieInitializer:
         env.task_next = 2
         env.task = 2
         env.task_prev = 2
-        env.time_to_go_walking = 0.8
-        env.standing_switch_time = 0.4
+        env.time_to_go_walking = 0.3
+        env.standing_switch_time = 0.1
 
         env.swing_grf = 0.
         env.stance_grf = 0.

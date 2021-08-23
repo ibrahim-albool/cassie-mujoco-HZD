@@ -18,33 +18,21 @@ class CassieHZD:
 
         # foot placement in frontal plane + add roll angle in outputs
         dqy_b_avg_1 = env.lateral_velocity_weight * env.dqy_b_fil + (1 - env.lateral_velocity_weight) * env.dqy_b_start
-        lateral_ftpl = (Kpy * dqy_b_avg_1 +
-                        Kdy * (dqy_b_avg_1 - env.v_final_avgy) +
-                        env.abduction_direction * env.init_lateral_velocity * np.median([0, 1, env.dqx_b_fil])
-                        ) * min(1.5 * env.s, 1)
+        lateral_ftpl = Kpy * (dqy_b_avg_1 - env.v_y_desired) + Kdy * (dqy_b_avg_1 - env.v_final_avgy)
         p = 1
 
-        env.delta_sw_hroll = p * lateral_ftpl * env.s_slow + env.v_y_desired * env.s_slow - env.phi * env.s_slow
-        env.delta_sw_dhroll = p * lateral_ftpl * env.ds_slow + env.v_y_desired * env.ds_slow \
-                              - env.phi * env.ds_slow - env.sim.qvel()[3] * env.s_slow
+        env.delta_sw_hroll = p * lateral_ftpl * env.s_slow
+        env.delta_sw_dhroll = p * lateral_ftpl * env.ds_slow
 
         env.delta_sw_hroll = np.median([env.swing_joints_lower_limit[sw_abduction] + 0.001, env.delta_sw_hroll,
                                         env.swing_joints_upper_limit[sw_abduction] - 0.001])
 
         # foot placement in saggital plane + add pitch angle in outputs
         env.delta_sw_hpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil)
-                               + env.sagittal_offset + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.s_slow \
-                              + env.theta * env.s_slow
+                                + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.s_slow
         env.delta_sw_dhpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil)
-                                + env.sagittal_offset + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.ds_slow \
-                               + env.theta * env.ds_slow \
-                               + env.sim.qvel()[4] * env.s_slow
+                                + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.ds_slow
 
-        # print(env.delta_sw_hpitch)
-
-        # if not env.robot_is_initializing:
-        #     self.capture_step_controller_states(qvel[0], env.delta_sw_hpitch, integral_x, qvel[1], env.delta_sw_hroll,
-        #                                         integral_y)
 
     def torso_orient_controller(self):
         env = self.env
