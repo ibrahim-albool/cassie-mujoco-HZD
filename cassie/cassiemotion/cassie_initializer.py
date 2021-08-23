@@ -388,7 +388,7 @@ class CassieInitializer:
         env.standing_abduction_offset = 0.04
 
         env.fix_pelvis_translation = True
-        env.fixing_height = 0.950
+        env.fixing_height = 0.920
         #env.fixing_height = 0.981
 
 
