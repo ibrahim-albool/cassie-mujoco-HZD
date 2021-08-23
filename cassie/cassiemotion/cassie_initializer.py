@@ -115,19 +115,20 @@ class CassieInitializer:
 
         # swing joints limits                    LR         LY       LP      LK        LF      RR       RY       RP       RK      RF
         env.swing_joints_upper_limit = np.array([ 0.3000, 0.0767 , 1.2728 ,-0.609  , -1.2494, 0.1500, 0.1090 , 1.2728, -0.609 , -1.2494])
-        env.swing_joints_lower_limit = np.array([-0.1500, -0.1090, 0.000  , -2.9000, -2.2794,-0.3000, -0.0767, 0.0   , -2.9000, -2.2794])
+        env.swing_joints_lower_limit = np.array([-0.1500, -0.1090, 0.2728 , -2.9000, -2.2794,-0.3000, -0.0767, 0.2728, -2.9000, -2.2794])
 
-        # swing joints params                LR      LY    LP      LK      LF      RR     RY      RP     RK      RF
-        env.swing_joints_offset = np.array([-0.1500,0.0767,0.00 ,-2.9000 ,-2.2794,0.1500,  -0.0767,0.0000, -2.9000 ,-2.2794])
-        env.swing_joints_gain =   np.array([0.4500,-0.1857, 1.2728, 2.291 , 1.03 , -0.4500, 0.1857, 1.2728, 2.291, 1.03])
+        # swing joints params                LR      LY    LP      LK      LF          RR     RY      RP     RK      RF
+        env.swing_joints_offset = np.array([-0.1500,0.0767,0.2728,-2.9000 ,-2.2794,0.1500,  -0.0767,0.2728, -2.9000 ,-2.2794])
+        env.swing_joints_gain =   np.array([0.4500,-0.1857, 1.000, 2.291 , 1.03 , -0.4500, 0.1857, 1.0000, 2.291, 1.03])
 
         # stance joints limits                      LR       LY      LP        LK       LF      RR      RY       RP       RK        RF
-        env.stance_joints_upper_limit = np.array([0.3000, 0.0968 , 1.2728 , -0.609 , -1.3918, 0.1500, 0.0960 , 1.2728 , -0.609 , -1.3918])
-        env.stance_joints_lower_limit = np.array([-0.1500, -0.0960, 0.00  , -2.9000, -1.8402,-0.3000, -0.0968, 0.00   , -2.9000, -1.8402])
+        env.stance_joints_upper_limit = np.array([0.3000, 0.0968 , 1.2728 , -1.1693, -1.3918, 0.1500, 0.0960 , 1.2728, -1.1693, -1.3918])
+        env.stance_joints_lower_limit = np.array([-0.1500, -0.0960, 0.2728, -1.3520, -1.8402,-0.3000, -0.0968, 0.2728 , -1.3520, -1.8402])
+
 
         # stance joints params                 LR      LY      LP      LK      LF       RR       RY     RP      RK      RF
-        env.stance_joints_offset = np.array([-0.1500, 0.0968, 0.0000,-2.9000,-1.8402, 0.1500 ,-0.0968, 0.0000,-2.9000, -1.8402])
-        env.stance_joints_gain =   np.array([0.4500 ,-0.1928, 1.2728, 2.291 , 0.4484, -0.4500, 0.1928, 1.2728,2.291  , 0.4484])
+        env.stance_joints_offset = np.array([-0.1500, 0.0968, 0.2728,-1.3520,-1.8402, 0.1500 ,-0.0968, 0.2728,-1.3520, -1.8402])
+        env.stance_joints_gain =   np.array([0.4500 ,-0.1928, 1.0000, 0.1827, 0.4484, -0.4500, 0.1928, 1.0000,0.1827 , 0.4484])
 
         env.joints_torque_limit = np.array([80, 60, 80, 190, 45])
 
@@ -387,6 +388,8 @@ class CassieInitializer:
         env.standing_abduction_offset = 0.04
 
         env.fix_pelvis_translation = True
+        env.fixing_height = 0.950
+        #env.fixing_height = 0.981
 
 
 

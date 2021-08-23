@@ -272,8 +272,8 @@ class CassieLowStepProcessor:
 
             env.u.leftLeg.motorPd.pGain[2] *= 1 - env.s_L
             env.u.leftLeg.motorPd.dGain[2] *= 1 - env.s_L
-            env.u.leftLeg.motorPd.pTarget[2] = env.delta_sw_hpitch
-            env.u.leftLeg.motorPd.dTarget[2] = env.delta_sw_dhpitch
+            env.u.leftLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
+            env.u.leftLeg.motorPd.dTarget[2] += env.delta_sw_dhpitch
             env.u.leftLeg.motorPd.torque[2] = env.s_L * env.u_st_hpitch
 
 
@@ -309,8 +309,8 @@ class CassieLowStepProcessor:
 
             env.u.rightLeg.motorPd.pGain[2] *= 1 - env.s_R
             env.u.rightLeg.motorPd.dGain[2] *= 1 - env.s_R
-            env.u.rightLeg.motorPd.pTarget[2] = env.delta_sw_hpitch
-            env.u.rightLeg.motorPd.dTarget[2] = env.delta_sw_dhpitch
+            env.u.rightLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
+            env.u.rightLeg.motorPd.dTarget[2] += env.delta_sw_dhpitch
             env.u.rightLeg.motorPd.torque[2] = env.s_R * env.u_st_hpitch
 
 

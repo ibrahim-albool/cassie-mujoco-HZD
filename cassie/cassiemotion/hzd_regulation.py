@@ -153,7 +153,7 @@ class CassieHZD:
             cqvel = np.copy(env.sim.qvel())
             cqpos[0] = 0.
             cqpos[1] = 0.
-            cqpos[2] = 0.981
+            cqpos[2] = env.fixing_height
             cqvel[[0, 1, 2]] = 0.
             env.sim.set_qpos(cqpos)
             env.sim.set_qvel(cqvel)
