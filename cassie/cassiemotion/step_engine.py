@@ -94,7 +94,7 @@ class CassieControlEngine:
                not (np.abs(env.phi) < 0.5) or \
                not (np.abs(env.theta) < 0.5) or \
                not (env.steps_counter < 10000) or \
-               not (env.time < 7500) # episode time 30 sec
+               not (env.time < 2500) # episode time 30 sec
 
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
 
