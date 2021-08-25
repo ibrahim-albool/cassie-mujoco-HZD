@@ -151,10 +151,22 @@ class CassieHZD:
         if env.fix_pelvis_translation:
             cqpos = np.copy(env.sim.qpos())
             cqvel = np.copy(env.sim.qvel())
-            cqpos[0] = 0.
-            cqpos[1] = 0.
-            cqpos[2] = env.fixing_height
-            cqvel[[0, 1, 2]] = 0.
+            fixing_x = True
+            fixing_y = True
+            fixing_z = False
+            if env.time < 200:
+                fixing_z = True
+            # if env.time > 750:
+            #     fixing_x=False
+            if fixing_x:
+                cqpos[0] = 0.
+                cqvel[0] = 0.
+            if fixing_y:
+                cqpos[1] = 0.
+                cqvel[1] = 0.
+            if fixing_z:
+                cqpos[2] = env.fixing_height
+                cqvel[2] = 0.
             env.sim.set_qpos(cqpos)
             env.sim.set_qvel(cqvel)
 
