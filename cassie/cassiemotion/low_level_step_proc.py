@@ -26,7 +26,9 @@ class CassieLowStepProcessor:
             # print(env.Kfp)
             # env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
             # env.Kt = np.array([100, 20, -100, -20])
-            env.P = np.array([400., 200., 500., 500., 0.])
+            # env.P = np.array([400., 200., 500., 500., 0.])
+            env.P = np.array([1500, 1000, 1000., 1200., 0])
+            # print(env.D)
             # env.D = np.array([10. , 4.  , 15. , 15. , 0.])
             # env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])
             # env.Kfp[:3] = np.array([-0.93531036, -1.26725531, -0.5520571])
@@ -214,16 +216,28 @@ class CassieLowStepProcessor:
                     env.u.leftLeg.motorPd.pTarget[i] = np.clip(env.u.leftLeg.motorPd.pTarget[i],
                                                                env.swing_joints_lower_limit[i],
                                                                env.swing_joints_upper_limit[i])
+                    if np.abs(env.u.leftLeg.motorPd.pTarget[i] - env.swing_joints_lower_limit[i]) < 0.01 or \
+                            np.abs(env.u.leftLeg.motorPd.pTarget[i] - env.swing_joints_upper_limit[i]) < 0.01:
+                        env.u.leftLeg.motorPd.dTarget[i] = 0.
                     env.u.rightLeg.motorPd.pTarget[i] = np.clip(env.u.rightLeg.motorPd.pTarget[i],
                                                                 env.stance_joints_lower_limit[i + 5],
                                                                 env.stance_joints_upper_limit[i + 5])
+                    if np.abs(env.u.rightLeg.motorPd.pTarget[i] - env.stance_joints_lower_limit[i]) < 0.01 or \
+                            np.abs(env.u.rightLeg.motorPd.pTarget[i] - env.stance_joints_upper_limit[i]) < 0.01:
+                        env.u.rightLeg.motorPd.dTarget[i] = 0.
                 else:
                     env.u.rightLeg.motorPd.pTarget[i] = np.clip(env.u.rightLeg.motorPd.pTarget[i],
                                                                 env.swing_joints_lower_limit[i + 5],
                                                                 env.swing_joints_upper_limit[i + 5])
+                    if np.abs(env.u.rightLeg.motorPd.pTarget[i] - env.swing_joints_lower_limit[i]) < 0.01 or \
+                            np.abs(env.u.rightLeg.motorPd.pTarget[i] - env.swing_joints_upper_limit[i]) < 0.01:
+                        env.u.rightLeg.motorPd.dTarget[i] = 0.
                     env.u.leftLeg.motorPd.pTarget[i] = np.clip(env.u.leftLeg.motorPd.pTarget[i],
                                                                env.stance_joints_lower_limit[i],
                                                                env.stance_joints_upper_limit[i])
+                    if np.abs(env.u.leftLeg.motorPd.pTarget[i] - env.stance_joints_lower_limit[i]) < 0.01 or \
+                            np.abs(env.u.leftLeg.motorPd.pTarget[i] - env.stance_joints_upper_limit[i]) < 0.01:
+                        env.u.leftLeg.motorPd.dTarget[i] = 0.
 
             u_.torque[i] = u.leftLeg.motorPd.torque[i] + u.leftLeg.motorPd.pGain[i] * (
                     u.leftLeg.motorPd.pTarget[i] - qpos[i]) + u.leftLeg.motorPd.dGain[i] * (
@@ -235,7 +249,12 @@ class CassieLowStepProcessor:
 
             u_.torque[i] = np.clip(u_.torque[i], -env.joints_torque_limit[i], env.joints_torque_limit[i])
             u_.torque[i + 5] = np.clip(u_.torque[i + 5], -env.joints_torque_limit[i], env.joints_torque_limit[i])
-
+        # if env.left_leg_swinging:
+        #     print(str(env.u.rightLeg.motorPd.pTarget[3]) + " from clip")
+        #     # print(qpos[8])
+        # else:
+        #     print(str(env.u.leftLeg.motorPd.pTarget[3]) + " from clip")
+        #     # print(qpos[3])
         return u_
 
     def step_simulation_walking(self):

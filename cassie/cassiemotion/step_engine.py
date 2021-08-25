@@ -68,7 +68,7 @@ class CassieControlEngine:
         avg_state /= env.simrate
 
         env.task_prev = env.task
-        if env.task_next == 1 and env.s1 > 1:
+        if env.task_next == 1 and env.s1 > 1 and env.robot_is_initializing:
             env.task = env.task_next
             env.P_feedback_toe_fil = 0
             qpos = np.copy(env.sim.qpos())[env.pos_idx]
@@ -94,7 +94,7 @@ class CassieControlEngine:
                not (np.abs(env.phi) < 0.5) or \
                not (np.abs(env.theta) < 0.5) or \
                not (env.steps_counter < 10000) or \
-               not (env.time < 2500) # episode time 30 sec
+               not (env.time < 1250) # episode time 30 sec
 
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
 
@@ -119,14 +119,15 @@ class CassieControlEngine:
         #
         # if done or (env.counter == 0 and env.prev_counter == env.step_length - 1) or \
         #         (env.counter == env.step_length - 1 and env.prev_counter == env.step_length - 1):
-        #     env.state_plotter.plot_rewards()
-        #     env.state_plotter.plot_robot_hzd_velocity_control()
-        #     env.state_plotter.plot_robot_height()
+        # if done or (env.trajectories_cnt == 87):
+        #     # env.state_plotter.plot_rewards()
+        #     # env.state_plotter.plot_robot_hzd_velocity_control()
+        #     # env.state_plotter.plot_robot_height()
         #     env.state_plotter.plot_trajectories(plot_sw=True,
         #                                          plot_st=True,
         #                                          plot_orient=False,
         #                                          plot_cycles=False,
-        #                                          plot_roll=True, plot_yaw=True,
+        #                                          plot_roll=False, plot_yaw=False,
         #                                          plot_pitch=True, plot_knee=True)
         # env.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True,
         #                                                include_orientation=False)
