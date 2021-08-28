@@ -14,7 +14,7 @@ class TrajectoryUtils:
         env = self.env
         env.s_fast = self.bezier(self.sfast_b, s)[0]
         env.ds_fast = self.dbezier(self.sfast_b, s)[0]
-        env.s_slow = self.dbezier(self.sslow_b, s)[0]
+        env.s_slow = self.bezier(self.sslow_b, s)[0]
         env.ds_slow = self.dbezier(self.sslow_b, s)[0]
 
     def dbezier(self, coeff, s):
