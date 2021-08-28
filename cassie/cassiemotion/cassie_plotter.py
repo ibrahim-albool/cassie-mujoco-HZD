@@ -104,7 +104,7 @@ class CassieStatePlotter:
         ref_traj_pos = env.trajectories_sw_ref[:4]
         ref_traj_vel = env.trajectories_sw_ref[4:]
         leg = 'Right'
-        if not env.left_leg_swinging:
+        if env.left_leg_swinging:
             leg = 'Left'
 
         if plot_roll and plot_sw:
