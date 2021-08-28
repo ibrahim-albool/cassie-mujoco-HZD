@@ -28,10 +28,24 @@ class CassieHZD:
                                         env.swing_joints_upper_limit[sw_abduction] - 0.001])
 
         # foot placement in saggital plane + add pitch angle in outputs
-        env.delta_sw_hpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil)
+        Kpx = 0.02
+        # Kpx = 0.
+        Kdx = 0.42
+        # Kdx = 0.
+        offset_x = 0.05 # - 0.0475
+        if env.steps_counter ==5:
+            offset_x = -0.05
+        if env.steps_counter >5:
+            offset_x = 0.
+        env.delta_sw_hpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil) + offset_x
                                 + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.s_slow
-        env.delta_sw_dhpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil)
+        env.delta_sw_dhpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil) + offset_x
                                 + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.ds_slow
+        # print(str(Kpx) + " Kpx")
+        # print(str(Kdx) + " Kdx")
+        # print(str(env.s) + " s")
+        # print(str(env.s_slow) + " s_slow")
+        # print(env.dqx_b_fil)
 
 
     def torso_orient_controller(self):
@@ -154,13 +168,24 @@ class CassieHZD:
             fixing_x = True
             fixing_y = True
             fixing_z = False
+            release_x_fix = False
             if env.time < 200:
                 fixing_z = True
-            # if env.time > 750:
-            #     fixing_x=False
+            if env.time > 500:
+                fixing_x=False
+                # fixing_y=False
+                # release_x_fix = True
+            x_fix_limit = 0.1
+
             if fixing_x:
-                cqpos[0] = 0.
-                cqvel[0] = 0.
+                if release_x_fix:
+                    if cqpos[0] >= x_fix_limit:
+                        cqpos[0] = x_fix_limit
+                    if cqpos[0] <= -x_fix_limit:
+                        cqpos[0] = -x_fix_limit
+                else:
+                    cqpos[0] = 0.
+                    cqvel[0] = 0.
             if fixing_y:
                 cqpos[1] = 0.
                 cqvel[1] = 0.
