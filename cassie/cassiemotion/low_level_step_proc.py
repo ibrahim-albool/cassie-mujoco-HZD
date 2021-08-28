@@ -27,7 +27,7 @@ class CassieLowStepProcessor:
             # env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
             # env.Kt = np.array([100, 20, -100, -20])
             # env.P = np.array([400., 200., 500., 500., 0.])
-            env.P = np.array([1500, 1000, 1000., 1200., 0])
+            env.P = np.array([1500, 1000, 1200., 1600., 0])
             # print(env.D)
             # env.D = np.array([10. , 4.  , 15. , 15. , 0.])
             # env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])
