@@ -231,7 +231,7 @@ class CassieInitializer:
 
         env.v_k_counter = 0.
 
-        env.fil_para_x = 0.01
+        env.fil_para_x = 0.015
         # env.fil_para_x = 0.002
         env.fil_para_y = 0.002
         env.init_lateral_velocity = 0.0

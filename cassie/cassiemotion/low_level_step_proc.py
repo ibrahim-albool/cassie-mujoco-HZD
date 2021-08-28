@@ -210,6 +210,11 @@ class CassieLowStepProcessor:
         qpos = np.copy(env.sim.qpos())[env.pos_idx]
         qvel = np.copy(env.sim.qvel())[env.vel_idx]
 
+        # if env.left_leg_swinging:
+        #     print(str(env.u.leftLeg.motorPd.pTarget[2]) + " before clip L")
+        # else:
+        #     print(str(env.u.rightLeg.motorPd.pTarget[2]) + " before clip R")
+
         for i in range(5):
             if not env.robot_is_initializing:
                 if env.left_leg_swinging:
@@ -250,11 +255,18 @@ class CassieLowStepProcessor:
             u_.torque[i] = np.clip(u_.torque[i], -env.joints_torque_limit[i], env.joints_torque_limit[i])
             u_.torque[i + 5] = np.clip(u_.torque[i + 5], -env.joints_torque_limit[i], env.joints_torque_limit[i])
         # if env.left_leg_swinging:
-        #     print(str(env.u.rightLeg.motorPd.pTarget[3]) + " from clip")
-        #     # print(qpos[8])
+        #     print(str(env.u.leftLeg.motorPd.pTarget[2]) + " from clip L")
+        #     # print(str(env.u.rightLeg.motorPd.pTarget[3]) + " from clip")
+        #     # print("Knee " + str(qpos[8]))
+        #     # print("Pitch " + str(qpos[7]))
+        #     # print("foot " + str(qpos[9]))
         # else:
-        #     print(str(env.u.leftLeg.motorPd.pTarget[3]) + " from clip")
-        #     # print(qpos[3])
+        #     print(str(env.u.rightLeg.motorPd.pTarget[2]) + " from clip R")
+        #     # print(str(env.u.leftLeg.motorPd.pTarget[3]) + " from clip")
+        #     # print("Knee " + str(qpos[3]))
+        #     # print("Pitch " + str(qpos[2]))
+        #     # print("foot " + str(qpos[4]))
+        # print("height " + str(env.sim.qpos()[2]))
         return u_
 
     def step_simulation_walking(self):
@@ -328,7 +340,9 @@ class CassieLowStepProcessor:
 
             env.u.rightLeg.motorPd.pGain[2] *= 1 - env.s_R
             env.u.rightLeg.motorPd.dGain[2] *= 1 - env.s_R
+            # print(str(env.u.rightLeg.motorPd.pTarget[2]) + " before adding hpitch")
             env.u.rightLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
+            # print(str(env.u.rightLeg.motorPd.pTarget[2]) + " after adding hpitch")
             env.u.rightLeg.motorPd.dTarget[2] += env.delta_sw_dhpitch
             env.u.rightLeg.motorPd.torque[2] = env.s_R * env.u_st_hpitch
 
