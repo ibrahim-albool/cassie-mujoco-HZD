@@ -63,6 +63,7 @@ class CassieTrajectory:
         env.left_leg_swinging = not env.left_leg_swinging
         env.s = 0.
         env.trajectories_cnt = 0
+        env.steps_counter += 1
         env.swap_legs = True
         env.end_of_step_impact_is_ready = False
         if not env.left_leg_swinging:
@@ -72,8 +73,18 @@ class CassieTrajectory:
                                               env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.start_traj_st_leg = np.array([env.u.leftLeg.motorPd.pTarget[1],
                                               env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.end_traj_sw_leg = self.left_to_right_transform(qpos[:4], True)
-            env.end_traj_st_leg = self.right_to_left_transform(qpos[5:-1], False)[[1, 3]]
+
+            env.end_traj_sw_leg = self.left_to_right_transform(np.array(
+                [env.u.leftLeg.motorPd.pTarget[0],
+                 env.u.leftLeg.motorPd.pTarget[1],
+                 env.u.leftLeg.motorPd.pTarget[2],
+                 env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1), True)
+            # print(qpos[:4])
+            env.end_traj_st_leg = self.right_to_left_transform(np.array(
+                [qpos[5, 0],
+                 env.u.rightLeg.motorPd.pTarget[1],
+                 qpos[7, 0],
+                 env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1), False)[[1, 3]]
         else:
 
             env.start_traj_sw_leg = np.array([qpos[0, 0],
@@ -82,8 +93,17 @@ class CassieTrajectory:
                                               env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.start_traj_st_leg = np.array([env.u.rightLeg.motorPd.pTarget[1],
                                               env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.end_traj_sw_leg = self.right_to_left_transform(qpos[5:-1], True)
-            env.end_traj_st_leg = self.left_to_right_transform(qpos[:4], False)[[1, 3]]
+            env.end_traj_sw_leg = self.right_to_left_transform(np.array(
+                [env.u.rightLeg.motorPd.pTarget[0],
+                 env.u.rightLeg.motorPd.pTarget[1],
+                 env.u.rightLeg.motorPd.pTarget[2],
+                 env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1), True)
+
+            env.end_traj_st_leg = self.left_to_right_transform(np.array(
+                [qpos[0, 0],
+                 env.u.leftLeg.motorPd.pTarget[1],
+                 qpos[2, 0],
+                 env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1), False)[[1, 3]]
 
     # Generates speed and position trajectories basically for all the motors of the swinging leg except for the ankle's motor.
     # The function also generates the trajectory for the hip motors (roll and pitch) of the stance leg in the reverse direction
@@ -234,6 +254,11 @@ class CassieTrajectory:
         env.dqx_b_fil = env.trajectory_utils.first_order_filter(env.dqx_b_fil, env.dq_b[0], env.fil_para_x)
         env.dqy_b_fil = env.trajectory_utils.first_order_filter(env.dqy_b_fil, env.dq_b[1], env.fil_para_y)
         env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
+
+        # env.x_vel.append(env.dq_b[0])
+        # env.x_vel_fltr.append(env.dqx_b_fil)
+        # print("x vel " + str(env.dq_b[0]) + ", x fil " + str(env.dqx_b_fil))
+        # print(env.time/250.)
 
         # filter the desired velocities
         env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, 0.001)
