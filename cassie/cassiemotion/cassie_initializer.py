@@ -23,16 +23,34 @@ class CassieInitializer:
         env.qpos_init[8] = 0
         env.qpos_init[22] = 0
 
+        # Pitch
+        # 0.4973
+        # env.qpos_init[9] = 0.8
+        # env.qpos_init[23] = 0.8
+        env.qpos_init[9] = 0.64942189260856
+        env.qpos_init[23] = 0.64942189260856
+
         # #Knee
-        # env.qpos_init[14] = -1.335
-        # env.qpos_init[28] = -1.335
+        # env.qpos_init[14] = -1.2
+        # env.qpos_init[28] = -1.2
+        env.qpos_init[14] = - 1.3334320364727252
+        env.qpos_init[28] = - 1.3334320364727252
+
+        #Feet
+        env.qpos_init[20] = - 1.9092037919165366
+        env.qpos_init[34] = - 1.9092037919165366
+
+        #----------------
+        #Knee - 1.3334320364727252
+        #Pitch 0.64942189260856
+        #foot - 1.9092037919165366
+        #height 0.8606280830619402
+        #-------------
 
         # env.qpos_init[2] = 1.005
         # print("pelvis z " + str(env.qpos_init[2]))
 
-        #Feet
-        # env.qpos_init[20] = -1.0
-        # env.qpos_init[34] = -1.0
+
 
         # env.qpos_init = np.array([0.00000000e+00, -2.59340312e-02, 1.02381778e+00, 9.99719679e-01,#3
         #                           -4.99183731e-03, 1.94684230e-02, 1.24493800e-02, -0.0325, #7
@@ -114,23 +132,23 @@ class CassieInitializer:
         env.ref_traj_st_leg = np.zeros((4,))
 
         # swing joints limits                    LR         LY       LP      LK        LF      RR       RY       RP       RK      RF
-        env.swing_joints_upper_limit = np.array([ 0.3000, 0.0767 , 1.2728 ,-0.609  , -1.2494, 0.1500, 0.1090 , 1.2728, -0.609 , -1.2494])
-        env.swing_joints_lower_limit = np.array([-0.1500, -0.1090, 0.2728 , -2.9000, -2.2794,-0.3000, -0.0767, 0.2728, -2.9000, -2.2794])
+        env.swing_joints_upper_limit = np.array([ 0.3000, 0.0767 , 1.4200 ,-1.200  , -1.2494, 0.1500, 0.1090 , 1.4200, -1.200 , -1.2494])
+        env.swing_joints_lower_limit = np.array([-0.1500, -0.1090, 0.0000 , -2.9000, -2.2794,-0.3000, -0.0767, 0.0000, -2.9000, -2.2794])
 
         # swing joints params                LR      LY    LP      LK      LF          RR     RY      RP     RK      RF
-        env.swing_joints_offset = np.array([-0.1500,0.0767,0.2728,-2.9000 ,-2.2794,0.1500,  -0.0767,0.2728, -2.9000 ,-2.2794])
-        env.swing_joints_gain =   np.array([0.4500,-0.1857, 1.000, 2.291 , 1.03 , -0.4500, 0.1857, 1.0000, 2.291, 1.03])
+        env.swing_joints_offset = np.array([-0.1500,0.0767,0.0000,-2.9000 ,-2.2794,0.1500,  -0.0767,0.0000, -2.9000 ,-2.2794])
+        env.swing_joints_gain =   np.array([0.4500,-0.1857, 1.4200, 1.700 , 1.03 , -0.4500, 0.1857, 1.4200, 1.7000, 1.03])
 
         # stance joints limits                      LR       LY      LP        LK       LF      RR      RY       RP       RK        RF
-        env.stance_joints_upper_limit = np.array([0.3000, 0.0968 , 1.2728 , -1.1693, -1.3918, 0.1500, 0.0960 , 1.2728, -1.1693, -1.3918])
-        env.stance_joints_lower_limit = np.array([-0.1500, -0.0960, 0.2728, -1.3520, -1.8402,-0.3000, -0.0968, 0.2728 , -1.3520, -1.8402])
+        env.stance_joints_upper_limit = np.array([0.3000, 0.0968 , 1.2728 , -1.3000, -1.3918, 0.1500, 0.0960 , 1.2728, -1.3000, -1.3918])
+        env.stance_joints_lower_limit = np.array([-0.1500, -0.0960, 0.0000, -1.3400, -1.8402,-0.3000, -0.0968, 0.0000 , -1.3400, -1.8402])
 
 
         # stance joints params                 LR      LY      LP      LK      LF       RR       RY     RP      RK      RF
-        env.stance_joints_offset = np.array([-0.1500, 0.0968, 0.2728,-1.3520,-1.8402, 0.1500 ,-0.0968, 0.2728,-1.3520, -1.8402])
-        env.stance_joints_gain =   np.array([0.4500 ,-0.1928, 1.0000, 0.1827, 0.4484, -0.4500, 0.1928, 1.0000,0.1827 , 0.4484])
+        env.stance_joints_offset = np.array([-0.1500, 0.0968, 0.0000,-1.3400,-1.8402, 0.1500 ,-0.0968, 0.0000,-1.3400, -1.8402])
+        env.stance_joints_gain =   np.array([0.4500 ,-0.1928, 1.2728, 0.0400, 0.4484, -0.4500, 0.1928, 1.2728,0.0400 , 0.4484])
 
-        env.joints_torque_limit = np.array([80, 60, 80, 190, 45])
+        env.joints_torque_limit = np.array([160, 120, 160, 400, 45])
 
         env.init_counter = 0
 
@@ -165,7 +183,7 @@ class CassieInitializer:
         env.hzd_y_fp_lower_thrsh = -0.085
         # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
                                   #-2   #-10    -5        -1.5
-        env.Kfp_gain = np.array([3.0, 3., 3.0, 3.])
+        env.Kfp_gain = np.array([0.5, 0.5, 0.5, 0.5])
         env.Kfp_offset = np.array([0.0, 0., 0.0, 0.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
@@ -213,7 +231,8 @@ class CassieInitializer:
 
         env.v_k_counter = 0.
 
-        env.fil_para_x = 0.002
+        env.fil_para_x = 0.01
+        # env.fil_para_x = 0.002
         env.fil_para_y = 0.002
         env.init_lateral_velocity = 0.0
         env.lateral_velocity_weight = 1.
@@ -388,7 +407,8 @@ class CassieInitializer:
         env.standing_abduction_offset = 0.04
 
         env.fix_pelvis_translation = True
-        env.fixing_height = 0.920
+        env.fixing_height = 0.8606280830619402
+        # env.fixing_height = 0.920
         #env.fixing_height = 0.981
 
 
@@ -638,10 +658,13 @@ class CassieInitializer:
         env.task_next = 2
         env.task = 2
         env.task_prev = 2
-        env.time_to_go_walking = 0.3
-        env.standing_switch_time = 0.1
+        env.time_to_go_walking = 0.05
+        env.standing_switch_time = 0.01
 
         env.swing_grf = 0.
         env.stance_grf = 0.
+
+        env.x_vel = []
+        env.x_vel_fltr = []
 
         return env.control_engine.get_full_state()
