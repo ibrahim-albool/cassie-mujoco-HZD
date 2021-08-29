@@ -28,9 +28,9 @@ class CassieHZD:
                                         env.swing_joints_upper_limit[sw_abduction] - 0.001])
 
         # foot placement in saggital plane + add pitch angle in outputs
-        # Kpx = 0.030
+        Kpx = 0.15
         # Kpx = 0.
-        # Kdx = 0.40
+        Kdx = 0.40
         # Kdx = 0.
         offset_x = 0.05 # - 0.0475
         if env.steps_counter ==5:
