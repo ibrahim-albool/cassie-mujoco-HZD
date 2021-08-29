@@ -183,7 +183,7 @@ class CassieInitializer:
         env.hzd_y_fp_lower_thrsh = -0.085
         # env.Kfp_gain = np.array([20.0, 10.0, 25.0, 10.0])
                                   #-2   #-10    -5        -1.5
-        env.Kfp_gain = np.array([0.20, 0.8, 0.05, 0.5])
+        env.Kfp_gain = np.array([0.08, 0.7, 0.8, 0.07])
         env.Kfp_offset = np.array([0.0, 0., 0.0, 0.0])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
@@ -231,9 +231,9 @@ class CassieInitializer:
 
         env.v_k_counter = 0.
 
-        env.fil_para_x = 0.05
+        env.fil_para_x = 0.04
         # env.fil_para_x = 0.002
-        env.fil_para_y = 0.002
+        env.fil_para_y = 0.04
         env.init_lateral_velocity = 0.0
         env.lateral_velocity_weight = 1.
         env.tg_velocity_x_fil = 0.
@@ -546,8 +546,9 @@ class CassieInitializer:
         env.v_x_desired = 0.
         env.v_y_desired = 0.
         # self.init_desired_spd()
-        # env.v_x_desired = np.random.uniform(0., 0.8)
-        # env.v_x_desired = 0.8
+        # env.v_x_desired = np.random.uniform(-0.5, 1.0)
+        # env.v_x_desired = 0.
+        # print(env.v_x_desired)
 
         # print("Robot state is reset")
         #if the robot is moving to the left, the first step is the left one
@@ -672,5 +673,9 @@ class CassieInitializer:
         env.x_vel = []
         env.x_vel_fltr = []
         env.x_des_fltr = []
+        env.y_vel = []
+        env.y_vel_fltr = []
+        env.y_des_fltr = []
+        env.long_reward_lst = []
 
         return env.control_engine.get_full_state()

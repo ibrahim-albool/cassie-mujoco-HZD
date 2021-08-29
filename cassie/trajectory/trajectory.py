@@ -224,9 +224,12 @@ class CassieTrajectory:
     def left_to_right_transform(self, left, to_swing):
         env = self.env
         right = left.copy().reshape(-1,)
+        # print("left_to_right_transform")
+        # print(str(right) + " left")
         right[:2] = (right[:2] - env.swing_joints_offset[:2]) / env.swing_joints_gain[:2]
         right[:2] = right[:2] * env.swing_joints_gain[5:7] + env.swing_joints_offset[5:7]
         right = self.clip_left_joint_position(right, to_swing)
+        # print(str(right) + " right")
         return right.reshape(-1, 1)
 
     def clip_right_joint_position(self, right, to_swing):
@@ -255,19 +258,22 @@ class CassieTrajectory:
         env.dqy_b_fil = env.trajectory_utils.first_order_filter(env.dqy_b_fil, env.dq_b[1], env.fil_para_y)
         env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
 
-        env.x_vel.append(env.dq_b[0])
-        env.x_vel_fltr.append(env.dqx_b_fil)
-        env.x_des_fltr.append(env.tg_velocity_x_fil)
+        # env.x_vel.append(env.dq_b[0])
+        # env.x_vel_fltr.append(env.dqx_b_fil)
+        # env.x_des_fltr.append(env.tg_velocity_x_fil)
+        # env.y_vel.append(env.dq_b[1])
+        # env.y_vel_fltr.append(env.dqy_b_fil)
+        # env.y_des_fltr.append(env.lateral_move_fil)
         # print("x vel " + str(env.dq_b[0]) + ", x fil " + str(env.dqx_b_fil))
         # print(env.time/250.)
         filter_x_param = 0.01
         # filter the desired velocities
-        if env.time > 2500:
-            env.v_x_desired = 0.2
-            # filter_x_param = 0.1
+        # if env.time > 2500:
+        #     env.v_x_desired = 0.2
+        #     # filter_x_param = 0.1
 
         env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, filter_x_param)
-        env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.001)
+        env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.01)
         # print(env.v_x_desired)
 
         if env.s >= env.step_force_end_time:

@@ -16,6 +16,11 @@ class CassieHZD:
             env.abduction_direction = 1
             sw_abduction = 5
 
+        # Kpy = 0.7
+        # Kpx = 0.
+        # Kdy = 0.05
+        # Kdx = 0.
+
         # foot placement in frontal plane + add roll angle in outputs
         dqy_b_avg_1 = env.lateral_velocity_weight * env.dqy_b_fil + (1 - env.lateral_velocity_weight) * env.dqy_b_start
         lateral_ftpl = Kpy * (dqy_b_avg_1 - env.v_y_desired) + Kdy * (dqy_b_avg_1 - env.v_final_avgy)
@@ -24,13 +29,21 @@ class CassieHZD:
         env.delta_sw_hroll = p * lateral_ftpl * env.s_slow
         env.delta_sw_dhroll = p * lateral_ftpl * env.ds_slow
 
-        env.delta_sw_hroll = np.median([env.swing_joints_lower_limit[sw_abduction] + 0.001, env.delta_sw_hroll,
-                                        env.swing_joints_upper_limit[sw_abduction] - 0.001])
+        # print(env.delta_sw_hroll)
+
+        # env.delta_sw_hroll = np.median([env.swing_joints_lower_limit[sw_abduction] + 0.001, env.delta_sw_hroll,
+        #                                 env.swing_joints_upper_limit[sw_abduction] - 0.001])
+
+        # print(str(Kpy) + " Kpy")
+        # print(str(Kdy) + " Kdy")
 
         # foot placement in saggital plane + add pitch angle in outputs
-        Kpx = 0.15
+        #0.1 --> reward 11917.021640682957,, 10727.90473971598
+        #0.15 --> reward 11985.529511342997,, 11177.563299292515
+
+        # Kpx = 0.05
         # Kpx = 0.
-        Kdx = 0.40
+        # Kdx = 0.6
         # Kdx = 0.
         offset_x = 0.05 # - 0.0475
         if env.steps_counter ==5:
@@ -43,6 +56,8 @@ class CassieHZD:
                                 + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.ds_slow
         # print(str(Kpx) + " Kpx")
         # print(str(Kdx) + " Kdx")
+        # print(str(env.tg_velocity_x_fil) + " tg_velocity_x_fil")
+
         # print(str(env.s) + " s")
         # print(str(env.s_slow) + " s_slow")
         # print(env.dqx_b_fil)
@@ -172,7 +187,11 @@ class CassieHZD:
             if env.time < 200:
                 fixing_z = True
             if env.time > 500:
+            # if env.time > 1000:
                 fixing_x=False
+                fixing_y = False
+                env.v_x_desired = 0.
+                # env.v_x_desired = np.random.uniform(-0.5, 1.0)
                 # fixing_y=False
                 # release_x_fix = True
             x_fix_limit = 0.1

@@ -103,8 +103,14 @@ class CassieControlEngine:
 
         # if done:
         #     import matplotlib.pyplot as plt
-        #     plt.plot(np.arange(len(env.x_vel))/250.,env.x_vel)
-        #     plt.plot(np.arange(len(env.x_vel))/250.,env.x_vel_fltr)
+        #     # plt.plot(np.arange(len(env.x_vel))/250.,env.x_vel)
+        #     # plt.plot(np.arange(len(env.x_vel))/250.,env.x_vel_fltr)
+        #     # plt.plot(np.arange(len(env.x_vel))/250.,env.x_des_fltr)
+        #     plt.plot(np.arange(len(env.y_vel)) / 250., env.y_vel)
+        #     plt.plot(np.arange(len(env.y_vel)) / 250., env.y_vel_fltr)
+        #     plt.plot(np.arange(len(env.y_vel)) / 250., env.y_des_fltr)
+        #     # print(np.sum(env.long_reward_lst))
+        #     # plt.plot(env.long_reward_lst)
         #     # print(len(env.x_vel))
         #     # print(len(env.x_vel_fltr))
         #     plt.show()
@@ -132,11 +138,11 @@ class CassieControlEngine:
         #     # env.state_plotter.plot_robot_hzd_velocity_control()
         #     # env.state_plotter.plot_robot_height()
         #     env.state_plotter.plot_trajectories(plot_sw=True,
-        #                                          plot_st=False,
+        #                                          plot_st=True,
         #                                          plot_orient=False,
         #                                          plot_cycles=False,
-        #                                          plot_roll=False, plot_yaw=False,
-        #                                          plot_pitch=True, plot_knee=False)
+        #                                          plot_roll=True, plot_yaw=False,
+        #                                          plot_pitch=False, plot_knee=False)
         # env.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True,
         #                                                include_orientation=False)
         # env.prev_counter = env.counter
