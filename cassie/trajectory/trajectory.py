@@ -255,14 +255,20 @@ class CassieTrajectory:
         env.dqy_b_fil = env.trajectory_utils.first_order_filter(env.dqy_b_fil, env.dq_b[1], env.fil_para_y)
         env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
 
-        # env.x_vel.append(env.dq_b[0])
-        # env.x_vel_fltr.append(env.dqx_b_fil)
+        env.x_vel.append(env.dq_b[0])
+        env.x_vel_fltr.append(env.dqx_b_fil)
+        env.x_des_fltr.append(env.tg_velocity_x_fil)
         # print("x vel " + str(env.dq_b[0]) + ", x fil " + str(env.dqx_b_fil))
         # print(env.time/250.)
-
+        filter_x_param = 0.001
         # filter the desired velocities
-        env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, 0.001)
+        if env.time > 2500:
+            env.v_x_desired = 0.2
+            filter_x_param = 0.1
+
+        env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, filter_x_param)
         env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.001)
+        # print(env.v_x_desired)
 
         if env.s >= env.step_force_end_time:
             env.v_x_ls = env.dqx_b_fil

@@ -12,10 +12,16 @@ class TrajectoryUtils:
 
     def calc_s_curves(self, s):
         env = self.env
-        env.s_fast = self.bezier(self.sfast_b, s)[0]
-        env.ds_fast = self.dbezier(self.sfast_b, s)[0]
-        env.s_slow = self.bezier(self.sslow_b, s)[0]
-        env.ds_slow = self.dbezier(self.sslow_b, s)[0]
+        if env.override_s_slow_fast:
+            env.s_fast = s
+            env.ds_fast = 1
+            env.s_slow = s
+            env.ds_slow = 1
+        else:
+            env.s_fast = self.bezier(self.sfast_b, s)[0]
+            env.ds_fast = self.dbezier(self.sfast_b, s)[0]
+            env.s_slow = self.bezier(self.sslow_b, s)[0]
+            env.ds_slow = self.dbezier(self.sslow_b, s)[0]
 
     def dbezier(self, coeff, s):
         dcoeff = self.diff_coeff(coeff)
