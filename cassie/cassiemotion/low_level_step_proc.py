@@ -206,7 +206,7 @@ class CassieLowStepProcessor:
             # else:
             #     env.v_x_desired = 0.
             #     env.v_y_desired = np.random.uniform(-0.10, 0.10)
-            env.v_x_desired = 0.0
+            env.v_x_desired = 0.5
             env.v_y_desired = 0.0
             # print("vx_des = " + str(env.v_x_desired))
             # print("vy_des = " + str(env.v_y_desired))
