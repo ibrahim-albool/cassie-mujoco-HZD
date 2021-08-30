@@ -197,14 +197,27 @@ class CassieLowStepProcessor:
 
     def init_desired_spd(self):
         env = self.env
-        # env.v_x_desired = 1.
-        env.v_x_desired = np.random.uniform(0., 0.8)
-        # if np.random.rand() > 0.4:
-        #     env.v_x_desired = np.random.uniform(-0.5, 1.0)
-        #     env.v_y_desired = 0.
-        # else:
-        #     env.v_x_desired = 0.
-        #     env.v_y_desired = np.random.uniform(-0.3, 0.3)
+        if not env.speed_is_initialized:
+            # env.v_x_desired = 1.
+            # env.v_x_desired = np.random.uniform(0., 0.8)
+            # if np.random.rand() > 0.4:
+            #     env.v_x_desired = np.random.uniform(0.0, 0.7)
+            #     env.v_y_desired = 0.
+            # else:
+            #     env.v_x_desired = 0.
+            #     env.v_y_desired = np.random.uniform(-0.10, 0.10)
+            env.v_x_desired = 0.0
+            env.v_y_desired = 0.0
+            # print("vx_des = " + str(env.v_x_desired))
+            # print("vy_des = " + str(env.v_y_desired))
+            # env.v_x_desired = np.random.uniform(-0.5, 1.0)
+            # if np.random.rand() > 0.4:
+            #     env.v_x_desired = np.random.uniform(-0.5, 1.0)
+            #     env.v_y_desired = 0.
+            # else:
+            #     env.v_x_desired = 0.
+            #     env.v_y_desired = np.random.uniform(-0.3, 0.3)
+            env.speed_is_initialized = True
 
     def clip_signals(self, u):
         env = self.env
@@ -314,8 +327,10 @@ class CassieLowStepProcessor:
             env.u.rightLeg.motorPd.pGain[0] = 0.
             env.u.rightLeg.motorPd.dGain[0] = 0.
             env.u.rightLeg.motorPd.torque[0] = env.s_R * env.u_st_hroll
-            env.u.rightLeg.motorPd.pTarget[1] = env.ref_traj_st_leg[0]
-            env.u.rightLeg.motorPd.dTarget[1] = env.ref_traj_st_leg[2]
+            # env.u.rightLeg.motorPd.pTarget[1] = env.ref_traj_st_leg[0]
+            # env.u.rightLeg.motorPd.dTarget[1] = env.ref_traj_st_leg[2]
+            env.u.rightLeg.motorPd.torque[1] = env.u_st_hyaw
+
             # if the leg is off the ground, use the pd and give it the same of its position
             env.u.rightLeg.motorPd.pGain[2] *= 1 - env.s_R
             env.u.rightLeg.motorPd.dGain[2] *= 1 - env.s_R
@@ -353,8 +368,9 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.pGain[0] = 0.
             env.u.leftLeg.motorPd.dGain[0] = 0.
             env.u.leftLeg.motorPd.torque[0] = env.s_L * env.u_st_hroll
-            env.u.leftLeg.motorPd.pTarget[1] = env.ref_traj_st_leg[0]
-            env.u.leftLeg.motorPd.dTarget[1] = env.ref_traj_st_leg[2]
+            # env.u.leftLeg.motorPd.pTarget[1] = env.ref_traj_st_leg[0]
+            # env.u.leftLeg.motorPd.dTarget[1] = env.ref_traj_st_leg[2]
+            env.u.leftLeg.motorPd.torque[1] = env.u_st_hyaw
             # if the leg is off the ground, use the pd and give it the same of its position
             env.u.leftLeg.motorPd.pGain[2] *= 1 - env.s_L
             env.u.leftLeg.motorPd.dGain[2] *= 1 - env.s_L

@@ -61,13 +61,13 @@ class CassieRewardProcessor:
         # env.v_y_k = env.v_y_avg
         # env.v_x_desired = env.vx_ref
         # env.v_y_desired = env.vy_ref
-        forward_diff = np.abs(env.tg_velocity_x_fil - env.dqx_b_fil)
-        if forward_diff < 0.01:
+        forward_diff = np.square(env.tg_velocity_x_fil - env.dqx_b_fil)
+        if forward_diff < 0.001:
             forward_diff = 0
 
         # lateral_diff = 100.0 * np.abs(qvel[1] - env.v_y_desired)
-        lateral_diff = np.abs(env.lateral_move_fil - env.dqy_b_fil)
-        if lateral_diff < 0.01:
+        lateral_diff = np.square(env.lateral_move_fil - env.dqy_b_fil)
+        if lateral_diff < 0.001:
             lateral_diff = 0
 
             # straight_diff = np.abs(qpos[1])

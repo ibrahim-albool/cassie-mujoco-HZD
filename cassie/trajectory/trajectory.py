@@ -258,12 +258,12 @@ class CassieTrajectory:
         env.dqy_b_fil = env.trajectory_utils.first_order_filter(env.dqy_b_fil, env.dq_b[1], env.fil_para_y)
         env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
 
-        # env.x_vel.append(env.dq_b[0])
-        # env.x_vel_fltr.append(env.dqx_b_fil)
-        # env.x_des_fltr.append(env.tg_velocity_x_fil)
-        # env.y_vel.append(env.dq_b[1])
-        # env.y_vel_fltr.append(env.dqy_b_fil)
-        # env.y_des_fltr.append(env.lateral_move_fil)
+        env.x_vel.append(env.dq_b[0])
+        env.x_vel_fltr.append(env.dqx_b_fil)
+        env.x_des_fltr.append(env.tg_velocity_x_fil)
+        env.y_vel.append(env.dq_b[1])
+        env.y_vel_fltr.append(env.dqy_b_fil)
+        env.y_des_fltr.append(env.lateral_move_fil)
         # print("x vel " + str(env.dq_b[0]) + ", x fil " + str(env.dqx_b_fil))
         # print(env.time/250.)
         filter_x_param = 0.01

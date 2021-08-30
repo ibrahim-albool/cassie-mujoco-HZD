@@ -90,7 +90,6 @@ class CassieControlEngine:
         # Early termination
         done = not (height > 0.75 and height < 1.1) or \
                not (foot_distance > 0.05) or \
-               not (np.abs(env.psi) < 0.5) or \
                not (np.abs(env.phi) < 0.5) or \
                not (np.abs(env.theta) < 0.5) or \
                not (env.steps_counter < 10000) or \
@@ -101,19 +100,8 @@ class CassieControlEngine:
         # if done:
         #     env.state_plotter.plot_stance_joints()
 
-        # if done:
-        #     import matplotlib.pyplot as plt
-        #     # plt.plot(np.arange(len(env.x_vel))/250.,env.x_vel)
-        #     # plt.plot(np.arange(len(env.x_vel))/250.,env.x_vel_fltr)
-        #     # plt.plot(np.arange(len(env.x_vel))/250.,env.x_des_fltr)
-        #     plt.plot(np.arange(len(env.y_vel)) / 250., env.y_vel)
-        #     plt.plot(np.arange(len(env.y_vel)) / 250., env.y_vel_fltr)
-        #     plt.plot(np.arange(len(env.y_vel)) / 250., env.y_des_fltr)
-        #     # print(np.sum(env.long_reward_lst))
-        #     # plt.plot(env.long_reward_lst)
-        #     # print(len(env.x_vel))
-        #     # print(len(env.x_vel_fltr))
-        #     plt.show()
+        if done:
+            env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=True)
 
         # if done:
         #     print("done")

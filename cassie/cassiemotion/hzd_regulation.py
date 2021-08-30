@@ -15,10 +15,14 @@ class CassieHZD:
         else:
             env.abduction_direction = 1
             sw_abduction = 5
+        # @ (x,y)=(0,0) Kpy = 0.7 Kdy = 0.05
+        Kpy = 0.38
+        Kdy = 0.035
+        # Kpy = 0.38
+        # Kdy = 0.035
 
-        # Kpy = 0.7
+        # @ (x,y)=(0.2,0)
         # Kpx = 0.
-        # Kdy = 0.05
         # Kdx = 0.
 
         # foot placement in frontal plane + add roll angle in outputs
@@ -41,10 +45,13 @@ class CassieHZD:
         #0.1 --> reward 11917.021640682957,, 10727.90473971598
         #0.15 --> reward 11985.529511342997,, 11177.563299292515
 
+        # @ (x,y)=(0to0.5,0) Kpx = 0.15 Kdx = 0.4
+        # @ (x,y)=(0.7,0) Kpx = 0.12 Kdx = 0.4
+
         # Kpx = 0.05
-        # Kpx = 0.
+        Kpx = 0.08
         # Kdx = 0.6
-        # Kdx = 0.
+        Kdx = 0.47
         offset_x = 0.05 # - 0.0475
         if env.steps_counter ==5:
             offset_x = -0.05
@@ -67,8 +74,11 @@ class CassieHZD:
         env = self.env
         Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
 
+        Kpyaw = 800.
+        Kdyaw = 15.0
         env.u_st_hroll = Kproll * (env.phi - env.phi_desired) + Kdroll * (env.sim.qvel()[3] - env.phi_rate_desired)
         env.u_st_hpitch = Kppitch * (env.theta - env.theta_desired) + Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
+        env.u_st_hyaw = Kpyaw * (env.psi) + Kdyaw * (env.sim.qvel()[5])
 
         foot_theta = 0.
         if env.left_leg_swinging:
@@ -188,10 +198,9 @@ class CassieHZD:
                 fixing_z = True
             if env.time > 500:
             # if env.time > 1000:
-                fixing_x=False
+                fixing_x = False
                 fixing_y = False
-                env.v_x_desired = 0.
-                # env.v_x_desired = np.random.uniform(-0.5, 1.0)
+                env.step_proc.init_desired_spd()
                 # fixing_y=False
                 # release_x_fix = True
             x_fix_limit = 0.1
