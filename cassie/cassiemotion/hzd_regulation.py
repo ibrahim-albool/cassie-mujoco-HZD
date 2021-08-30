@@ -16,8 +16,8 @@ class CassieHZD:
             env.abduction_direction = 1
             sw_abduction = 5
         # @ (x,y)=(0,0) Kpy = 0.7 Kdy = 0.05
-        Kpy = 0.38
-        Kdy = 0.035
+        Kpy = 0.45
+        Kdy = 0.030
         # Kpy = 0.38
         # Kdy = 0.035
 
@@ -49,9 +49,9 @@ class CassieHZD:
         # @ (x,y)=(0.7,0) Kpx = 0.12 Kdx = 0.4
 
         # Kpx = 0.05
-        Kpx = 0.08
+        Kpx = 0.03
         # Kdx = 0.6
-        Kdx = 0.47
+        Kdx = 0.38
         offset_x = 0.05 # - 0.0475
         if env.steps_counter ==5:
             offset_x = -0.05
@@ -74,11 +74,12 @@ class CassieHZD:
         env = self.env
         Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
 
-        Kpyaw = 800.
-        Kdyaw = 15.0
+        Kpyaw = 2500.
+        Kdyaw = 5.0
         env.u_st_hroll = Kproll * (env.phi - env.phi_desired) + Kdroll * (env.sim.qvel()[3] - env.phi_rate_desired)
         env.u_st_hpitch = Kppitch * (env.theta - env.theta_desired) + Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
         env.u_st_hyaw = Kpyaw * (env.psi) + Kdyaw * (env.sim.qvel()[5])
+        env.u_st_hyaw *= env.s_slow
 
         foot_theta = 0.
         if env.left_leg_swinging:
