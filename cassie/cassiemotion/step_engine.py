@@ -26,6 +26,8 @@ class CassieControlEngine:
         # action = np.random.rand(39)
         action = np.clip(action, 0., 1.)
         alphas = action[:24]
+        # alphas = action[:20]
+        # pd_gains = action[20:]
         pd_gains = action[24:]
 
         env.trajectory.process_averages()
@@ -49,20 +51,20 @@ class CassieControlEngine:
         reward = 0
         avg_state = np.zeros_like(env.observation_space)
         for _ in range(env.simrate):
-            env.step_proc.calculate_phi_theta_psi()
-            env.trajectory_utils.calc_s_LR()
+            env.step_proc.calculate_phi_theta_psi() # 1.9 % ----
+            env.trajectory_utils.calc_s_LR()  # 6.5 %  -----------
             if env.robot_is_initializing:
                 env.hzd.stance_stage_controller()
-            env.trajectory.process_instant_trajectories()
-            env.trajectory_utils.calc_FK()
-            env.hzd.foot_placement_controller()
-            env.hzd.torso_orient_controller()
+            env.trajectory.process_instant_trajectories()  # 33%  ------------------------------------------
+            env.trajectory_utils.calc_FK()  # 6 % -----------
+            env.hzd.foot_placement_controller()  # 0.6 %
+            env.hzd.torso_orient_controller()  # 0.6 %
             #env.hzd.torque_compensator()
-            env.step_proc.step_simulation()
-            reward += env.reward_proc.compute_reward()
-            avg_state += self.get_full_state()
+            env.step_proc.step_simulation() # around 35 % of processing time  --------------------------------------------
+            reward += env.reward_proc.compute_reward() # around 10 % of processing time  ------------------
+            avg_state += self.get_full_state() # 3%
             env.internal_loop_counter += 1
-            env.hzd.fix_pelvis_translation()
+            env.hzd.fix_pelvis_translation() # 1%
 
 
         avg_state /= env.simrate
@@ -93,15 +95,67 @@ class CassieControlEngine:
                not (np.abs(env.phi) < 0.5) or \
                not (np.abs(env.theta) < 0.5) or \
                not (env.steps_counter < 10000) or \
-               not (env.time < 5000) # episode time 30 sec
+               not (env.time < 2500) # episode time 30 sec
 
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
 
         # if done:
         #     env.state_plotter.plot_stance_joints()
 
-        if done:
-            env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=True)
+
+        # Kpx, Kdx, _, _ = env.Kfp
+        # beta, omega, lambda_, Ks = env.smo
+        # if not env.robot_is_initializing:
+        #     if not hasattr(env, 'min_max_kpx'):
+        #         env.min_max_kpx = [Kpx, Kpx]
+        #         env.min_max_kdx = [Kdx, Kdx]
+        #         env.min_max_beta = [beta, beta]
+        #         env.min_max_omega = [omega, omega]
+        #         env.min_max_lambda_ = [lambda_, lambda_]
+        #         env.min_max_Ks = [Ks, Ks]
+        #     else:
+        #         if Kpx < env.min_max_kpx[0]:
+        #             env.min_max_kpx[0] = Kpx
+        #         if Kpx > env.min_max_kpx[1]:
+        #             env.min_max_kpx[1] = Kpx
+        #
+        #         if Kdx < env.min_max_kdx[0]:
+        #             env.min_max_kdx[0] = Kdx
+        #         if Kdx > env.min_max_kdx[1]:
+        #             env.min_max_kdx[1] = Kdx
+        #
+        #         if beta < env.min_max_beta[0]:
+        #             env.min_max_beta[0] = beta
+        #         if beta > env.min_max_beta[1]:
+        #             env.min_max_beta[1] = beta
+        #
+        #         if omega < env.min_max_omega[0]:
+        #             env.min_max_omega[0] = omega
+        #         if omega > env.min_max_omega[1]:
+        #             env.min_max_omega[1] = omega
+        #
+        #         if lambda_ < env.min_max_lambda_[0]:
+        #             env.min_max_lambda_[0] = lambda_
+        #         if lambda_ > env.min_max_lambda_[1]:
+        #             env.min_max_lambda_[1] = lambda_
+        #
+        #         if Ks < env.min_max_Ks[0]:
+        #             env.min_max_Ks[0] = Ks
+        #         if Ks > env.min_max_Ks[1]:
+        #             env.min_max_Ks[1] = Ks
+
+        # if done:
+        #     # import matplotlib.pyplot as plt
+        #     # plt.plot(np.arange(len(env.long_list)) / 2000., env.long_list)
+        #     # plt.show()
+        #
+        #     # print("min_max_kpx " + str(env.min_max_kpx))
+        #     # print("min_max_kdx " + str(env.min_max_kdx))
+        #     # print("min_max_beta " + str(env.min_max_beta))
+        #     # print("min_max_omega " + str(env.min_max_omega))
+        #     # print("min_max_lambda_ " + str(env.min_max_lambda_))
+        #     # print("min_max_Ks " + str(env.min_max_Ks))
+        #     env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=False)
 
         # if done:
         #     print("done")
