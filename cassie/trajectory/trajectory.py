@@ -68,7 +68,7 @@ class CassieTrajectory:
         env.end_of_step_impact_is_ready = False
         if not env.left_leg_swinging:
             env.start_traj_sw_leg = np.array([qpos[5, 0],
-                                              env.u.rightLeg.motorPd.pTarget[1],
+                                              qpos[6, 0],
                                               qpos[7, 0],
                                               env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.start_traj_st_leg = np.array([env.u.leftLeg.motorPd.pTarget[1],
@@ -88,7 +88,7 @@ class CassieTrajectory:
         else:
 
             env.start_traj_sw_leg = np.array([qpos[0, 0],
-                                              env.u.leftLeg.motorPd.pTarget[1],
+                                              qpos[1, 0],
                                               qpos[2, 0],
                                               env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
             env.start_traj_st_leg = np.array([env.u.rightLeg.motorPd.pTarget[1],
@@ -117,6 +117,7 @@ class CassieTrajectory:
 
         # process alphas : ----------------------------
         alphas = alphas.reshape(6, -1)
+        # alphas = alphas.reshape(5, -1)
         # alphas 6x4
         # first four rows are for position sw
         # 1) Roll (different configuration)
@@ -129,6 +130,9 @@ class CassieTrajectory:
 
         alphas_sw = np.concatenate((env.start_traj_sw_leg, alphas[:4], env.end_traj_sw_leg), axis=1)
         alphas_st = np.concatenate((env.start_traj_st_leg, alphas[4:], env.end_traj_st_leg), axis=1)
+        # alphas_st = np.concatenate(
+        #     (env.start_traj_st_leg, np.concatenate((np.zeros((1, 4)), alphas[4:]), axis=0), env.end_traj_st_leg),
+        #     axis=1)
 
         self.fill_in_alphas_sw(alphas_sw[:, 1:-1])
         self.fill_in_alphas_st(alphas_st[:, 1:-1])
@@ -258,12 +262,12 @@ class CassieTrajectory:
         env.dqy_b_fil = env.trajectory_utils.first_order_filter(env.dqy_b_fil, env.dq_b[1], env.fil_para_y)
         env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
 
-        env.x_vel.append(env.dq_b[0])
-        env.x_vel_fltr.append(env.dqx_b_fil)
-        env.x_des_fltr.append(env.tg_velocity_x_fil)
-        env.y_vel.append(env.dq_b[1])
-        env.y_vel_fltr.append(env.dqy_b_fil)
-        env.y_des_fltr.append(env.lateral_move_fil)
+        # env.x_vel.append(env.dq_b[0])
+        # env.x_vel_fltr.append(env.dqx_b_fil)
+        # env.x_des_fltr.append(env.tg_velocity_x_fil)
+        # env.y_vel.append(env.dq_b[1])
+        # env.y_vel_fltr.append(env.dqy_b_fil)
+        # env.y_des_fltr.append(env.lateral_move_fil)
         # print("x vel " + str(env.dq_b[0]) + ", x fil " + str(env.dqx_b_fil))
         # print(env.time/250.)
         filter_x_param = 0.01
