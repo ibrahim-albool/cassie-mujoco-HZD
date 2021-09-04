@@ -16,6 +16,9 @@ def create_layers(layer_fn, input_dim, layer_sizes):
   ret += [layer_fn(input_dim, layer_sizes[0])]
   for i in range(len(layer_sizes)-1):
     ret += [layer_fn(layer_sizes[i], layer_sizes[i+1])]
+  for r in ret:
+    # nn.init.orthogonal_(r.weight, nn.init.calculate_gain("relu"))
+    nn.init.xavier_normal_(r.weight, nn.init.calculate_gain("relu"))
   return ret
 
 class Net(nn.Module):
