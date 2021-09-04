@@ -23,6 +23,8 @@ class CassieLowStepProcessor:
             env.D = pd_gains[:5] * env.D_max
             env.Kt = pd_gains[5:9] * env.Kt_max
             env.Kfp = pd_gains[9:13] * env.Kfp_gain + env.Kfp_offset
+            env.smo = pd_gains[13:17] * env.smox_gain + env.smox_offset
+
             # print(env.Kfp)
             # env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
             # env.Kt = np.array([100, 20, -100, -20])
@@ -185,11 +187,10 @@ class CassieLowStepProcessor:
 
     def step_simulation(self):
         env = self.env
-
-        if env.robot_is_initializing:
-            self.step_simulation_stance()
-        else:
-            self.step_simulation_walking()
+        # if env.robot_is_initializing:
+        #     self.step_simulation_stance()
+        # else:
+        self.step_simulation_walking()
 
         # env.cassie_state = env.sim.step_pd(env.u)
         env.u_ = self.clip_signals(env.u)
@@ -201,12 +202,12 @@ class CassieLowStepProcessor:
             # env.v_x_desired = 1.
             # env.v_x_desired = np.random.uniform(0., 0.8)
             # if np.random.rand() > 0.4:
-            #     env.v_x_desired = np.random.uniform(0.0, 0.7)
-            #     env.v_y_desired = 0.
+            # env.v_x_desired = np.random.uniform(0.0, 0.6)
+            # env.v_y_desired = 0.
             # else:
             #     env.v_x_desired = 0.
             #     env.v_y_desired = np.random.uniform(-0.10, 0.10)
-            env.v_x_desired = 0.5
+            env.v_x_desired = 0.0
             env.v_y_desired = 0.0
             # print("vx_des = " + str(env.v_x_desired))
             # print("vy_des = " + str(env.v_y_desired))

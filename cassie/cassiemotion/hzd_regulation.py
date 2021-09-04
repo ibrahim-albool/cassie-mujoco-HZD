@@ -16,10 +16,15 @@ class CassieHZD:
             env.abduction_direction = 1
             sw_abduction = 5
         # @ (x,y)=(0,0) Kpy = 0.7 Kdy = 0.05
-        Kpy = 0.45
-        Kdy = 0.030
-        # Kpy = 0.38
-        # Kdy = 0.035
+
+        Kpy = 0.70
+
+
+        if env.time > 2000:
+            Kpy = 0.45
+            Kdy = 0.030
+            # Kpy = 0.38
+            # Kdy = 0.035
 
         # @ (x,y)=(0.2,0)
         # Kpx = 0.
@@ -45,22 +50,60 @@ class CassieHZD:
         #0.1 --> reward 11917.021640682957,, 10727.90473971598
         #0.15 --> reward 11985.529511342997,, 11177.563299292515
 
-        # @ (x,y)=(0to0.5,0) Kpx = 0.15 Kdx = 0.4
-        # @ (x,y)=(0.7,0) Kpx = 0.12 Kdx = 0.4
+        # @ x_des=0.00 ==> Kpx = 0.073, Kdx = 0.58
+        # @ x_des=0.10 ==> Kpx = 0.073, Kdx = 0.45
+        # @ x_des=0.20 ==> Kpx = 0.068, Kdx = 0.45
+        # @ x_des=0.35 ==> Kpx = 0.068, Kdx = 0.48
+        # @ x_des=0.50 ==> Kpx = 0.062, Kdx = 0.38
+        # @ x_des=0.65 ==> Kpx = 0.062, Kdx = 0.38
 
-        # Kpx = 0.05
-        Kpx = 0.03
-        # Kdx = 0.6
+        # Kpx = 0.073
+        # Kdx = 0.58
+
+        Kpx = 0.08
         Kdx = 0.38
-        offset_x = 0.05 # - 0.0475
-        if env.steps_counter ==5:
-            offset_x = -0.05
-        if env.steps_counter >5:
-            offset_x = 0.
+
+        if env.time > 1250:
+            env.v_x_desired = 0.0
+            # env.v_x_desired = np.random.uniform(0.0, 0.6)
+            # Kpx = 0.047
+            # Kdx = 0.30
+
+        offset_x = 0.0
+        # offset_x = 0.05 # - 0.0475
+        # if env.steps_counter ==5:
+        #     offset_x = -0.05
+        # if env.steps_counter >5:
+        #     offset_x = 0.
         env.delta_sw_hpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil) + offset_x
                                 + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.s_slow
         env.delta_sw_dhpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil) + offset_x
                                 + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.ds_slow
+
+        # Kpx = 0.005
+        # Kdx = 0.10
+
+        # Kpx = 0.005
+        # Kdx = 0.10
+
+        if env.time <= 1250:
+            Kpx = 0.0046576789021492
+            Kdx = 0.16376561522483826
+
+        # print("Kpx,Kdx,beta,omega,lambda,Ks= " + str([Kpx, Kdx]) + str([env.long_beta, env.long_omega, env.long_lambda, env.long_Ks]))
+
+
+        # u_sw = - self.sosmc_x(env.tg_velocity_x_fil - env.dqx_b_fil, env.v_x_ls - env.dqx_b_fil, Kpx, Kdx)
+        # diff = env.v_x_ls - env.dqx_b_fil
+        # env.diff_fltr = env.trajectory_utils.first_order_filter(env.diff_fltr, diff, 0.01)
+        # u_eq = - self.eqcontr_x(env.tg_velocity_x_fil + env.dqx_b_fil * env.A, (env.diff_fltr - env.e_dot_prev)*2000, Kpx, Kdx)
+        # e_eq = 0.
+        # env.delta_sw_hpitch = (offset_x + u_sw ) * env.s_slow
+        # env.delta_sw_dhpitch = (offset_x + u_sw ) * env.ds_slow
+        # env.e_dot_prev = env.diff_fltr
+
+        # print(env.delta_sw_hpitch)
+
         # print(str(Kpx) + " Kpx")
         # print(str(Kdx) + " Kdx")
         # print(str(env.tg_velocity_x_fil) + " tg_velocity_x_fil")
@@ -191,20 +234,40 @@ class CassieHZD:
         if env.fix_pelvis_translation:
             cqpos = np.copy(env.sim.qpos())
             cqvel = np.copy(env.sim.qvel())
-            fixing_x = True
+            # fixing_x = True
+            # fixing_y = True
+            # fixing_z = False
+            # release_x_fix = False
+            fixing_x = False
             fixing_y = True
             fixing_z = False
             release_x_fix = False
-            if env.time < 200:
-                fixing_z = True
-            if env.time > 500:
-            # if env.time > 1000:
-                fixing_x = False
-                fixing_y = False
-                env.step_proc.init_desired_spd()
-                # fixing_y=False
-                # release_x_fix = True
+            # if env.time < 200:
+            #     fixing_z = True
+            # if env.time > 500:
+            # # if env.time > 1000:
+            #     fixing_x = False
+            #     # fixing_y = False
+            #     env.step_proc.init_desired_spd()
+            #     # fixing_y=False
+            #     # release_x_fix = True
             x_fix_limit = 0.1
+            # if env.steps_counter >= 14:
+            #     env.s = 0.
+            #     # cqpos[2] = 0.8796273795145136
+            #     # cqvel[2] = 0.
+            #     if env.time == 2000:
+            #         print(cqpos)
+            #         print(cqvel)
+            #     # cqpos[3:7] = np.array([9.99812916e-01, 1.13281423e-02, 1.56751017e-02, -3.11622364e-04])
+            #     cqvel[5] = np.array([0.])
+            #
+            #
+            #     # while True:
+            #     #     pass
+            #     cqvel[0] = 0.
+            #     # fixing_x = True
+            #     # fixing_z = True
 
             if fixing_x:
                 if release_x_fix:
@@ -213,15 +276,47 @@ class CassieHZD:
                     if cqpos[0] <= -x_fix_limit:
                         cqpos[0] = -x_fix_limit
                 else:
-                    cqpos[0] = 0.
+                    # cqpos[0] = 0.
                     cqvel[0] = 0.
             if fixing_y:
-                cqpos[1] = 0.
+                # cqpos[1] = 0.
                 cqvel[1] = 0.
             if fixing_z:
-                cqpos[2] = env.fixing_height
+                # cqpos[2] = env.fixing_height
                 cqvel[2] = 0.
             env.sim.set_qpos(cqpos)
             env.sim.set_qvel(cqvel)
 
+    def sosmc_x(self, e, e_dot, Kp, Kd):
+        env = self.env
+        env.long_beta, env.long_omega, env.long_lambda, env.long_Ks = env.smo
+        if env.time <= 1250:
+            env.long_beta = 1.03334042
+            env.long_omega = 0.860143
+            env.long_lambda = 4.76
+            env.long_Ks = 2.4
 
+        env.long_s_dot = -env.long_s * env.long_beta + Kp * e + Kd * e_dot
+        u_sw = env.long_lambda * env.long_s + env.long_Ks * np.tanh(env.long_s_dot/env.long_omega)
+        env.long_s = self.integrator_x(env.long_s_dot)
+        return u_sw
+
+
+    # def sosmc_x(self, e, e_dot, Kp, Kd):
+    #     env = self.env
+    #     env.smo
+    #     env.long_s_dot = -env.long_s * env.long_beta + Kp * e + Kd * e_dot
+    #     u_sw = env.long_lambda * env.long_s + env.long_Ks * np.tanh(env.long_s_dot/env.long_omega)
+    #     env.long_s = self.integrator_x(env.long_s_dot)
+    #     return u_sw
+
+    # def eqcontr_x(self, e_, e_dot_dot, Kp, Kd):
+    #     env = self.env
+    #     return (-env.long_s * env.long_beta + Kp * e_ + Kd * e_dot_dot) / env.C / Kp
+
+
+    def integrator_x(self, inp):
+        env = self.env
+        env.integrator_long_y_prev = env.integrator_long_y_prev + 5e-4 * env.integrator_long_u_prev
+        env.integrator_long_u_prev = inp
+        return env.integrator_long_y_prev
