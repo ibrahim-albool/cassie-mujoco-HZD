@@ -62,7 +62,7 @@ class CassieRewardProcessor:
         # env.v_x_desired = env.vx_ref
         # env.v_y_desired = env.vy_ref
         forward_diff = np.square(env.tg_velocity_x_fil - env.dqx_b_fil)
-        if forward_diff < 0.001:
+        if forward_diff < 0.0005:
             forward_diff = 0
 
         # lateral_diff = 100.0 * np.abs(qvel[1] - env.v_y_desired)
@@ -119,19 +119,25 @@ class CassieRewardProcessor:
         exp_weights = np.array([0.00002,  # u_punishment
                                 0.7,  # joint_vel_error
                                 1.0,  # joint_error
-                                2.0,  # forward_diff
+                                10.0,  # forward_diff
                                 10.0])  # lateral_diff
 
         weights = np.array([0.100,  # u_punishment
                             0.150,  # joint_vel_error
                             0.200,  # joint_error
-                            0.300,  # forward_diff
+                            4.000,  # forward_diff
                             0.150,  # lateral_diff
                             0.100,  # COM_reward
                             1.0,  # foot_distance_error
                             1.0])  # pelvis_height_error
 
         reward = np.concatenate((weights[:5] * np.exp(- errors[:5] * exp_weights), weights[5:] * errors[5:]))
+
+        # reward[3] = reward[3] / 0.3 * 5 - 4
+        # reward[3] = -40.0*forward_diff + 2.0
+        if env.time <= 500:
+            reward[3] = 0.
+        # env.long_list.append(reward[3])
 
         if env.record_reward_from_start_of_episode or not env.robot_is_initializing:
             if len(env.reward_list.shape) == 1:
