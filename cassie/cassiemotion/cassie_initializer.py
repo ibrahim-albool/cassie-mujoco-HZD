@@ -50,24 +50,22 @@ class CassieInitializer:
         # env.qpos_init[2] = 1.005
         # print("pelvis z " + str(env.qpos_init[2]))
 
-        env.qpos_init = np.array([1.86499139e-01, -3.19743790e-09, 9.24998678e-01, 9.99997806e-01
-                                     , 1.53897272e-05, 1.70505807e-03, -1.21636573e-03, -4.28015941e-02
-                                     , 1.37060836e-02, 4.94333640e-01, 9.52618240e-01, -1.56527558e-02
-                                     , 2.82201705e-02, -3.02451819e-01, -1.36881377e+00, -4.16509069e-02
-                                     , 1.69620002e+00, -3.26879293e-02, -1.53991801e+00, 1.52149409e+00
-                                     , -1.64777725e+00, 4.27376108e-02, 1.46151867e-04, 5.97446874e-01
-                                     , 9.52787867e-01, 2.39545793e-03, -2.40013741e-02, -3.02677183e-01
-                                     , -1.36911228e+00, -4.09732288e-02, 1.69481853e+00, -3.21991366e-02
-                                     , -1.64346685e+00, 1.62502639e+00, -1.75053889e+00])
-        env.qvel_init = np.array([1.60707234e-04, -6.39487580e-06, -1.66139632e-02, -5.87275730e-05
-                                     , 1.30306155e-03, -1.09709540e-03, -4.90742803e-03, 2.95837884e-04
-                                     , -6.37553471e-03, -5.80582456e-04, 2.99520360e-03, -2.48585901e-02
-                                     , -1.15716525e-02, -1.57898950e-02, 5.32728255e-02, -1.29750359e-02
-                                     , -1.86627642e-02, 1.86602646e-02, -1.80811922e-02, 4.38010310e-03
-                                     , 6.27997049e-05, 4.68125087e-03, -6.36975666e-04, -2.34409820e-03
-                                     , -2.53813968e-02, -1.18141721e-02, -1.60327529e-02, 5.41653252e-02
-                                     , -1.32068416e-02, -3.03939120e-02, 3.03794684e-02, -2.98199490e-02])
-        # env.qvel_init = np.zeros((32,))
+        env.qpos_init = np.array([1.86499139e-01, -3.19743790e-09, 9.24998678e-01, 9.99997806e-01, 1.53897272e-05, 1.70505807e-03, -1.21636573e-03
+         , -4.28015941e-02, 1.37060836e-02, 4.94333640e-01 # Left
+         , 9.52618240e-01, -1.56527558e-02, 2.82201705e-02, -3.02451819e-01
+         , -1.36881377e+00, -4.16509069e-02, 1.69620002e+00, -3.26879293e-02, -1.53991801e+00, 1.52149409e+00, -1.64777725e+00
+
+         , 4.27376108e-02, 1.46151867e-04, 5.97446874e-01
+         , 9.52787867e-01, 2.39545793e-03, -2.40013741e-02, -3.02677183e-01
+         , -1.36911228e+00, -4.09732288e-02, 1.69481853e+00, -3.21991366e-02, -1.64346685e+00, 1.62502639e+00, -1.75053889e+00])
+
+        env.qvel_init = np.zeros((32,))
+        env.qpos_init[14] = - 1.5
+        env.qpos_init[28] = - 1.5
+
+        env.qpos_init[9] = 0.7
+        env.qpos_init[23] = 0.7
+
 
         # env.qpos_init[7] = -0.0325
         # env.qpos_init[21] = 0.0325
@@ -125,7 +123,7 @@ class CassieInitializer:
         env.end_traj_sw_leg = np.zeros((4, 1))
         env.start_traj_st_leg = np.zeros((2, 1))
         env.end_traj_st_leg = np.zeros((2, 1))
-        env.left_leg_swinging = False
+        env.left_leg_swinging = True
 
         # includes positions and velocities of the four joints
         env.ref_traj_sw_leg = np.zeros((8,))
@@ -564,6 +562,7 @@ class CassieInitializer:
         env.speed_is_initialized = False
         # self.init_desired_spd()
         # env.v_x_desired = np.random.uniform(-0.5, 1.0)
+        # env.v_x_desired = np.random.uniform(0., 0.8)
         # env.v_x_desired = 0.
         # print(env.v_x_desired)
 
@@ -575,7 +574,7 @@ class CassieInitializer:
         env.end_traj_sw_leg = np.zeros((4, 1))
         env.start_traj_st_leg = np.zeros((2, 1))
         env.end_traj_st_leg = np.zeros((2, 1))
-        env.left_leg_swinging = False
+        env.left_leg_swinging = True
 
         env.ref_traj_sw_leg = np.zeros((8,))
         env.ref_traj_st_leg = np.zeros((4,))
@@ -681,8 +680,8 @@ class CassieInitializer:
         env.task_next = 2
         env.task = 2
         env.task_prev = 2
-        env.time_to_go_walking = 0.0001
-        env.standing_switch_time = 0.0001
+        env.time_to_go_walking = 0.6
+        env.standing_switch_time = 0.1
 
         env.swing_grf = 0.
         env.stance_grf = 0.
@@ -716,5 +715,6 @@ class CassieInitializer:
         env.smo = np.array([1.1, 0.9, 4.5, 2.5])
 
         env.long_list = []
+        env.dont_release = True
 
         return env.control_engine.get_full_state()

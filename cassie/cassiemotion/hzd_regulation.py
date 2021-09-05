@@ -60,14 +60,18 @@ class CassieHZD:
         # Kpx = 0.073
         # Kdx = 0.58
 
-        Kpx = 0.08
-        Kdx = 0.38
+        # Kpx = 0.08
+        # Kdx = 0.38
 
-        if env.time > 1250:
-            env.v_x_desired = 0.0
-            # env.v_x_desired = np.random.uniform(0.0, 0.6)
-            # Kpx = 0.047
-            # Kdx = 0.30
+        if env.time == 150:
+            a = np.random.uniform(0., 1.0)
+            if a > 0.5:
+                env.v_x_desired = 0.8
+            else:
+                env.v_x_desired = 0.
+        #     # env.v_x_desired = np.random.uniform(0.0, 0.6)
+        #     # Kpx = 0.047
+        #     # Kdx = 0.30
 
         offset_x = 0.0
         # offset_x = 0.05 # - 0.0475
@@ -75,10 +79,12 @@ class CassieHZD:
         #     offset_x = -0.05
         # if env.steps_counter >5:
         #     offset_x = 0.
-        env.delta_sw_hpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil) + offset_x
-                                + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.s_slow
-        env.delta_sw_dhpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil) + offset_x
-                                + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.ds_slow
+        # env.delta_sw_hpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil) + offset_x
+        #                         + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.s_slow
+        # env.delta_sw_dhpitch = (Kpx * (env.dqx_b_fil - env.tg_velocity_x_fil) + offset_x
+        #                         + Kdx * (env.dqx_b_fil - env.v_x_ls)) * env.ds_slow
+
+
 
         # Kpx = 0.005
         # Kdx = 0.10
@@ -86,23 +92,17 @@ class CassieHZD:
         # Kpx = 0.005
         # Kdx = 0.10
 
-        if env.time <= 1250:
-            Kpx = 0.0046576789021492
-            Kdx = 0.16376561522483826
+        # if env.time <= 1250:
+        #     Kpx = 0.0046576789021492
+        #     Kdx = 0.16376561522483826
 
         # print("Kpx,Kdx,beta,omega,lambda,Ks= " + str([Kpx, Kdx]) + str([env.long_beta, env.long_omega, env.long_lambda, env.long_Ks]))
 
 
-        # u_sw = - self.sosmc_x(env.tg_velocity_x_fil - env.dqx_b_fil, env.v_x_ls - env.dqx_b_fil, Kpx, Kdx)
-        # diff = env.v_x_ls - env.dqx_b_fil
-        # env.diff_fltr = env.trajectory_utils.first_order_filter(env.diff_fltr, diff, 0.01)
-        # u_eq = - self.eqcontr_x(env.tg_velocity_x_fil + env.dqx_b_fil * env.A, (env.diff_fltr - env.e_dot_prev)*2000, Kpx, Kdx)
-        # e_eq = 0.
-        # env.delta_sw_hpitch = (offset_x + u_sw ) * env.s_slow
-        # env.delta_sw_dhpitch = (offset_x + u_sw ) * env.ds_slow
-        # env.e_dot_prev = env.diff_fltr
+        u_sw = - self.sosmc_x(env.tg_velocity_x_fil - env.dqx_b_fil, env.v_x_ls - env.dqx_b_fil, Kpx, Kdx)
 
-        # print(env.delta_sw_hpitch)
+        env.delta_sw_hpitch = (offset_x + u_sw) * env.s_slow
+        env.delta_sw_dhpitch = (offset_x + u_sw) * env.ds_slow
 
         # print(str(Kpx) + " Kpx")
         # print(str(Kdx) + " Kdx")
@@ -191,10 +191,10 @@ class CassieHZD:
         right_tune = env.s2 * max(env.s_L, env.s_R) * (env.Kp_lateral_stand * (env.phi - env.roll_des_fil - (-env.lateral_shift)) + env.Kd_lateral_stand * env.sim.qvel()[3])
 
         # Inverse kinematics
-        qthigh_d_L, qknee_d_L = env.trajectory_utils.inverse_kinematics_p(env.pitch_des_fil, min(env.LL_des_fil + left_tune, 0.9))
-        qthigh_d_R, qknee_d_R = env.trajectory_utils.inverse_kinematics_p(env.pitch_des_fil, min(env.LL_des_fil + right_tune, 0.9))
-        dqthigh_d_L, dqknee_d_L = env.trajectory_utils.inverse_kinematics_v(env.pitch_des_fil, min(env.LL_des_fil + left_tune, 0.9), 0, 0)
-        dqthigh_d_R, dqknee_d_R = env.trajectory_utils.inverse_kinematics_v(env.pitch_des_fil, min(env.LL_des_fil + right_tune, 0.9), 0, 0)
+        qthigh_d_L, qknee_d_L = env.trajectory_utils.inverse_kinematics_p(env.pitch_des_fil, min(env.LL_des_fil + left_tune, 0.81))
+        qthigh_d_R, qknee_d_R = env.trajectory_utils.inverse_kinematics_p(env.pitch_des_fil, min(env.LL_des_fil + right_tune, 0.81))
+        dqthigh_d_L, dqknee_d_L = env.trajectory_utils.inverse_kinematics_v(env.pitch_des_fil, min(env.LL_des_fil + left_tune, 0.81), 0, 0)
+        dqthigh_d_R, dqknee_d_R = env.trajectory_utils.inverse_kinematics_v(env.pitch_des_fil, min(env.LL_des_fil + right_tune, 0.81), 0, 0)
         y_thigh = np.array([qpos[2] - qthigh_d_L, qpos[7] - qthigh_d_R])
         dy_thigh = np.array([qvel[2] - dqthigh_d_L, qvel[7] - dqthigh_d_R])
         y_knee = np.array([qpos[3] - qknee_d_L, qpos[8] - qknee_d_R])
@@ -242,6 +242,8 @@ class CassieHZD:
             fixing_y = True
             fixing_z = False
             release_x_fix = False
+            # env.s = 0.
+            # cqvel[5] = 0.
             # if env.time < 200:
             #     fixing_z = True
             # if env.time > 500:
@@ -256,9 +258,9 @@ class CassieHZD:
             #     env.s = 0.
             #     # cqpos[2] = 0.8796273795145136
             #     # cqvel[2] = 0.
-            #     if env.time == 2000:
-            #         print(cqpos)
-            #         print(cqvel)
+            # if env.time == 2000:
+            #     print(cqpos)
+            #     print(cqvel)
             #     # cqpos[3:7] = np.array([9.99812916e-01, 1.13281423e-02, 1.56751017e-02, -3.11622364e-04])
             #     cqvel[5] = np.array([0.])
             #
@@ -290,11 +292,11 @@ class CassieHZD:
     def sosmc_x(self, e, e_dot, Kp, Kd):
         env = self.env
         env.long_beta, env.long_omega, env.long_lambda, env.long_Ks = env.smo
-        if env.time <= 1250:
-            env.long_beta = 1.03334042
-            env.long_omega = 0.860143
-            env.long_lambda = 4.76
-            env.long_Ks = 2.4
+        # if env.time <= 1250:
+        #     env.long_beta = 1.03334042
+        #     env.long_omega = 0.860143
+        #     env.long_lambda = 4.76
+        #     env.long_Ks = 2.4
 
         env.long_s_dot = -env.long_s * env.long_beta + Kp * e + Kd * e_dot
         u_sw = env.long_lambda * env.long_s + env.long_Ks * np.tanh(env.long_s_dot/env.long_omega)

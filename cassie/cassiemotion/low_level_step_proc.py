@@ -187,10 +187,10 @@ class CassieLowStepProcessor:
 
     def step_simulation(self):
         env = self.env
-        # if env.robot_is_initializing:
-        #     self.step_simulation_stance()
-        # else:
-        self.step_simulation_walking()
+        if env.robot_is_initializing:# or env.dont_release:
+            self.step_simulation_stance()
+        else:
+            self.step_simulation_walking()
 
         # env.cassie_state = env.sim.step_pd(env.u)
         env.u_ = self.clip_signals(env.u)
