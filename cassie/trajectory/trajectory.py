@@ -270,13 +270,26 @@ class CassieTrajectory:
         # env.y_des_fltr.append(env.lateral_move_fil)
         # print("x vel " + str(env.dq_b[0]) + ", x fil " + str(env.dqx_b_fil))
         # print(env.time/250.)
-        filter_x_param = 0.01
+        filter_x_param = 0.005
         # filter the desired velocities
         # if env.time > 2500:
         #     env.v_x_desired = 0.2
         #     # filter_x_param = 0.1
 
+        env.tg_velocity_x_fil_prev = env.tg_velocity_x_fil
         env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, filter_x_param)
+
+        tg_velocity_x_fil_dot = (env.tg_velocity_x_fil - env.tg_velocity_x_fil_prev)*2000.
+        tg_velocity_x_fil_dot_dot = (tg_velocity_x_fil_dot - env.tg_velocity_x_fil_dot_prev)
+        env.tg_velocity_x_fil_dot_prev = tg_velocity_x_fil_dot
+
+        if np.abs(tg_velocity_x_fil_dot_dot) > 0.05:
+            env.tg_velocity_x_fil_dot_normalize = tg_velocity_x_fil_dot
+        tg_velocity_x_fil_dot /= env.tg_velocity_x_fil_dot_normalize
+
+        env.tg_velocity_x_is_transient = tg_velocity_x_fil_dot > 0.20
+
+
         env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.01)
         # print(env.v_x_desired)
 

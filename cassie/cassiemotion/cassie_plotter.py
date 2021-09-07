@@ -394,14 +394,60 @@ class CassieStatePlotter:
         x = np.arange(len(env.x_vel)) / 250.
         if longitudinal:
             plt.figure('Longitudinal Torso Velocity')
-            plt.plot(x, env.x_vel)
+            # plt.plot(x, env.x_vel)
             plt.plot(x, env.x_vel_fltr)
             plt.plot(x, env.x_des_fltr)
 
         if lateral:
             plt.figure('Lateral Torso Velocity')
-            plt.plot(x, env.y_vel)
+            # plt.plot(x, env.y_vel)
             plt.plot(x, env.y_vel_fltr)
             plt.plot(x, env.y_des_fltr)
         if lateral or longitudinal:
             plt.show()
+
+    def plot_torso_controller_outputs(self):
+        env = self.env
+        x = np.arange(len(env.x_vel)) / 250.
+        xsw = np.arange(len(env.delta_sw_hpitch_list)) / 2000.
+        plt.figure('Longitudinal Torso Velocity and delta_sw_hpitch')
+        plt.plot(x, env.x_vel)
+        plt.plot(x, env.x_vel_fltr)
+        plt.plot(xsw, env.delta_sw_hpitch_list)
+
+        plt.figure('Longitudinal Torso Velocity and delta_sw_dhpitch')
+        plt.plot(x, env.x_vel)
+        plt.plot(x, env.x_vel_fltr)
+        plt.plot(xsw, env.delta_sw_dhpitch_list)
+        plt.show()
+
+    def plot_long_2_SMC_Vars(self):
+        env = self.env
+        x = np.arange(len(env.x_vel)) / 250.
+        plt.figure('2-SMC Controller internal states')
+        # plt.plot(x, env.x_vel)
+
+        plt.subplot(311)
+        plt.title('S')
+        a, = plt.plot(env.long_e_list, label='e')
+        b, = plt.plot(env.long_s_list, label='s')
+        plt.legend(handles=[a, b])
+        plt.subplot(312)
+        plt.title('S_dot, tanh')
+        a, = plt.plot(env.long_e_dot_list, label='e_dot')
+        b, = plt.plot(env.long_s_dot_list, label='s_dot')
+        c, = plt.plot(env.long_tanh_term_list, label='tanh')
+        plt.legend(handles=[a, b, c])
+        plt.subplot(313)
+        plt.title('des x, vel')
+        a, = plt.plot(x, env.x_des_fltr, label='des x')
+        b, = plt.plot(x, env.x_vel_fltr, label='vel fltrd x')
+        c, = plt.plot(x, env.x_vel, label='vel x')
+        plt.legend(handles=[a, b, c])
+        # plt.subplot(414)
+        # plt.title('hpitch, dhpitch')
+        # a, = plt.plot(env.delta_sw_hpitch_list, label='hpitch')
+        # b, = plt.plot(env.delta_sw_dhpitch_list, label='dhpitch')
+        # plt.legend(handles=[a, b])
+
+        plt.show()

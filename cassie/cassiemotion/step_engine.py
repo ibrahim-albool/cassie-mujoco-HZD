@@ -75,10 +75,19 @@ class CassieControlEngine:
             env.P_feedback_toe_fil = 0
             qpos = np.copy(env.sim.qpos())[env.pos_idx]
             env.u.rightLeg.motorPd.pTarget[3] = qpos[8]
-            env.u.leftLeg.motorPd.pTarget[3] = qpos[3]
+            env.u.leftLeg.motorPd.pTarget[3] = qpos[3] - 0.143
             env.u.rightLeg.motorPd.pTarget[2] = qpos[7]
-            env.u.leftLeg.motorPd.pTarget[2] = qpos[2]
+            env.u.leftLeg.motorPd.pTarget[2] = qpos[2] + 0.09 #+ env.delta_sw_hpitch
             env.robot_is_initializing = False
+
+        if env.time == 275:
+            # a = np.random.uniform(0., 1.0)
+            # if a >= 0.5:
+            # env.v_x_desired = 0.8
+            # else:
+            #     env.v_x_desired = 0.
+            env.v_x_desired = np.random.uniform(-0.3, 1.0)
+            print(env.v_x_desired)
 
 
         height = env.sim.qpos()[2]
@@ -155,7 +164,9 @@ class CassieControlEngine:
         #     # print("min_max_omega " + str(env.min_max_omega))
         #     # print("min_max_lambda_ " + str(env.min_max_lambda_))
         #     # print("min_max_Ks " + str(env.min_max_Ks))
-        #     env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=False)
+        #     # env.state_plotter.plot_torso_controller_outputs()
+        #     env.state_plotter.plot_long_2_SMC_Vars()
+        #     # env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=False)
 
         # if done:
         #     print("done")
@@ -175,16 +186,17 @@ class CassieControlEngine:
         #
         # if done or (env.counter == 0 and env.prev_counter == env.step_length - 1) or \
         #         (env.counter == env.step_length - 1 and env.prev_counter == env.step_length - 1):
-        # if done or (env.trajectories_cnt == 87):
+        # if done or (env.trajectories_cnt == 99):
         #     # env.state_plotter.plot_rewards()
         #     # env.state_plotter.plot_robot_hzd_velocity_control()
         #     # env.state_plotter.plot_robot_height()
+        #
         #     env.state_plotter.plot_trajectories(plot_sw=True,
         #                                          plot_st=True,
         #                                          plot_orient=False,
         #                                          plot_cycles=False,
         #                                          plot_roll=True, plot_yaw=False,
-        #                                          plot_pitch=False, plot_knee=False)
+        #                                          plot_pitch=True, plot_knee=True)
         # env.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True,
         #                                                include_orientation=False)
         # env.prev_counter = env.counter

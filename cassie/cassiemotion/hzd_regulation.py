@@ -60,15 +60,9 @@ class CassieHZD:
         # Kpx = 0.073
         # Kdx = 0.58
 
-        # Kpx = 0.08
+        # Kpx = 0.05
         # Kdx = 0.38
 
-        if env.time == 150:
-            a = np.random.uniform(0., 1.0)
-            if a > 0.5:
-                env.v_x_desired = 0.8
-            else:
-                env.v_x_desired = 0.
         #     # env.v_x_desired = np.random.uniform(0.0, 0.6)
         #     # Kpx = 0.047
         #     # Kdx = 0.30
@@ -89,20 +83,57 @@ class CassieHZD:
         # Kpx = 0.005
         # Kdx = 0.10
 
-        # Kpx = 0.005
-        # Kdx = 0.10
+        # 1.0
+        # if env.time > 500:
+        #     Kpx = 0.038
+        #     Kdx = 0.146
+        # else:
+        #     Kpx = 0.035
+        #     Kdx = 0.180
 
-        # if env.time <= 1250:
-        #     Kpx = 0.0046576789021492
-        #     Kdx = 0.16376561522483826
+        # 0.8
+        # if env.time > 500:
+        #     Kpx = 0.043
+        #     Kdx = 0.13
+        # else:
+        #     Kpx = 0.033
+        #     Kdx = 0.25
+
+        # Working gain for 2-SMO
+        # if env.time > 375:
+        #     Kpx = 0.05
+        #     Kdx = 0.14
+        # else:
+        #     Kpx = 0.05
+        #     Kdx = 0.14
+
+        #0.5
+        # if env.time > 700:
+        #     Kpx = 0.043
+        #     Kdx = 0.13
+        # else:
+        #     Kpx = 0.005
+        #     Kdx = 0.1
+
+        #     # Kpx = 0.0046576789021492
+        #     # Kdx = 0.16376561522483826
 
         # print("Kpx,Kdx,beta,omega,lambda,Ks= " + str([Kpx, Kdx]) + str([env.long_beta, env.long_omega, env.long_lambda, env.long_Ks]))
+        # print("Kpx,Kdx,lambda= " + str([Kpx, Kdx]) + str([env.long_lambda]))
+
 
 
         u_sw = - self.sosmc_x(env.tg_velocity_x_fil - env.dqx_b_fil, env.v_x_ls - env.dqx_b_fil, Kpx, Kdx)
 
         env.delta_sw_hpitch = (offset_x + u_sw) * env.s_slow
         env.delta_sw_dhpitch = (offset_x + u_sw) * env.ds_slow
+
+        # env.delta_sw_hpitch_list.append(tg_velocity_x_fil_dot)
+        # env.delta_sw_dhpitch_list.append(env.tg_velocity_x_is_transient)
+        # env.delta_sw_hpitch = 0.
+        # env.delta_sw_dhpitch = 0.
+        # env.delta_sw_hpitch_list.append(env.delta_sw_hpitch)
+        # env.delta_sw_dhpitch_list.append(env.delta_sw_dhpitch)
 
         # print(str(Kpx) + " Kpx")
         # print(str(Kdx) + " Kdx")
@@ -117,12 +148,16 @@ class CassieHZD:
         env = self.env
         Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
 
+        # Kppitch = -400.
+        # Kdpitch = -10.0
+
         Kpyaw = 2500.
         Kdyaw = 5.0
         env.u_st_hroll = Kproll * (env.phi - env.phi_desired) + Kdroll * (env.sim.qvel()[3] - env.phi_rate_desired)
         env.u_st_hpitch = Kppitch * (env.theta - env.theta_desired) + Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
         env.u_st_hyaw = Kpyaw * (env.psi) + Kdyaw * (env.sim.qvel()[5])
         env.u_st_hyaw *= env.s_slow
+        # print("Kppitch ,Kdpitch " + str(Kppitch) + ', ' + str(Kdpitch))
 
         foot_theta = 0.
         if env.left_leg_swinging:
@@ -200,11 +235,14 @@ class CassieHZD:
         y_knee = np.array([qpos[3] - qknee_d_L, qpos[8] - qknee_d_R])
         dy_knee = np.array([qvel[3] - dqknee_d_L, qvel[8] - dqknee_d_R])
 
+        Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
+
+        # env.u_st_hpitch = Kppitch * (env.theta - env.theta_desired) + Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
 
         # calculate the torque ( except toe).
         env.u_stance[[0, 5]] = - (Kp_abduction_stand * np.array([qpos[0] - env.standing_abduction_offset, qpos[5] - (- env.standing_abduction_offset)]) + Kd_abduction_stand * np.array([qvel[0], qvel[5]]))
         env.u_stance[[1, 6]] = - (Kp_rotation_stand * np.array([qpos[1],qpos[6]]) + Kd_rotation_stand * np.array([qvel[1], qvel[6]]))
-        env.u_stance[[2, 7]] = - (Kp_thigh_stand * y_thigh + Kd_thigh_stand * dy_thigh)
+        env.u_stance[[2, 7]] = - (Kp_thigh_stand * y_thigh + Kd_thigh_stand * dy_thigh) + Kppitch * (env.theta) + Kdpitch * (env.sim.qvel()[4])
         env.u_stance[[3, 8]] = - (Kp_knee_stand * y_knee + Kd_knee_stand * dy_knee)
 
         # Capture to plot the errors in Thigh, Knee, and Abduction
@@ -292,14 +330,23 @@ class CassieHZD:
     def sosmc_x(self, e, e_dot, Kp, Kd):
         env = self.env
         env.long_beta, env.long_omega, env.long_lambda, env.long_Ks = env.smo
-        # if env.time <= 1250:
-        #     env.long_beta = 1.03334042
-        #     env.long_omega = 0.860143
-        #     env.long_lambda = 4.76
-        #     env.long_Ks = 2.4
+        env.long_omega = 0.1
+        env.long_beta = 1.5
+        env.long_Ks = 0.20
 
         env.long_s_dot = -env.long_s * env.long_beta + Kp * e + Kd * e_dot
-        u_sw = env.long_lambda * env.long_s + env.long_Ks * np.tanh(env.long_s_dot/env.long_omega)
+        env.long_tanh_term = env.long_Ks * np.tanh(env.long_s_dot/env.long_omega)
+        u_sw = env.long_lambda * env.long_s + env.long_tanh_term
+
+        # capture the 2-SMC readings
+        # env.long_s_list.append(env.long_s)
+        # env.long_s_dot_list.append(env.long_s_dot)
+        # env.long_tanh_term_list.append(env.long_tanh_term)
+        # env.long_e_list.append(e)
+        # env.long_e_dot_list.append(e_dot)
+
+        # ---------------------------------
+
         env.long_s = self.integrator_x(env.long_s_dot)
         return u_sw
 

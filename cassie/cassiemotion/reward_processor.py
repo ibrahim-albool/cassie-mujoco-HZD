@@ -119,13 +119,13 @@ class CassieRewardProcessor:
         exp_weights = np.array([0.00002,  # u_punishment
                                 0.7,  # joint_vel_error
                                 1.0,  # joint_error
-                                10.0,  # forward_diff
+                                1.6,  # forward_diff
                                 10.0])  # lateral_diff
 
         weights = np.array([0.100,  # u_punishment
                             0.150,  # joint_vel_error
                             0.200,  # joint_error
-                            4.000,  # forward_diff
+                            0.300,  # forward_diff
                             0.150,  # lateral_diff
                             0.100,  # COM_reward
                             1.0,  # foot_distance_error

@@ -97,7 +97,7 @@ class CassieInitializer:
         env.time = 0  # number of time steps in current episode
         # env.phase = 0  # portion of the phase the robot is in
         env.counter = 0  # number of phase cycles completed in episode
-        env.step_length = 88
+        env.step_length = 100
 
         # NOTE: a reference trajectory represents ONE phase cycle
         # env.phaselen = floor(len(env.trajectory) / env.simrate) - 1
@@ -147,7 +147,7 @@ class CassieInitializer:
         env.stance_joints_offset = np.array([-0.1500, 0.0968, 0.0000,-1.3400,-1.8402, 0.1500 ,-0.0968, 0.0000,-1.3400, -1.8402])
         env.stance_joints_gain =   np.array([0.1500 ,-0.1928, 1.2728, 0.0400, 0.4484, -0.1500, 0.1928, 1.2728,0.0400 , 0.4484])
 
-        env.joints_torque_limit = np.array([160, 120, 160, 400, 45])
+        env.joints_torque_limit = np.array([160, 120, 160, 200, 45])
 
         env.init_counter = 0
 
@@ -185,11 +185,17 @@ class CassieInitializer:
         # env.Kfp_offset = np.array([0.05, 0.3, 0.35, 0.0])
 
         # SMO Wider Ranges
-        env.Kfp_gain = np.array([0.01, 0.3, 0.60, 0.07])
-        env.Kfp_offset = np.array([0.00, 0.0, 0.35, 0.0])
+        env.Kfp_gain = np.array([0.09  , 0.14, 0.60, 0.07])
+        env.Kfp_offset = np.array([0.01, 0.08, 0.35, 0.0])
 
-        env.smox_gain = np.array([1.9  , 1.3, 7.5, 5.5])
-        env.smox_offset = np.array([0.1, 0.2, 0.5, 0.1])
+        env.Kfp_gain_2 = np.array([0.09, 0.01, 0.60, 0.07])
+        env.Kfp_offset_2 = np.array([0.01, 0.135, 0.35, 0.0])
+
+        env.smox_gain = np.array([4.0 , 10.00, 8.0, 1.0])
+        env.smox_offset = np.array([0.0 , 0.001, 0.00, 0.00])
+
+        env.smox_gain_2 = np.array([4.0 , 10.00, 3.2, 1.0])
+        env.smox_offset_2 = np.array([0.0 , 0.001, 0.00, 0.00])
 
         #SMO Thinner ranges at zero speed
         # env.Kfp_gain = np.array([0.0054, 0.1645, 0.60, 0.07])
@@ -244,7 +250,7 @@ class CassieInitializer:
 
         env.v_k_counter = 0.
 
-        env.fil_para_x = 0.08
+        env.fil_para_x = 0.2
         # env.fil_para_x = 0.04
 
         env.fil_para_y = 0.04
@@ -417,7 +423,7 @@ class CassieInitializer:
         env.Kp_lateral_stand = 2.
         env.Kd_lateral_stand = 0.025
 
-        env.stand_offset = 0.02
+        env.stand_offset = 0.005
         env.standing_abduction_offset = 0.04
 
         env.fix_pelvis_translation = True
@@ -609,6 +615,10 @@ class CassieInitializer:
         env.dqy_b_fil = 0.
         env.dqz_b_fil = 0.
         env.tg_velocity_x_fil = 0.
+        env.tg_velocity_x_fil_prev = 0.
+        env.tg_velocity_x_fil_dot_prev = 0.
+        env.tg_velocity_x_fil_dot_normalize = 1.0
+        env.tg_velocity_x_is_transient = False
         env.lateral_move_fil = 0.
         env.v_final_avgy = 0.
         env.dqy_b_start = 0.
@@ -680,8 +690,8 @@ class CassieInitializer:
         env.task_next = 2
         env.task = 2
         env.task_prev = 2
-        env.time_to_go_walking = 0.6
-        env.standing_switch_time = 0.1
+        env.time_to_go_walking = 1.1
+        env.standing_switch_time = 0.6
 
         env.swing_grf = 0.
         env.stance_grf = 0.
@@ -708,13 +718,24 @@ class CassieInitializer:
         # env.long_Ks = 2.5
 
         # 0.0
-        env.long_beta =  1.1
-        env.long_omega = 0.9
+        env.long_beta =  1.5
+        env.long_omega = 0.1
         env.long_lambda = 4.5
-        env.long_Ks = 2.5
+        env.long_Ks = 0.2
         env.smo = np.array([1.1, 0.9, 4.5, 2.5])
 
         env.long_list = []
+        env.delta_sw_hpitch_list = []
+        env.delta_sw_dhpitch_list = []
         env.dont_release = True
+
+        # for 2-SMC long debugging and observation
+        env.long_s_list = []
+        env.long_s_dot_list = []
+        env.long_tanh_term_list = []
+        env.long_e_list = []
+        env.long_e_dot_list = []
+        env.delta_sw_hpitch_list = []
+        env.delta_sw_dhpitch_list = []
 
         return env.control_engine.get_full_state()

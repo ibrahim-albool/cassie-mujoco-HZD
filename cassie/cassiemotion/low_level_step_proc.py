@@ -22,14 +22,21 @@ class CassieLowStepProcessor:
         else:
             env.D = pd_gains[:5] * env.D_max
             env.Kt = pd_gains[5:9] * env.Kt_max
-            env.Kfp = pd_gains[9:13] * env.Kfp_gain + env.Kfp_offset
-            env.smo = pd_gains[13:17] * env.smox_gain + env.smox_offset
+            if env.tg_velocity_x_is_transient:
+                env.Kfp = pd_gains[9:13] * env.Kfp_gain + env.Kfp_offset
+                env.smo = pd_gains[13:17] * env.smox_gain + env.smox_offset
+                env.fil_para_x = 0.2
+            else:
+                env.Kfp = pd_gains[9:13] * env.Kfp_gain_2 + env.Kfp_offset_2
+                env.smo = pd_gains[13:17] * env.smox_gain_2 + env.smox_offset_2
+                env.fil_para_x = 0.04
 
+            # env.long_lambda = 7.0
             # print(env.Kfp)
             # env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
             # env.Kt = np.array([100, 20, -100, -20])
             # env.P = np.array([400., 200., 500., 500., 0.])
-            env.P = np.array([1100, 1000, 1000., 1600., 0])
+            env.P = np.array([1100, 1000, 1300., 1600., 0])
             # print(env.D)
             # env.D = np.array([10. , 4.  , 15. , 15. , 0.])
             # env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])
