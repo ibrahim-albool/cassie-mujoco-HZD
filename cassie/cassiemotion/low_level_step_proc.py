@@ -13,15 +13,13 @@ class CassieLowStepProcessor:
     def process_pd_gains(self, pd_gains):
         env = self.env
         # print(pd_gains.shape)
-
+        env.Kt = pd_gains[5:9] * env.Kt_max
+        env.D = pd_gains[:5] * env.D_max
+        env.P = np.array([1600, 1000, 1700., 1600., 0])
         if env.robot_is_initializing:
-            env.Kt = np.array([1500, 25, -1000, -25])
             env.Kfp = np.array([0, 0, 0, 0])
-            env.D = np.array([4., 4., 10., 20., 80.])
             env.P = np.array([400, 200, 200, 500., 600.])
         else:
-            env.D = pd_gains[:5] * env.D_max
-            env.Kt = pd_gains[5:9] * env.Kt_max
             if env.tg_velocity_x_is_transient:
                 env.Kfp = pd_gains[9:13] * env.Kfp_gain + env.Kfp_offset
                 env.smo = pd_gains[13:17] * env.smox_gain + env.smox_offset
@@ -36,7 +34,7 @@ class CassieLowStepProcessor:
             # env.Kfp = np.array([0.1, 0.25, 0.4, 0.35])
             # env.Kt = np.array([100, 20, -100, -20])
             # env.P = np.array([400., 200., 500., 500., 0.])
-            env.P = np.array([1100, 1000, 1300., 1600., 0])
+
             # print(env.D)
             # env.D = np.array([10. , 4.  , 15. , 15. , 0.])
             # env.P = np.array([1381.12396002, 1524.67489243, 1277.8519392, 1611.56505346, 0.])
@@ -214,8 +212,8 @@ class CassieLowStepProcessor:
             # else:
             #     env.v_x_desired = 0.
             #     env.v_y_desired = np.random.uniform(-0.10, 0.10)
-            env.v_x_desired = 0.0
-            env.v_y_desired = 0.0
+            # env.v_x_desired = 0.0
+            # env.v_y_desired = 0.0
             # print("vx_des = " + str(env.v_x_desired))
             # print("vy_des = " + str(env.v_y_desired))
             # env.v_x_desired = np.random.uniform(-0.5, 1.0)

@@ -87,7 +87,21 @@ class CassieControlEngine:
             # else:
             #     env.v_x_desired = 0.
             env.v_x_desired = np.random.uniform(-0.3, 1.0)
-            print(env.v_x_desired)
+            # print(env.v_x_desired)
+
+        # if env.time == 2000:
+        #     print('Applying Forces')
+        #     forces = [-400000000., -400000000., -400000000., -400000000., -400000000., -400000000.]
+        #     # forces[0] = 4000.
+        #     # forces[1] = 4000.
+        #     # forces[0] = 4000.
+        #     # forces[0] = 4000.
+        #     # forces[0] = 4000.
+        #     # forces[0] = 4000.
+        #     env.sim.apply_force(forces)
+        # if env.time == 2250:
+        #     print('Releasing Forces')
+        #     env.sim.clear_forces()
 
 
         height = env.sim.qpos()[2]
@@ -192,7 +206,7 @@ class CassieControlEngine:
         #     # env.state_plotter.plot_robot_height()
         #
         #     env.state_plotter.plot_trajectories(plot_sw=True,
-        #                                          plot_st=True,
+        #                                          plot_st=False,
         #                                          plot_orient=False,
         #                                          plot_cycles=False,
         #                                          plot_roll=True, plot_yaw=False,

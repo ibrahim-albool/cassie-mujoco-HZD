@@ -285,10 +285,10 @@ class CassieHZD:
             # if env.time < 200:
             #     fixing_z = True
             # if env.time > 500:
-            # # if env.time > 1000:
+            # if env.time > 275:
             #     fixing_x = False
             #     # fixing_y = False
-            #     env.step_proc.init_desired_spd()
+            #     # env.step_proc.init_desired_spd()
             #     # fixing_y=False
             #     # release_x_fix = True
             x_fix_limit = 0.1

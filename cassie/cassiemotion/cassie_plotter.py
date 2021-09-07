@@ -394,10 +394,10 @@ class CassieStatePlotter:
         x = np.arange(len(env.x_vel)) / 250.
         if longitudinal:
             plt.figure('Longitudinal Torso Velocity')
-            # plt.plot(x, env.x_vel)
-            plt.plot(x, env.x_vel_fltr)
-            plt.plot(x, env.x_des_fltr)
-
+            a, = plt.plot(x, env.x_des_fltr, label='Desired Velocity')
+            b, = plt.plot(x, env.x_vel_fltr, label='Filtered Velocity')
+            c, = plt.plot(x, env.x_vel, label='Velocity')
+            plt.legend(handles=[a, b, c])
         if lateral:
             plt.figure('Lateral Torso Velocity')
             # plt.plot(x, env.y_vel)

@@ -147,7 +147,8 @@ class CassieInitializer:
         env.stance_joints_offset = np.array([-0.1500, 0.0968, 0.0000,-1.3400,-1.8402, 0.1500 ,-0.0968, 0.0000,-1.3400, -1.8402])
         env.stance_joints_gain =   np.array([0.1500 ,-0.1928, 1.2728, 0.0400, 0.4484, -0.1500, 0.1928, 1.2728,0.0400 , 0.4484])
 
-        env.joints_torque_limit = np.array([160, 120, 160, 200, 45])
+        # env.joints_torque_limit = np.array([160, 120, 160, 200, 45])
+        env.joints_torque_limit = np.array([300, 300, 300, 400, 45])
 
         env.init_counter = 0
 
@@ -194,8 +195,8 @@ class CassieInitializer:
         env.smox_gain = np.array([4.0 , 10.00, 8.0, 1.0])
         env.smox_offset = np.array([0.0 , 0.001, 0.00, 0.00])
 
-        env.smox_gain_2 = np.array([4.0 , 10.00, 3.2, 1.0])
-        env.smox_offset_2 = np.array([0.0 , 0.001, 0.00, 0.00])
+        env.smox_gain_2 = np.array([4.0 , 10.00, 1.2, 1.0])
+        env.smox_offset_2 = np.array([0.0 , 0.001, 2.00, 0.00])
 
         #SMO Thinner ranges at zero speed
         # env.Kfp_gain = np.array([0.0054, 0.1645, 0.60, 0.07])
@@ -481,11 +482,14 @@ class CassieInitializer:
 
         env.ref_traj_st_leg = np.zeros((8,))
 
+        # env.dynamics_randomization = True
         # Randomize dynamics:
         if env.dynamics_randomization:
             damp = env.default_damping
-            weak_factor = 0.5
-            strong_factor = 1.5
+            # weak_factor = 0.5
+            # strong_factor = 1.5
+            weak_factor = 0.3
+            strong_factor = 3.0
             pelvis_damp_range = [[damp[0], damp[0]],
                                  [damp[1], damp[1]],
                                  [damp[2], damp[2]],
@@ -513,8 +517,10 @@ class CassieInitializer:
             damp_range = pelvis_damp_range + side_damp + side_damp
             damp_noise = [np.random.uniform(a, b) for a, b in damp_range]
 
-            hi = 1.3
-            lo = 0.7
+            hi = 1.5
+            lo = 0.5
+            # hi = 1.0
+            # lo = 1.0
             m = env.default_mass
             pelvis_mass_range = [[lo * m[1], hi * m[1]]]  # 1
             hip_mass_range = [[lo * m[2], hi * m[2]],  # 2->4 and 14->16
@@ -547,7 +553,8 @@ class CassieInitializer:
 
             env.sim.set_dof_damping(np.clip(damp_noise, 0, None))
             env.sim.set_body_mass(np.clip(mass_noise, 0, None))
-            env.sim.set_body_ipos(com_noise)
+            # env.sim.set_body_ipos(com_noise)
+            env.sim.set_body_ipos(env.default_ipos)
         else:
             env.sim.set_dof_damping(env.default_damping)
             env.sim.set_body_mass(env.default_mass)
