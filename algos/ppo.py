@@ -442,60 +442,63 @@ class PPO:
                                            tflt("smox_min_2", 0., hyperparams[24]),
                                            tflt("smox_min_3", 0., hyperparams[25])])
         if params_dict["swing_joints"]:
-            hyperparams[30:40] = np.array([
-                tflt("swing_joints_max_0", -0.270, 0.401),
-                tflt("swing_joints_max_1", -0.418, 0.418),
-                tflt("swing_joints_max_2", -0.899, 1.420),
-                tflt("swing_joints_max_3", -2.900, -0.609),
-                -1.2494,
-                tflt("swing_joints_max_5", -0.401, 0.270),
-                tflt("swing_joints_max_6", -0.418, 0.418),
-                tflt("swing_joints_max_7", -0.899, 1.420),
-                tflt("swing_joints_max_8", -2.900, -0.609),
+            hyperparams[30:35] = np.array([
+                tflt("swing_joints_max_roll", -0.270, 0.401),
+                tflt("swing_joints_max_yaw", -0.418, 0.418),
+                tflt("swing_joints_max_pitch", -0.899, 1.420),
+                tflt("swing_joints_max_knee", -2.900, -0.609),
+                -1.2494])
+            hyperparams[40:45] = np.array([
+                tflt("swing_joints_min_roll", -0.270, hyperparams[30]),
+                tflt("swing_joints_min_yaw", -0.418, hyperparams[31]),
+                tflt("swing_joints_min_pitch", -0.899, hyperparams[32]),
+                tflt("swing_joints_min_knee", -2.900, hyperparams[33]),
+                -2.2794])
+            hyperparams[35:40] = np.array([
+                max(-hyperparams[30], -hyperparams[40]),
+                max(-hyperparams[31], -hyperparams[41]),
+                hyperparams[32],
+                hyperparams[33],
                 -1.2494
             ])
-            hyperparams[40:50] = np.array([
-                tflt("swing_joints_min_0", -0.270, hyperparams[30]),
-                tflt("swing_joints_min_1", -0.418, hyperparams[31]),
-                tflt("swing_joints_min_2", -0.899, hyperparams[32]),
-                tflt("swing_joints_min_3", -2.900, hyperparams[33]),
-                -2.2794,
-                tflt("swing_joints_min_5", -0.401, hyperparams[35]),
-                tflt("swing_joints_min_6", -0.418, hyperparams[36]),
-                tflt("swing_joints_min_7", -0.899, hyperparams[37]),
-                tflt("swing_joints_min_8", -2.900, hyperparams[38]),
+            hyperparams[45:50] = np.array([
+                min(-hyperparams[30], -hyperparams[40]),
+                min(-hyperparams[31], -hyperparams[41]),
+                hyperparams[42],
+                hyperparams[43],
                 -2.2794
             ])
-
         if params_dict["stance_joints"]:
-            hyperparams[50:60] = np.array([
+            hyperparams[50:55] = np.array([
                 0.0000,
                 0.0968,
                 1.2728,
-                tflt("stance_joints_max_3", -2.900, -0.609),
-                -1.3918,
+                tflt("stance_joint_max_knee", -2.900, -0.609),
+                -1.3918])
+            hyperparams[55:60] = np.array([
                 0.1500,
                 0.0960,
                 1.2728,
-                tflt("stance_joints_max_8", -2.900, -0.609),
+                hyperparams[53],
                 -1.3918
             ])
-            hyperparams[60:70] = np.array([
+            hyperparams[60:65] = np.array([
                 -0.1500,
                 -0.0960,
                 0.0000,
-                tflt("stance_joints_min_3", -2.900, hyperparams[53]),
-                -1.8402,
+                tflt("stance_joint_min_knee", -2.900, hyperparams[53]),
+                -1.8402])
+            hyperparams[65:70] = np.array([
                 0.0000,
                 -0.0968,
                 0.0000,
-                tflt("stance_joints_min_8", -2.900, hyperparams[58]),
+                hyperparams[63],
                 -1.8402
             ])
         if params_dict["fil_para_x"]:
-            hyperparams[70] = tflt("fil_para_x", 0.001, 0.1, log=True)
+            hyperparams[70] = tflt("fil_para_x", 0.001, 0.1)
         if params_dict["fil_para_y"]:
-            hyperparams[71] = tflt("fil_para_y", 0.001, 0.1, log=True)
+            hyperparams[71] = tflt("fil_para_y", 0.001, 0.1)
 
         return [params_dict, hyperparams]
 
