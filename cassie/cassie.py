@@ -26,6 +26,6 @@ class CassieEnv:
 
     def render(self):
         if self.vis is None:
-            self.vis = CassieVis(self.sim, "./cassie/cassiemujoco/cassie.xml")
+            self.vis = CassieVis(self.sim)
 
         return self.vis.draw(self.sim)
