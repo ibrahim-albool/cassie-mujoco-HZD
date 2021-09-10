@@ -66,6 +66,9 @@ class CassieInitializer:
         env.qpos_init[9] = 0.7
         env.qpos_init[23] = 0.7
 
+        #Roll
+        env.qpos_init[7] = -0.04
+        env.qpos_init[21] = 0.04
 
         # env.qpos_init[7] = -0.0325
         # env.qpos_init[21] = 0.0325
@@ -134,18 +137,11 @@ class CassieInitializer:
         env.swing_joints_upper_limit = np.array([ 0.0000, 0.0767 , 1.4200 ,-1.200  , -1.2494, 0.1500, 0.1090 , 1.4200, -1.200 , -1.2494])
         env.swing_joints_lower_limit = np.array([-0.1500, -0.1090, 0.0000 , -2.9000, -2.2794, 0.0000, -0.0767, 0.0000, -2.9000, -2.2794])
 
-        # swing joints params                LR      LY    LP      LK      LF          RR     RY      RP     RK      RF
-        env.swing_joints_offset = np.array([-0.1500,0.0767,0.0000,-2.9000 ,-2.2794,0.1500,  -0.0767,0.0000, -2.9000 ,-2.2794])
-        env.swing_joints_gain =   np.array([0.1500,-0.1857, 1.4200, 1.700 , 1.03 , -0.1500, 0.1857, 1.4200, 1.7000, 1.03])
-
         # stance joints limits                      LR       LY      LP        LK       LF      RR      RY       RP       RK        RF
         env.stance_joints_upper_limit = np.array([0.0000, 0.0968 , 1.2728 , -1.3000, -1.3918, 0.1500, 0.0960 , 1.2728, -1.3000, -1.3918])
         env.stance_joints_lower_limit = np.array([-0.1500, -0.0960, 0.0000, -1.3400, -1.8402, 0.0000, -0.0968, 0.0000 , -1.3400, -1.8402])
 
 
-        # stance joints params                 LR      LY      LP      LK      LF       RR       RY     RP      RK      RF
-        env.stance_joints_offset = np.array([-0.1500, 0.0968, 0.0000,-1.3400,-1.8402, 0.1500 ,-0.0968, 0.0000,-1.3400, -1.8402])
-        env.stance_joints_gain =   np.array([0.1500 ,-0.1928, 1.2728, 0.0400, 0.4484, -0.1500, 0.1928, 1.2728,0.0400 , 0.4484])
 
         # env.joints_torque_limit = np.array([160, 120, 160, 200, 45])
         env.joints_torque_limit = np.array([300, 300, 300, 400, 45])
@@ -158,21 +154,13 @@ class CassieInitializer:
         # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)
         # env.joint_gain = np.array([0.54, 0.836, 2.319, 2.291, 2.056]).reshape(-1, 1)
 
-        # env.P = np.array([100,  100,  88,  96,  50])
-        env.P = np.array([250, 250, 250, 250, 200])
-        # env.P = np.array([100, 100, 88, 96, 50])
-        # env.D ranges:
-        # Roll : 5 to 25
-        # Yaw : 2 to 25
-        # Pitch : 5 to 30
-        # Knee : 5 to 20
-        # env.D = np.array([20.0, 15.0, 25.0, 12., 5.0])
-        env.D = np.array([15.0, 15.0, 15.0, 15., 5.0])
-        # env.D_max = np.array([25.0, 25.0, 32.0, 25.0, 20.0])
+        env.P_init = np.array([1600, 1000, 1700., 1600., 0])
         env.D_max = np.array([28.0, 25.0, 25.0, 25.0, 25.0])
 
+        env.D = np.array([15.0, 15.0, 15.0, 15., 5.0])
+
         # Kpx:-, Kdx:-/+, Kpy:-, Kdy:-/+
-        env.Kfp = np.array([-0.5, -0.5, -0.5, -0.5])
+        env.Kfp = np.array([0.5, 0.5, 0.5, 0.5])
         env.x_sum_1 = 0
         env.x_err_1 = 0
         env.y_sum_1 = 0
@@ -182,36 +170,16 @@ class CassieInitializer:
         env.hzd_y_fp_upper_thrsh = 0.085
         env.hzd_y_fp_lower_thrsh = -0.085
 
-        # env.Kfp_gain = np.array([0.035, 0.35, 0.60, 0.07])
-        # env.Kfp_offset = np.array([0.05, 0.3, 0.35, 0.0])
-
         # SMO Wider Ranges
-        env.Kfp_gain = np.array([0.09  , 0.14, 0.60, 0.07])
-        env.Kfp_offset = np.array([0.01, 0.08, 0.35, 0.0])
+        env.Kfp_max = np.array([0.10, 0.22, 0.95, 0.07])
+        env.Kfp_min = np.array([0.01, 0.08, 0.35, 0.00])
 
-        env.Kfp_gain_2 = np.array([0.09, 0.01, 0.60, 0.07])
-        env.Kfp_offset_2 = np.array([0.01, 0.135, 0.35, 0.0])
-
-        env.smox_gain = np.array([4.0 , 10.00, 8.0, 1.0])
-        env.smox_offset = np.array([0.0 , 0.001, 0.00, 0.00])
-
-        env.smox_gain_2 = np.array([4.0 , 10.00, 1.2, 1.0])
-        env.smox_offset_2 = np.array([0.0 , 0.001, 2.00, 0.00])
-
-        #SMO Thinner ranges at zero speed
-        # env.Kfp_gain = np.array([0.0054, 0.1645, 0.60, 0.07])
-        # env.Kfp_offset = np.array([0.00, 0.0, 0.35, 0.0])
-        #
-        # env.smox_gain = np.array([0.2972  , 0.3374, 2.2001, 1.3396])
-        # env.smox_offset = np.array([0.9822, 0.6428, 2.8023, 2.5])
+        env.smox_max = np.array([4.00, 9.999, 8.00, 2.00])
+        env.smox_min = np.array([0.00, 0.001, 0.00, 0.00])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
         env.Kt = np.array([0.5, 0.5, -0.5, -0.5])
-        env.Ktt = np.array([800, 800])
-        # env.Kt_max = np.array([5.0, 2.5, -5.0, -2.5])
-        # env.Kt_max = np.array([120.0, 55.0, -120.0, -55.0])
         env.Kt_max = np.array([3000.0, 25.0, -3000.0, -25.0])
-        env.Ktt_max = np.array([3000.0, 3000.0])
 
         env.delta_sw_hpitch = 0.
         env.delta_sw_hroll = 0.
@@ -433,8 +401,7 @@ class CassieInitializer:
         env.override_s_slow_fast = True
         # env.fixing_height = 0.920
         #env.fixing_height = 0.981
-
-
+        self.reset_gains()
 
     def reset(self):
         env = self.env
@@ -736,6 +703,8 @@ class CassieInitializer:
         env.delta_sw_dhpitch_list = []
         env.dont_release = True
 
+        self.reset_gains()
+
         # for 2-SMC long debugging and observation
         env.long_s_list = []
         env.long_s_dot_list = []
@@ -746,3 +715,46 @@ class CassieInitializer:
         env.delta_sw_dhpitch_list = []
 
         return env.control_engine.get_full_state()
+
+    def reset_gains(self):
+        env = self.env
+        env.swing_joints_offset = np.copy(env.swing_joints_lower_limit)
+        env.swing_joints_offset[[1, 5]] = env.swing_joints_upper_limit[[1, 5]]
+        env.swing_joints_gain = np.copy(env.swing_joints_upper_limit - env.swing_joints_lower_limit)
+        env.swing_joints_gain[[1, 5]] *= -1
+
+        env.stance_joints_offset = np.copy(env.stance_joints_lower_limit)
+        env.stance_joints_offset[[1, 5]] = env.stance_joints_upper_limit[[1, 5]]
+        env.stance_joints_gain = np.copy(env.stance_joints_upper_limit - env.stance_joints_lower_limit)
+        env.stance_joints_gain[[1, 5]] *= -1
+
+        env.Kfp_gain = env.Kfp_max - env.Kfp_min
+        env.Kfp_offset = env.Kfp_min
+        env.smox_gain = env.smox_max - env.smox_min
+        env.smox_offset = env.smox_min
+
+    def reset_w_params(self, hyperparams):
+        env = self.env
+        if hyperparams[0]["P_init"]:
+            env.P_init = hyperparams[1][:5]
+        if hyperparams[0]["D_max"]:
+            env.D_max = hyperparams[1][5:10]
+        if hyperparams[0]["Kfp"]:
+            env.Kfp_max = hyperparams[1][10:14]
+            env.Kfp_min = hyperparams[1][14:18]
+        if hyperparams[0]["Kt_max"]:
+            env.Kt_max = hyperparams[1][18:22]
+        if hyperparams[0]["smox"]:
+            env.smox_max = hyperparams[1][22:26]
+            env.smox_min = hyperparams[1][26:30]
+        if hyperparams[0]["swing_joints"]:
+            env.swing_joints_max = hyperparams[1][30:40]
+            env.swing_joints_min = hyperparams[1][40:50]
+        if hyperparams[0]["stance_joints"]:
+            env.stance_joints_max = hyperparams[1][50:60]
+            env.stance_joints_min = hyperparams[1][60:70]
+        if hyperparams[0]["fil_para_x"]:
+            env.fil_para_x = hyperparams[1][70]
+        if hyperparams[0]["fil_para_y"]:
+            env.fil_para_y = hyperparams[1][71]
+        return self.reset()

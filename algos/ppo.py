@@ -16,6 +16,8 @@ from torch.distributions import kl_divergence
 from torch.nn.utils.rnn import pad_sequence
 from copy import deepcopy
 from time import time
+import optuna
+from optuna.trial import TrialState
 
 
 class Buffer:
@@ -145,7 +147,7 @@ class PPO_Worker:
         if input_norm is not None:
             self.actor.state_mean, self.actor.state_mean_diff, self.actor.state_n = input_norm
 
-    def collect_experience(self, max_traj_len, min_steps):
+    def collect_experience(self, max_traj_len, min_steps, hyperparams=None):
         with torch.no_grad():
             start = time()
 
@@ -155,7 +157,10 @@ class PPO_Worker:
             critic = self.critic
 
             while num_steps < min_steps:
-                state = torch.Tensor(self.env.reset())
+                if hyperparams is None:
+                    state = torch.Tensor(self.env.reset())
+                else:
+                    state = torch.Tensor(self.env.reset_w_params(hyperparams))
 
                 done = False
                 value = 0
@@ -289,6 +294,7 @@ class PPO:
         for epoch in range(epochs):
             a_loss = []
             c_loss = []
+            sum_of_returns = []
             for batch in memory.sample(batch_size=batch_size, recurrent=self.recurrent):
                 states, actions, returns, advantages, mask = batch
 
@@ -296,7 +302,7 @@ class PPO:
                 kls += [kl]
                 a_loss += [losses[0]]
                 c_loss += [losses[1]]
-
+                sum_of_returns.append(np.sum(returns.cpu().detach().numpy()))
                 if max(kls) > kl_thresh:
                     done = True
                     print("\t\tbatch had kl of {} (threshold {}), stopping optimization early.".format(max(kls),
@@ -308,13 +314,190 @@ class PPO:
                                                                                                    np.mean(kls),
                                                                                                    np.mean(a_loss),
                                                                                                    np.mean(c_loss)))
-
+            print(np.mean(sum_of_returns))
             if done:
                 break
 
         if verbose:
             print("\t{:3.2f}s to update policy.".format(time() - start))
         return np.mean(kls), np.mean(a_loss), np.mean(c_loss), len(memory)
+
+    def do_iteration_optuna(self, trial, num_steps, max_traj_len, epochs, kl_thresh=0.02, verbose=True, batch_size=64):
+        self.old_actor.load_state_dict(self.actor.state_dict())
+
+        start = time()
+        actor_param_id = ray.put(list(self.actor.parameters()))
+        critic_param_id = ray.put(list(self.critic.parameters()))
+        norm_id = ray.put([self.actor.state_mean, self.actor.state_mean_diff, self.actor.state_n])
+
+        steps = max(num_steps // len(self.workers), max_traj_len)
+
+        for w in self.workers:
+            w.sync_policy.remote(actor_param_id, critic_param_id, input_norm=norm_id)
+
+        if verbose:
+            print("\t{:5.4f}s to copy policy params to workers.".format(time() - start))
+
+        hyperparams = self.prepare_hyperparams(trial)
+
+        start = time()
+        buffers = ray.get([w.collect_experience.remote(max_traj_len, steps, hyperparams) for w in self.workers])
+        memory = self.merge_buffers(buffers)
+
+        total_steps = len(memory)
+        elapsed = time() - start
+        if verbose:
+            print("\t{:3.2f}s to collect {:6n} timesteps | {:3.2}k/s.".format(elapsed, total_steps,
+                                                                              (total_steps / 1000) / elapsed))
+
+        start = time()
+        kls = []
+        done = False
+        for epoch in range(epochs):
+            a_loss = []
+            c_loss = []
+            sum_of_returns = []
+            for batch in memory.sample(batch_size=batch_size, recurrent=self.recurrent):
+                states, actions, returns, advantages, mask = batch
+
+                kl, losses = self.sync_policy(states, actions, returns, advantages, mask)
+                kls += [kl]
+                a_loss += [losses[0]]
+                c_loss += [losses[1]]
+                sum_of_returns.append(np.sum(returns.cpu().detach().numpy()))
+                if max(kls) > kl_thresh:
+                    done = True
+                    print("\t\tbatch had kl of {} (threshold {}), stopping optimization early.".format(max(kls),
+                                                                                                       kl_thresh))
+                    break
+            epoch_avg_return = np.mean(sum_of_returns)
+            if verbose:
+                print("\t\tepoch {:2d} kl {:4.3f}, actor loss {:6.3f}, critic loss {:6.3f}, returns {:6.3f}".format(
+                    epoch + 1,
+                    np.mean(kls),
+                    np.mean(a_loss),
+                    np.mean(c_loss),
+                      epoch_avg_return))
+
+            trial.report(epoch_avg_return, epoch)
+
+            # Handle pruning based on the intermediate value.
+            if trial.should_prune():
+                raise optuna.exceptions.TrialPruned()
+
+            if done:
+                break
+
+        if verbose:
+            print("\t{:3.2f}s to update policy.".format(time() - start))
+        return epoch_avg_return
+
+    def prepare_hyperparams(self, trial):
+        params_dict = {
+            "P_init": True,
+            "D_max": True,
+            "Kfp": True,
+            "Kt_max": True,
+            "smox": False,
+            "swing_joints": True,
+            "stance_joints": True,
+            "fil_para_x": False,
+            "fil_para_y": True
+        }
+        hyperparams = np.zeros((72,))
+        tflt = trial.suggest_float
+        if params_dict["P_init"]:
+            hyperparams[:5] = np.array([tflt("P_init_0", 10., 3000.),
+                                        tflt("P_init_1", 10., 3000.),
+                                        tflt("P_init_2", 10., 3000.),
+                                        tflt("P_init_3", 10., 3000.),
+                                        tflt("P_init_4", 10., 3000.)])
+        if params_dict["D_max"]:
+            hyperparams[5:10] = np.array([tflt("D_max_0", 0.5, 60.),
+                                          tflt("D_max_1", 0.5, 60.),
+                                          tflt("D_max_2", 0.5, 60.),
+                                          tflt("D_max_3", 0.5, 60.),
+                                          tflt("D_max_4", 0.5, 60.)])
+        if params_dict["Kfp"]:
+            hyperparams[10:14] = np.array([tflt("Kfp_max_0", 0., 20.),
+                                           tflt("Kfp_max_1", 0., 20.),
+                                           tflt("Kfp_max_2", 0., 20.),
+                                           tflt("Kfp_max_3", 0., 20.)])
+            hyperparams[14:18] = np.array([tflt("Kfp_min_0", 0., hyperparams[10]),
+                                           tflt("Kfp_min_1", 0., hyperparams[11]),
+                                           tflt("Kfp_min_2", 0., hyperparams[12]),
+                                           tflt("Kfp_min_3", 0., hyperparams[13])])
+        if params_dict["Kt_max"]:
+            hyperparams[18:22] = np.array([tflt("Kt_max_0", 0., 4000.),
+                                           tflt("Kt_max_1", 0., 80.),
+                                           tflt("Kt_max_2", -4000., 0.),
+                                           tflt("Kt_max_3", -80., 0.)])
+        if params_dict["smox"]:
+            hyperparams[22:26] = np.array([tflt("smox_max_0", 0., 20.),
+                                           tflt("smox_max_1", 0., 20.),
+                                           tflt("smox_max_2", 0., 20.),
+                                           tflt("smox_max_3", 0., 20.)])
+            hyperparams[26:30] = np.array([tflt("smox_min_0", 0., hyperparams[22]),
+                                           tflt("smox_min_1", 0., hyperparams[23]),
+                                           tflt("smox_min_2", 0., hyperparams[24]),
+                                           tflt("smox_min_3", 0., hyperparams[25])])
+        if params_dict["swing_joints"]:
+            hyperparams[30:40] = np.array([
+                tflt("swing_joints_max_0", -0.270, 0.401),
+                tflt("swing_joints_max_1", -0.418, 0.418),
+                tflt("swing_joints_max_2", -0.899, 1.420),
+                tflt("swing_joints_max_3", -2.900, -0.609),
+                -1.2494,
+                tflt("swing_joints_max_5", -0.401, 0.270),
+                tflt("swing_joints_max_6", -0.418, 0.418),
+                tflt("swing_joints_max_7", -0.899, 1.420),
+                tflt("swing_joints_max_8", -2.900, -0.609),
+                -1.2494
+            ])
+            hyperparams[40:50] = np.array([
+                tflt("swing_joints_min_0", -0.270, hyperparams[30]),
+                tflt("swing_joints_min_1", -0.418, hyperparams[31]),
+                tflt("swing_joints_min_2", -0.899, hyperparams[32]),
+                tflt("swing_joints_min_3", -2.900, hyperparams[33]),
+                -2.2794,
+                tflt("swing_joints_min_5", -0.401, hyperparams[35]),
+                tflt("swing_joints_min_6", -0.418, hyperparams[36]),
+                tflt("swing_joints_min_7", -0.899, hyperparams[37]),
+                tflt("swing_joints_min_8", -2.900, hyperparams[38]),
+                -2.2794
+            ])
+
+        if params_dict["stance_joints"]:
+            hyperparams[50:60] = np.array([
+                0.0000,
+                0.0968,
+                1.2728,
+                tflt("stance_joints_max_3", -2.900, -0.609),
+                -1.3918,
+                0.1500,
+                0.0960,
+                1.2728,
+                tflt("stance_joints_max_8", -2.900, -0.609),
+                -1.3918
+            ])
+            hyperparams[60:70] = np.array([
+                -0.1500,
+                -0.0960,
+                0.0000,
+                tflt("stance_joints_min_3", -2.900, hyperparams[53]),
+                -1.8402,
+                0.0000,
+                -0.0968,
+                0.0000,
+                tflt("stance_joints_min_8", -2.900, hyperparams[58]),
+                -1.8402
+            ])
+        if params_dict["fil_para_x"]:
+            hyperparams[70] = tflt("fil_para_x", 0.001, 0.1, log=True)
+        if params_dict["fil_para_y"]:
+            hyperparams[71] = tflt("fil_para_y", 0.001, 0.1, log=True)
+
+        return [params_dict, hyperparams]
 
 
 def run_experiment(args):
@@ -335,8 +518,8 @@ def run_experiment(args):
     layers = [int(x) for x in args.layers.split(',')]
 
     # Set seeds
-    # torch.manual_seed(args.seed)
-    # np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
 
     if args.recurrent:
         policy = LSTM_Stochastic_Actor(obs_dim, action_dim, \
@@ -424,3 +607,108 @@ def run_experiment(args):
             logger.add_scalar('cassie/critic_loss', c_loss, itr)
         itr += 1
     print("Finished ({} of {}).".format(timesteps, args.timesteps))
+
+
+def run_experiment_with_optuna(args):
+    torch.set_num_threads(1)
+
+    from util import create_logger, env_factory, eval_policy, train_normalizer
+
+    from nn.critic import FF_V, LSTM_V
+    from nn.actor import FF_Stochastic_Actor, LSTM_Stochastic_Actor
+
+    import locale, os
+    locale.setlocale(locale.LC_ALL, '')
+
+    # wrapper function for creating parallelized envs
+    env_fn = env_factory(args.randomize)
+    obs_dim = env_fn().observation_space.shape[0]
+    action_dim = env_fn().action_space.shape[0]
+    layers = [int(x) for x in args.layers.split(',')]
+
+    # Set seeds
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+
+    if args.recurrent:
+        policy = LSTM_Stochastic_Actor(obs_dim, action_dim, \
+                                       layers=layers,
+                                       dynamics_randomization=args.randomize,
+                                       fixed_std=torch.ones(action_dim) * args.std)
+        critic = LSTM_V(obs_dim, layers=layers)
+    else:
+        policy = FF_Stochastic_Actor(obs_dim, action_dim, \
+                                     layers=layers,
+                                     dynamics_randomization=args.randomize,
+                                     fixed_std=torch.ones(action_dim) * args.std)
+        critic = FF_V(obs_dim, layers=layers)
+
+    env = env_fn()
+
+    policy.train(0)
+    critic.train(0)
+
+    print("Collecting normalization statistics with {} states...".format(args.prenormalize_steps))
+    train_normalizer(policy, args.prenormalize_steps, max_traj_len=args.traj_len, noise=1)
+    critic.copy_normalizer_stats(policy)
+
+    algo = PPO(policy, critic, env_fn, args)
+
+    # create a tensorboard logging object
+    if not args.nolog:
+        logger = create_logger(args)
+    else:
+        logger = None
+
+    if args.save_actor is None and logger is not None:
+        args.save_actor = os.path.join(logger.dir, 'actor.pt')
+
+    if args.save_critic is None and logger is not None:
+        args.save_critic = os.path.join(logger.dir, 'critic.pt')
+
+    print()
+    print("Proximal Policy Optimization:")
+    print("\tseed:               {}".format(args.seed))
+    print("\ttimesteps:          {:n}".format(int(args.timesteps)))
+    print("\titeration steps:    {:n}".format(int(args.sample)))
+    print("\tprenormalize steps: {}".format(int(args.prenormalize_steps)))
+    print("\ttraj_len:           {}".format(args.traj_len))
+    print("\tdiscount:           {}".format(args.discount))
+    print("\tactor_lr:           {}".format(args.a_lr))
+    print("\tcritic_lr:          {}".format(args.c_lr))
+    print("\tgrad clip:          {}".format(args.grad_clip))
+    print("\tbatch size:         {}".format(args.batch_size))
+    print("\tepochs:             {}".format(args.epochs))
+    print("\trecurrent:          {}".format(args.recurrent))
+    print("\tdynamics rand:      {}".format(args.randomize))
+    print("\tworkers:            {}".format(args.workers))
+    print()
+
+
+
+    study = optuna.create_study(direction="maximize")
+
+    # repeat the optimization
+    number_of_repetitions = 5
+    for _ in range(number_of_repetitions):
+        study.optimize(lambda trial: algo.do_iteration_optuna(trial, args.sample, args.traj_len, args.epochs,
+                                                      batch_size=args.batch_size, kl_thresh=args.kl), n_trials=500)
+
+        pruned_trials = study.get_trials(deepcopy=False, states=[TrialState.PRUNED])
+        complete_trials = study.get_trials(deepcopy=False, states=[TrialState.COMPLETE])
+
+        print("Study statistics: ")
+        print("  Number of finished trials: ", len(study.trials))
+        print("  Number of pruned trials: ", len(pruned_trials))
+        print("  Number of complete trials: ", len(complete_trials))
+
+
+        print("Best trial:")
+        trial = study.best_trial
+
+        print("  Value: ", trial.value)
+
+        print("  Params: ")
+        for key, value in trial.params.items():
+            print("    {}: {}".format(key, value))
+

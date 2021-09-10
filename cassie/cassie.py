@@ -15,6 +15,9 @@ class CassieEnv:
     def reset(self):
         return self.initializer.reset()
 
+    def reset_w_params(self, hyperparams):
+        return self.initializer.reset_w_params(hyperparams)
+
     def get_damping(self):
         return np.array(self.sim.get_dof_damping())
 
