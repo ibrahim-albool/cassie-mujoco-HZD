@@ -687,7 +687,7 @@ def run_experiment_with_optuna(args):
     print("\tworkers:            {}".format(args.workers))
     print()
 
-    study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=args.seed))
+    study = optuna.create_study(direction="maximize", sampler=optuna.samplers.RandomSampler(seed=args.seed))
 
     # repeat the optimization
     number_of_repetitions = 5
