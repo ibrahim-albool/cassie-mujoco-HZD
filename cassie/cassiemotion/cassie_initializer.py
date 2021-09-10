@@ -233,6 +233,8 @@ class CassieInitializer:
         env.dqy_b_fil = 0.
         env.dqz_b_fil = 0.
 
+        env.dqx_b_fil_fil = 0.
+
         env.phi_desired = 0.
         env.phi_rate_desired = 0.
         env.theta_desired = 0.
@@ -588,6 +590,8 @@ class CassieInitializer:
         env.dqx_b_fil = 0.
         env.dqy_b_fil = 0.
         env.dqz_b_fil = 0.
+        env.dqx_b_fil_fil = 0.
+
         env.tg_velocity_x_fil = 0.
         env.tg_velocity_x_fil_prev = 0.
         env.tg_velocity_x_fil_dot_prev = 0.
@@ -713,6 +717,13 @@ class CassieInitializer:
         env.long_e_dot_list = []
         env.delta_sw_hpitch_list = []
         env.delta_sw_dhpitch_list = []
+        env.vis_counter = 0
+        # env.sim.randomize_terrain()
+
+        # from scipy import signal
+        # env.b_x, env.a_x = signal.butter(3, 33, fs=2000.)
+        # zi = signal.lfilter_zi(env.b_x, env.a_x)
+        # env.z_x = zi * 0
 
         return env.control_engine.get_full_state()
 
