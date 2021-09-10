@@ -17,294 +17,305 @@ from torch.nn.utils.rnn import pad_sequence
 from copy import deepcopy
 from time import time
 
+
 class Buffer:
-  """
-  A class representing the replay buffer used in PPO. Used
-  to states, actions, and reward/return, and then calculate
-  advantage from discounted sum of returns.
-  """
-  def __init__(self, discount=0.99):
-    self.discount = discount
-    self.states     = []
-    self.actions    = []
-    self.rewards    = []
-    self.values     = []
-    self.returns    = []
-    self.advantages = []
+    """
+    A class representing the replay buffer used in PPO. Used
+    to states, actions, and reward/return, and then calculate
+    advantage from discounted sum of returns.
+    """
 
-    self.size = 0
+    def __init__(self, discount=0.99):
+        self.discount = discount
+        self.states = []
+        self.actions = []
+        self.rewards = []
+        self.values = []
+        self.returns = []
+        self.advantages = []
 
-    self.traj_idx = [0]
-    self.buffer_ready = False
+        self.size = 0
 
-  def __len__(self):
-    return len(self.states)
+        self.traj_idx = [0]
+        self.buffer_ready = False
 
-  def push(self, state, action, reward, value, done=False):
-    self.states  += [state]
-    self.actions += [action]
-    self.rewards += [reward]
-    self.values  += [value]
+    def __len__(self):
+        return len(self.states)
 
-    self.size += 1
+    def push(self, state, action, reward, value, done=False):
+        self.states += [state]
+        self.actions += [action]
+        self.rewards += [reward]
+        self.values += [value]
 
-  def end_trajectory(self, terminal_value=0):
-    self.traj_idx += [self.size]
-    rewards = self.rewards[self.traj_idx[-2]:self.traj_idx[-1]]
+        self.size += 1
 
-    returns = []
+    def end_trajectory(self, terminal_value=0):
+        self.traj_idx += [self.size]
+        rewards = self.rewards[self.traj_idx[-2]:self.traj_idx[-1]]
 
-    R = terminal_value
-    for reward in reversed(rewards):
-        R = self.discount * R + reward
-        returns.insert(0, R)
+        returns = []
 
-    self.returns += returns
+        R = terminal_value
+        for reward in reversed(rewards):
+            R = self.discount * R + reward
+            returns.insert(0, R)
 
-  def _finish_buffer(self):
-    self.states  = torch.Tensor(self.states)
-    self.actions = torch.Tensor(self.actions)
-    self.rewards = torch.Tensor(self.rewards)
-    self.returns = torch.Tensor(self.returns)
-    self.values  = torch.Tensor(self.values)
+        self.returns += returns
 
-    a = self.returns - self.values
-    a = (a - a.mean()) / (a.std() + 1e-4)
-    self.advantages = a
-    self.buffer_ready = True
+    def _finish_buffer(self):
+        self.states = torch.Tensor(self.states)
+        self.actions = torch.Tensor(self.actions)
+        self.rewards = torch.Tensor(self.rewards)
+        self.returns = torch.Tensor(self.returns)
+        self.values = torch.Tensor(self.values)
 
-  def sample(self, batch_size=64, recurrent=False):
-    if not self.buffer_ready:
-      self._finish_buffer()
+        a = self.returns - self.values
+        a = (a - a.mean()) / (a.std() + 1e-4)
+        self.advantages = a
+        self.buffer_ready = True
 
-    if recurrent:
-      """
-      If we are returning a sample for a recurrent network, we should
-      return a zero-padded tensor of size [traj_len, batch_size, dim],
-      or a trajectory of batched states/actions/returns.
-      """
-      random_indices = SubsetRandomSampler(range(len(self.traj_idx)-1))
-      sampler = BatchSampler(random_indices, batch_size, drop_last=True)
+    def sample(self, batch_size=64, recurrent=False):
+        if not self.buffer_ready:
+            self._finish_buffer()
 
-      for traj_indices in sampler:
-        states     = [self.states[self.traj_idx[i]:self.traj_idx[i+1]]     for i in traj_indices]
-        actions    = [self.actions[self.traj_idx[i]:self.traj_idx[i+1]]    for i in traj_indices]
-        returns    = [self.returns[self.traj_idx[i]:self.traj_idx[i+1]]    for i in traj_indices]
-        advantages = [self.advantages[self.traj_idx[i]:self.traj_idx[i+1]] for i in traj_indices]
+        if recurrent:
+            """
+            If we are returning a sample for a recurrent network, we should
+            return a zero-padded tensor of size [traj_len, batch_size, dim],
+            or a trajectory of batched states/actions/returns.
+            """
+            random_indices = SubsetRandomSampler(range(len(self.traj_idx) - 1))
+            sampler = BatchSampler(random_indices, batch_size, drop_last=True)
 
-        traj_mask  = [torch.ones_like(r) for r in returns]
-        
-        states     = pad_sequence(states, batch_first=False)
-        actions    = pad_sequence(actions, batch_first=False)
-        returns    = pad_sequence(returns, batch_first=False)
-        advantages = pad_sequence(advantages, batch_first=False)
-        traj_mask  = pad_sequence(traj_mask, batch_first=False)
+            for traj_indices in sampler:
+                states = [self.states[self.traj_idx[i]:self.traj_idx[i + 1]] for i in traj_indices]
+                actions = [self.actions[self.traj_idx[i]:self.traj_idx[i + 1]] for i in traj_indices]
+                returns = [self.returns[self.traj_idx[i]:self.traj_idx[i + 1]] for i in traj_indices]
+                advantages = [self.advantages[self.traj_idx[i]:self.traj_idx[i + 1]] for i in traj_indices]
 
-        yield states, actions, returns, advantages, traj_mask
+                traj_mask = [torch.ones_like(r) for r in returns]
 
-    else:
-      """
-      If we are returning a sample for a conventional network, we should
-      return a tensor of size [batch_size, dim], or a batch of timesteps.
-      """
-      random_indices = SubsetRandomSampler(range(self.size))
-      sampler = BatchSampler(random_indices, batch_size, drop_last=True)
+                states = pad_sequence(states, batch_first=False)
+                actions = pad_sequence(actions, batch_first=False)
+                returns = pad_sequence(returns, batch_first=False)
+                advantages = pad_sequence(advantages, batch_first=False)
+                traj_mask = pad_sequence(traj_mask, batch_first=False)
 
-      for i, idxs in enumerate(sampler):
-        states     = self.states[idxs]
-        actions    = self.actions[idxs]
-        returns    = self.returns[idxs]
-        advantages = self.advantages[idxs]
+                yield states, actions, returns, advantages, traj_mask
 
-        yield states, actions, returns, advantages, 1
+        else:
+            """
+            If we are returning a sample for a conventional network, we should
+            return a tensor of size [batch_size, dim], or a batch of timesteps.
+            """
+            random_indices = SubsetRandomSampler(range(self.size))
+            sampler = BatchSampler(random_indices, batch_size, drop_last=True)
+
+            for i, idxs in enumerate(sampler):
+                states = self.states[idxs]
+                actions = self.actions[idxs]
+                returns = self.returns[idxs]
+                advantages = self.advantages[idxs]
+
+                yield states, actions, returns, advantages, 1
+
 
 @ray.remote
 class PPO_Worker:
-  """
-  A class representing a parallel worker used to explore the
-  environment.
-  """
-  def __init__(self, actor, critic, env_fn, gamma):
-    torch.set_num_threads(1)
-    self.gamma = gamma
-    self.actor = deepcopy(actor)
-    self.critic = deepcopy(critic)
-    self.env = env_fn()
+    """
+    A class representing a parallel worker used to explore the
+    environment.
+    """
 
-  def sync_policy(self, new_actor_params, new_critic_params, input_norm=None):
-    for p, new_p in zip(self.actor.parameters(), new_actor_params):
-      p.data.copy_(new_p)
+    def __init__(self, actor, critic, env_fn, gamma):
+        torch.set_num_threads(1)
+        self.gamma = gamma
+        self.actor = deepcopy(actor)
+        self.critic = deepcopy(critic)
+        self.env = env_fn()
 
-    for p, new_p in zip(self.critic.parameters(), new_critic_params):
-      p.data.copy_(new_p)
+    def sync_policy(self, new_actor_params, new_critic_params, input_norm=None):
+        for p, new_p in zip(self.actor.parameters(), new_actor_params):
+            p.data.copy_(new_p)
 
-    if input_norm is not None:
-      self.actor.state_mean, self.actor.state_mean_diff, self.actor.state_n = input_norm
+        for p, new_p in zip(self.critic.parameters(), new_critic_params):
+            p.data.copy_(new_p)
 
-  def collect_experience(self, max_traj_len, min_steps):
-    with torch.no_grad():
-      start = time()
+        if input_norm is not None:
+            self.actor.state_mean, self.actor.state_mean_diff, self.actor.state_n = input_norm
 
-      num_steps = 0
-      memory = Buffer(self.gamma)
-      actor  = self.actor
-      critic = self.critic
+    def collect_experience(self, max_traj_len, min_steps):
+        with torch.no_grad():
+            start = time()
 
-      while num_steps < min_steps:
-        state = torch.Tensor(self.env.reset())
+            num_steps = 0
+            memory = Buffer(self.gamma)
+            actor = self.actor
+            critic = self.critic
 
-        done = False
-        value = 0
-        traj_len = 0
+            while num_steps < min_steps:
+                state = torch.Tensor(self.env.reset())
 
-        if hasattr(actor, 'init_hidden_state'):
-          actor.init_hidden_state()
+                done = False
+                value = 0
+                traj_len = 0
 
-        if hasattr(critic, 'init_hidden_state'):
-          critic.init_hidden_state()
+                if hasattr(actor, 'init_hidden_state'):
+                    actor.init_hidden_state()
 
-        while not done: #and traj_len < max_traj_len:
-            state = torch.Tensor(state)
-            action = actor(state, False)
-            value = critic(state)
+                if hasattr(critic, 'init_hidden_state'):
+                    critic.init_hidden_state()
 
-            next_state, reward, done, _ = self.env.step(action.numpy())
+                while not done:  # and traj_len < max_traj_len:
+                    state = torch.Tensor(state)
+                    action = actor(state, False)
+                    value = critic(state)
 
-            reward = np.array([reward])
+                    next_state, reward, done, _ = self.env.step(action.numpy())
 
-            memory.push(state.numpy(), action.numpy(), reward, value.numpy())
+                    reward = np.array([reward])
 
-            state = next_state
+                    memory.push(state.numpy(), action.numpy(), reward, value.numpy())
 
-            traj_len += 1
-            num_steps += 1
+                    state = next_state
 
-        value = (not done) * critic(torch.Tensor(state)).numpy()
-        memory.end_trajectory(terminal_value=value)
+                    traj_len += 1
+                    num_steps += 1
 
-      return memory
+                value = (not done) * critic(torch.Tensor(state)).numpy()
+                memory.end_trajectory(terminal_value=value)
+
+            return memory
+
 
 class PPO:
     def __init__(self, actor, critic, env_fn, args):
 
-      self.actor = actor
-      self.old_actor = deepcopy(actor)
-      self.critic = critic
+        self.actor = actor
+        self.old_actor = deepcopy(actor)
+        self.critic = critic
 
-      if actor.is_recurrent or critic.is_recurrent:
-        self.recurrent = True
-      else:
-        self.recurrent = False
+        if actor.is_recurrent or critic.is_recurrent:
+            self.recurrent = True
+        else:
+            self.recurrent = False
 
-      self.actor_optim = optim.Adam(self.actor.parameters(), lr=args.a_lr, eps=args.eps)
-      self.critic_optim = optim.Adam(self.critic.parameters(), lr=args.c_lr, eps=args.eps)
-      self.env_fn = env_fn
-      self.discount = args.discount
-      self.grad_clip = args.grad_clip
+        self.actor_optim = optim.Adam(self.actor.parameters(), lr=args.a_lr, eps=args.eps)
+        self.critic_optim = optim.Adam(self.critic.parameters(), lr=args.c_lr, eps=args.eps)
+        self.env_fn = env_fn
+        self.discount = args.discount
+        self.grad_clip = args.grad_clip
 
-      if not ray.is_initialized():
-        ray.init(num_cpus=args.workers)
+        if not ray.is_initialized():
+            ray.init(num_cpus=args.workers)
 
-      self.workers = [PPO_Worker.remote(actor, critic, env_fn, args.discount) for _ in range(args.workers)]
+        self.workers = [PPO_Worker.remote(actor, critic, env_fn, args.discount) for _ in range(args.workers)]
 
     def sync_policy(self, states, actions, returns, advantages, mask):
-      with torch.no_grad():
-        old_pdf       = self.old_actor.pdf(states)
-        old_log_probs = old_pdf.log_prob(actions).sum(-1, keepdim=True)
+        with torch.no_grad():
+            old_pdf = self.old_actor.pdf(states)
+            old_log_probs = old_pdf.log_prob(actions).sum(-1, keepdim=True)
 
-      pdf        = self.actor.pdf(states)
-      log_probs  = pdf.log_prob(actions).sum(-1, keepdim=True)
+        pdf = self.actor.pdf(states)
+        log_probs = pdf.log_prob(actions).sum(-1, keepdim=True)
 
-      ratio      = ((log_probs - old_log_probs)).exp()
-      cpi_loss   = ratio * advantages * mask
-      clip_loss  = ratio.clamp(0.8, 1.2) * advantages * mask
-      actor_loss = -torch.min(cpi_loss, clip_loss).mean()
+        ratio = ((log_probs - old_log_probs)).exp()
+        cpi_loss = ratio * advantages * mask
+        clip_loss = ratio.clamp(0.8, 1.2) * advantages * mask
+        actor_loss = -torch.min(cpi_loss, clip_loss).mean()
 
-      critic_loss = 0.5 * ((returns - self.critic(states)) * mask).pow(2).mean()
+        critic_loss = 0.5 * ((returns - self.critic(states)) * mask).pow(2).mean()
 
-      self.actor_optim.zero_grad()
-      self.critic_optim.zero_grad()
+        self.actor_optim.zero_grad()
+        self.critic_optim.zero_grad()
 
-      actor_loss.backward()
-      critic_loss.backward()
+        actor_loss.backward()
+        critic_loss.backward()
 
-      torch.nn.utils.clip_grad_norm_(self.critic.parameters(), max_norm=self.grad_clip)
-      torch.nn.utils.clip_grad_norm_(self.actor.parameters(), max_norm=self.grad_clip)
-      self.actor_optim.step()
-      self.critic_optim.step()
+        torch.nn.utils.clip_grad_norm_(self.critic.parameters(), max_norm=self.grad_clip)
+        torch.nn.utils.clip_grad_norm_(self.actor.parameters(), max_norm=self.grad_clip)
+        self.actor_optim.step()
+        self.critic_optim.step()
 
-      with torch.no_grad():
-        return kl_divergence(pdf, old_pdf).mean().numpy(), ((actor_loss).item(), critic_loss.item())
+        with torch.no_grad():
+            return kl_divergence(pdf, old_pdf).mean().numpy(), ((actor_loss).item(), critic_loss.item())
 
     def merge_buffers(self, buffers):
-      memory = Buffer()
+        memory = Buffer()
 
-      for b in buffers:
-        offset = len(memory)
+        for b in buffers:
+            offset = len(memory)
 
-        memory.states  += b.states
-        memory.actions += b.actions
-        memory.rewards += b.rewards
-        memory.values  += b.values
-        memory.returns += b.returns
+            memory.states += b.states
+            memory.actions += b.actions
+            memory.rewards += b.rewards
+            memory.values += b.values
+            memory.returns += b.returns
 
-        memory.traj_idx += [offset + i for i in b.traj_idx[1:]]
-        memory.size     += b.size
-      return memory
+            memory.traj_idx += [offset + i for i in b.traj_idx[1:]]
+            memory.size += b.size
+        return memory
 
     def do_iteration(self, num_steps, max_traj_len, epochs, kl_thresh=0.02, verbose=True, batch_size=64):
-      self.old_actor.load_state_dict(self.actor.state_dict())
+        self.old_actor.load_state_dict(self.actor.state_dict())
 
-      start = time()
-      actor_param_id  = ray.put(list(self.actor.parameters()))
-      critic_param_id = ray.put(list(self.critic.parameters()))
-      norm_id = ray.put([self.actor.state_mean, self.actor.state_mean_diff, self.actor.state_n])
+        start = time()
+        actor_param_id = ray.put(list(self.actor.parameters()))
+        critic_param_id = ray.put(list(self.critic.parameters()))
+        norm_id = ray.put([self.actor.state_mean, self.actor.state_mean_diff, self.actor.state_n])
 
-      steps = max(num_steps // len(self.workers), max_traj_len)
+        steps = max(num_steps // len(self.workers), max_traj_len)
 
-      for w in self.workers:
-        w.sync_policy.remote(actor_param_id, critic_param_id, input_norm=norm_id)
-
-      if verbose:
-        print("\t{:5.4f}s to copy policy params to workers.".format(time() - start))
-
-      start = time()
-      buffers = ray.get([w.collect_experience.remote(max_traj_len, steps) for w in self.workers])
-      memory = self.merge_buffers(buffers)
-
-      total_steps = len(memory)
-      elapsed = time() - start
-      if verbose:
-        print("\t{:3.2f}s to collect {:6n} timesteps | {:3.2}k/s.".format(elapsed, total_steps, (total_steps/1000)/elapsed))
-
-      start  = time()
-      kls    = []
-      done = False
-      for epoch in range(epochs):
-        a_loss = []
-        c_loss = []
-        for batch in memory.sample(batch_size=batch_size, recurrent=self.recurrent):
-          states, actions, returns, advantages, mask = batch
-          
-          kl, losses = self.sync_policy(states, actions, returns, advantages, mask)
-          kls += [kl]
-          a_loss += [losses[0]]
-          c_loss += [losses[1]]
-
-          if max(kls) > kl_thresh:
-              done = True
-              print("\t\tbatch had kl of {} (threshold {}), stopping optimization early.".format(max(kls), kl_thresh))
-              break
+        for w in self.workers:
+            w.sync_policy.remote(actor_param_id, critic_param_id, input_norm=norm_id)
 
         if verbose:
-          print("\t\tepoch {:2d} kl {:4.3f}, actor loss {:6.3f}, critic loss {:6.3f}".format(epoch+1, np.mean(kls), np.mean(a_loss), np.mean(c_loss)))
+            print("\t{:5.4f}s to copy policy params to workers.".format(time() - start))
 
-        if done:
-          break
+        start = time()
+        buffers = ray.get([w.collect_experience.remote(max_traj_len, steps) for w in self.workers])
+        memory = self.merge_buffers(buffers)
 
-      if verbose:
-        print("\t{:3.2f}s to update policy.".format(time() - start))
-      return np.mean(kls), np.mean(a_loss), np.mean(c_loss), len(memory)
+        total_steps = len(memory)
+        elapsed = time() - start
+        if verbose:
+            print("\t{:3.2f}s to collect {:6n} timesteps | {:3.2}k/s.".format(elapsed, total_steps,
+                                                                              (total_steps / 1000) / elapsed))
+
+        start = time()
+        kls = []
+        done = False
+        for epoch in range(epochs):
+            a_loss = []
+            c_loss = []
+            for batch in memory.sample(batch_size=batch_size, recurrent=self.recurrent):
+                states, actions, returns, advantages, mask = batch
+
+                kl, losses = self.sync_policy(states, actions, returns, advantages, mask)
+                kls += [kl]
+                a_loss += [losses[0]]
+                c_loss += [losses[1]]
+
+                if max(kls) > kl_thresh:
+                    done = True
+                    print("\t\tbatch had kl of {} (threshold {}), stopping optimization early.".format(max(kls),
+                                                                                                       kl_thresh))
+                    break
+
+            if verbose:
+                print("\t\tepoch {:2d} kl {:4.3f}, actor loss {:6.3f}, critic loss {:6.3f}".format(epoch + 1,
+                                                                                                   np.mean(kls),
+                                                                                                   np.mean(a_loss),
+                                                                                                   np.mean(c_loss)))
+
+            if done:
+                break
+
+        if verbose:
+            print("\t{:3.2f}s to update policy.".format(time() - start))
+        return np.mean(kls), np.mean(a_loss), np.mean(c_loss), len(memory)
+
 
 def run_experiment(args):
     torch.set_num_threads(1)
@@ -318,27 +329,27 @@ def run_experiment(args):
     locale.setlocale(locale.LC_ALL, '')
 
     # wrapper function for creating parallelized envs
-    env_fn     = env_factory(args.randomize)
-    obs_dim    = env_fn().observation_space.shape[0]
+    env_fn = env_factory(args.randomize)
+    obs_dim = env_fn().observation_space.shape[0]
     action_dim = env_fn().action_space.shape[0]
-    layers     = [int(x) for x in args.layers.split(',')]
+    layers = [int(x) for x in args.layers.split(',')]
 
     # Set seeds
     # torch.manual_seed(args.seed)
     # np.random.seed(args.seed)
 
     if args.recurrent:
-      policy = LSTM_Stochastic_Actor(obs_dim, action_dim,\
-                                     layers=layers, 
-                                     dynamics_randomization=args.randomize, 
-                                     fixed_std=torch.ones(action_dim)*args.std)
-      critic = LSTM_V(obs_dim, layers=layers)
+        policy = LSTM_Stochastic_Actor(obs_dim, action_dim, \
+                                       layers=layers,
+                                       dynamics_randomization=args.randomize,
+                                       fixed_std=torch.ones(action_dim) * args.std)
+        critic = LSTM_V(obs_dim, layers=layers)
     else:
-      policy = FF_Stochastic_Actor(obs_dim, action_dim,\
-                                   layers=layers, 
-                                   dynamics_randomization=args.randomize, 
-                                   fixed_std=torch.ones(action_dim)*args.std)
-      critic = FF_V(obs_dim, layers=layers)
+        policy = FF_Stochastic_Actor(obs_dim, action_dim, \
+                                     layers=layers,
+                                     dynamics_randomization=args.randomize,
+                                     fixed_std=torch.ones(action_dim) * args.std)
+        critic = FF_V(obs_dim, layers=layers)
 
     env = env_fn()
 
@@ -353,15 +364,15 @@ def run_experiment(args):
 
     # create a tensorboard logging object
     if not args.nolog:
-      logger = create_logger(args)
+        logger = create_logger(args)
     else:
-      logger = None
+        logger = None
 
     if args.save_actor is None and logger is not None:
-      args.save_actor = os.path.join(logger.dir, 'actor.pt')
+        args.save_actor = os.path.join(logger.dir, 'actor.pt')
 
     if args.save_critic is None and logger is not None:
-      args.save_critic = os.path.join(logger.dir, 'critic.pt')
+        args.save_critic = os.path.join(logger.dir, 'critic.pt')
 
     print()
     print("Proximal Policy Optimization:")
@@ -385,29 +396,31 @@ def run_experiment(args):
     timesteps = 0
     best_reward = None
     while timesteps < args.timesteps:
-      kl, a_loss, c_loss, steps = algo.do_iteration(args.sample, args.traj_len, args.epochs, batch_size=args.batch_size, kl_thresh=args.kl)
-      eval_reward = eval_policy(algo.actor, env, episodes=5, max_traj_len=args.traj_len, verbose=False, visualize=False)
+        kl, a_loss, c_loss, steps = algo.do_iteration(args.sample, args.traj_len, args.epochs,
+                                                      batch_size=args.batch_size, kl_thresh=args.kl)
+        eval_reward = eval_policy(algo.actor, env, episodes=5, max_traj_len=args.traj_len, verbose=False,
+                                  visualize=False)
 
-      timesteps += steps
-      print("iter {:4d} | return: {:5.2f} | KL {:5.4f} | timesteps {:n}".format(itr, eval_reward, kl, timesteps))
+        timesteps += steps
+        print("iter {:4d} | return: {:5.2f} | KL {:5.4f} | timesteps {:n}".format(itr, eval_reward, kl, timesteps))
 
-      if best_reward is None or eval_reward > best_reward:
-        print("\t(best policy so far! saving to {})".format(args.save_actor))
-        best_reward = eval_reward
-        if args.save_actor is not None:
-          torch.save(algo.actor, args.save_actor)
-        
-        if args.save_critic is not None:
-          torch.save(algo.critic, args.save_critic)
-          
-      if logger is not None:
-          save_crnt_actor = os.path.join(logger.dir, 'actor_current.pt')
-          torch.save(algo.actor, save_crnt_actor)
+        if best_reward is None or eval_reward > best_reward:
+            print("\t(best policy so far! saving to {})".format(args.save_actor))
+            best_reward = eval_reward
+            if args.save_actor is not None:
+                torch.save(algo.actor, args.save_actor)
 
-      if logger is not None:
-        logger.add_scalar('cassie/kl', kl, itr)
-        logger.add_scalar('cassie/return', eval_reward, itr)
-        logger.add_scalar('cassie/actor_loss', a_loss, itr)
-        logger.add_scalar('cassie/critic_loss', c_loss, itr)
-      itr += 1
+            if args.save_critic is not None:
+                torch.save(algo.critic, args.save_critic)
+
+        if logger is not None:
+            save_crnt_actor = os.path.join(logger.dir, 'actor_current.pt')
+            torch.save(algo.actor, save_crnt_actor)
+
+        if logger is not None:
+            logger.add_scalar('cassie/kl', kl, itr)
+            logger.add_scalar('cassie/return', eval_reward, itr)
+            logger.add_scalar('cassie/actor_loss', a_loss, itr)
+            logger.add_scalar('cassie/critic_loss', c_loss, itr)
+        itr += 1
     print("Finished ({} of {}).".format(timesteps, args.timesteps))
