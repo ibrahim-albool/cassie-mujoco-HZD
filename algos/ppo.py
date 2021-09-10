@@ -690,14 +690,14 @@ def run_experiment_with_optuna(args):
 
     # repeat the optimization
     number_of_repetitions = 5
-    for _ in range(number_of_repetitions):
+    for s_num in range(number_of_repetitions):
         study.optimize(lambda trial: algo.do_iteration_optuna(trial, args.sample, args.traj_len, args.epochs,
                                                       batch_size=args.batch_size, kl_thresh=args.kl), n_trials=500)
 
         pruned_trials = study.get_trials(deepcopy=False, states=[TrialState.PRUNED])
         complete_trials = study.get_trials(deepcopy=False, states=[TrialState.COMPLETE])
 
-        print("Study statistics: ")
+        print("Study statistics {}: ".format(s_num))
         print("  Number of finished trials: ", len(study.trials))
         print("  Number of pruned trials: ", len(pruned_trials))
         print("  Number of complete trials: ", len(complete_trials))
