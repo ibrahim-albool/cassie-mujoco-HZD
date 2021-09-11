@@ -15,19 +15,23 @@ class CassieLowStepProcessor:
         # print(pd_gains.shape)
         env.Kt = pd_gains[5:9] * env.Kt_max
         env.D = pd_gains[:5] * env.D_max
-        env.P = np.array([1600, 1000, 1700., 1600., 0])
+        env.P = env.P_init
+        # env.P = np.array([1100, 1000, 1300., 1600., 0])
         if env.robot_is_initializing:
             env.Kfp = np.array([0, 0, 0, 0])
             env.P = np.array([400, 200, 200, 500., 600.])
         else:
-            if env.tg_velocity_x_is_transient:
-                env.Kfp = pd_gains[9:13] * env.Kfp_gain + env.Kfp_offset
-                env.smo = pd_gains[13:17] * env.smox_gain + env.smox_offset
-                env.fil_para_x = 0.2
-            else:
-                env.Kfp = pd_gains[9:13] * env.Kfp_gain_2 + env.Kfp_offset_2
-                env.smo = pd_gains[13:17] * env.smox_gain_2 + env.smox_offset_2
-                env.fil_para_x = 0.04
+            env.Kfp = pd_gains[9:13] * env.Kfp_gain + env.Kfp_offset
+            env.smo = pd_gains[13:17] * env.smox_gain + env.smox_offset
+            env.fil_para_x = 0.04
+            # if env.tg_velocity_x_is_transient:
+            #     # env.Kfp = pd_gains[9:13] * env.Kfp_gain + env.Kfp_offset
+            #     # env.smo = pd_gains[13:17] * env.smox_gain + env.smox_offset
+            #     env.fil_para_x = 0.2
+            # else:
+            #     # env.Kfp = pd_gains[9:13] * env.Kfp_gain_2 + env.Kfp_offset_2
+            #     # env.smo = pd_gains[13:17] * env.smox_gain_2 + env.smox_offset_2
+            #     env.fil_para_x = 0.04
 
             # env.long_lambda = 7.0
             # print(env.Kfp)
@@ -386,6 +390,9 @@ class CassieLowStepProcessor:
 
             env.u.leftLeg.motorPd.pTarget[3] = env.ref_traj_st_leg[1]
             env.u.leftLeg.motorPd.dTarget[3] = env.ref_traj_st_leg[3]
+
+        # print(env.u.rightLeg.motorPd.pTarget[0])
+        # print(env.s_R)
 
 
     def step_simulation_stance(self):

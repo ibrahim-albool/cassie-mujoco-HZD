@@ -1,5 +1,6 @@
 import numpy as np
 from scipy.special import comb
+from scipy import signal
 
 
 class TrajectoryUtils:
@@ -162,6 +163,17 @@ class TrajectoryUtils:
 
     def first_order_filter(self, prev, new, para):
         return prev * (1 - para) + new * para
+
+    # def butter_filter_init(self, param=1):
+    #     env = self.env
+    #     b, a = signal.butter(3, param, fs=2000.)
+    #     zi = signal.lfilter_zi(b, a)
+    #     z = zi * 0
+
+    def butter_filter(self, new):
+        env = self.env
+        result, env.z_x = signal.lfilter(env.b_x, env.a_x, [new], zi=env.z_x)
+        return result[0]
 
     # Rotate theta radians about the z-axis
     def Rz(self, theta):

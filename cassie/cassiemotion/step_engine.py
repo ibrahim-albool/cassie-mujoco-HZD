@@ -74,42 +74,53 @@ class CassieControlEngine:
             env.task = env.task_next
             env.P_feedback_toe_fil = 0
             qpos = np.copy(env.sim.qpos())[env.pos_idx]
+            # print(qpos[0])
+            # print(qpos[5])
             env.u.rightLeg.motorPd.pTarget[3] = qpos[8]
             env.u.leftLeg.motorPd.pTarget[3] = qpos[3] - 0.143
             env.u.rightLeg.motorPd.pTarget[2] = qpos[7]
             env.u.leftLeg.motorPd.pTarget[2] = qpos[2] + 0.09 #+ env.delta_sw_hpitch
+            env.u.leftLeg.motorPd.pTarget[0] = qpos[0]
             env.robot_is_initializing = False
 
-        if env.time == 275:
+        if env.time == 475:
             # a = np.random.uniform(0., 1.0)
             # if a >= 0.5:
-            # env.v_x_desired = 0.8
+            env.v_x_desired = 0.
             # else:
             #     env.v_x_desired = 0.
-            env.v_x_desired = np.random.uniform(-0.3, 1.0)
+            # env.v_x_desired = np.random.uniform(0., 0.3)
             # print(env.v_x_desired)
-
+        # print(env.sim.get_geom_friction())
+        # if env.time == 500:
+        #     env.v_x_desired = 0.5
         # if env.time == 2000:
-        #     print('Applying Forces')
-        #     forces = [-400000000., -400000000., -400000000., -400000000., -400000000., -400000000.]
-        #     # forces[0] = 4000.
-        #     # forces[1] = 4000.
-        #     # forces[0] = 4000.
-        #     # forces[0] = 4000.
-        #     # forces[0] = 4000.
-        #     # forces[0] = 4000.
-        #     env.sim.apply_force(forces)
-        # if env.time == 2250:
-        #     print('Releasing Forces')
-        #     env.sim.clear_forces()
+        #     env.v_x_desired = 0.2
+        # if env.time == 3500:
+        #     env.v_x_desired = 0.5
+        # if env.time == 5000:
+        #     env.v_x_desired = 0.75
+        # if env.time == 6500:
+        #     env.v_x_desired = 1.00
+        # if env.time == 8000:
+        #     env.v_x_desired = 0.5
+        # if env.time == 9500:
+        #     env.v_x_desired = 0.0
+        # 11000
+
+        # if env.time >= 2000 and env.time <= 2100:
+        #     print('Applying Force')
+        #     forces = [-40., 0., 0., 0., 0., 0.]
+        #     env.vis.apply_force(forces, body_name="cassie-pelvis")
+
 
 
         height = env.sim.qpos()[2]
 
         env.time += 1
 
-        ft_pos = np.zeros((6,))
-        env.sim.foot_pos(ft_pos)
+        # ft_pos = np.zeros((6,))
+        ft_pos = np.array(env.sim.foot_pos())
         foot_distance = np.linalg.norm(ft_pos[:2] - ft_pos[3:5])
 
         # Early termination
@@ -179,8 +190,8 @@ class CassieControlEngine:
         #     # print("min_max_lambda_ " + str(env.min_max_lambda_))
         #     # print("min_max_Ks " + str(env.min_max_Ks))
         #     # env.state_plotter.plot_torso_controller_outputs()
-        #     env.state_plotter.plot_long_2_SMC_Vars()
-        #     # env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=False)
+        #     # env.state_plotter.plot_long_2_SMC_Vars()
+        #     env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=False)
 
         # if done:
         #     print("done")
@@ -206,11 +217,11 @@ class CassieControlEngine:
         #     # env.state_plotter.plot_robot_height()
         #
         #     env.state_plotter.plot_trajectories(plot_sw=True,
-        #                                          plot_st=False,
+        #                                          plot_st=True,
         #                                          plot_orient=False,
         #                                          plot_cycles=False,
         #                                          plot_roll=True, plot_yaw=False,
-        #                                          plot_pitch=True, plot_knee=True)
+        #                                          plot_pitch=False, plot_knee=False)
         # env.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True,
         #                                                include_orientation=False)
         # env.prev_counter = env.counter

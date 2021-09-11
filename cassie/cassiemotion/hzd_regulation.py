@@ -17,14 +17,15 @@ class CassieHZD:
             sw_abduction = 5
         # @ (x,y)=(0,0) Kpy = 0.7 Kdy = 0.05
 
-        Kpy = 0.70
-
-
-        if env.time > 2000:
-            Kpy = 0.45
-            Kdy = 0.030
-            # Kpy = 0.38
-            # Kdy = 0.035
+        # Kpy = 0.00
+        # Kdy = 0.0
+        #
+        #
+        # if env.time > 1000:
+        #     Kpy = 0.45
+        #     Kdy = 0.030
+        #     # Kpy = 0.38
+        #     # Kdy = 0.035
 
         # @ (x,y)=(0.2,0)
         # Kpx = 0.
@@ -158,6 +159,7 @@ class CassieHZD:
         env.u_st_hyaw = Kpyaw * (env.psi) + Kdyaw * (env.sim.qvel()[5])
         env.u_st_hyaw *= env.s_slow
         # print("Kppitch ,Kdpitch " + str(Kppitch) + ', ' + str(Kdpitch))
+        # print("Kproll ,Kdroll " + str(Kproll) + ', ' + str(Kdroll))
 
         foot_theta = 0.
         if env.left_leg_swinging:
@@ -254,8 +256,8 @@ class CassieHZD:
         # env.dy_abduction_list.append(np.array([qvel[0], qvel[5]]))
 
 
-        ft_pos = np.zeros((6,))
-        env.sim.foot_pos(ft_pos)
+        # ft_pos = np.zeros((6,))
+        ft_pos = env.sim.foot_pos()
 
         # calculate the toe torque
         P_feedback_toe = (np.copy(env.sim.qpos())[0] - env.stand_offset - (ft_pos[0] + ft_pos[3]) / 2.)
@@ -276,7 +278,7 @@ class CassieHZD:
             # fixing_y = True
             # fixing_z = False
             # release_x_fix = False
-            fixing_x = False
+            fixing_x = True
             fixing_y = True
             fixing_z = False
             release_x_fix = False

@@ -222,7 +222,7 @@ class CassieTrajectory:
         left = right.copy().reshape(-1,)
         left[:2] = (left[:2] - env.swing_joints_offset[5:7]) / env.swing_joints_gain[5:7]
         left[:2] = left[:2] * env.swing_joints_gain[:2] + env.swing_joints_offset[:2]
-        left = self.clip_right_joint_position(left, to_swing).reshape(-1, )
+        left = self.clip_left_joint_position(left, to_swing).reshape(-1, )
         return left.reshape(-1, 1)
 
     def left_to_right_transform(self, left, to_swing):
@@ -232,8 +232,7 @@ class CassieTrajectory:
         # print(str(right) + " left")
         right[:2] = (right[:2] - env.swing_joints_offset[:2]) / env.swing_joints_gain[:2]
         right[:2] = right[:2] * env.swing_joints_gain[5:7] + env.swing_joints_offset[5:7]
-        right = self.clip_left_joint_position(right, to_swing)
-        # print(str(right) + " right")
+        right = self.clip_right_joint_position(right, to_swing)
         return right.reshape(-1, 1)
 
     def clip_right_joint_position(self, right, to_swing):
@@ -259,12 +258,17 @@ class CassieTrajectory:
 
         # filter the x, y, and z velocities
         env.dqx_b_fil = env.trajectory_utils.first_order_filter(env.dqx_b_fil, env.dq_b[0], env.fil_para_x)
+        # env.dqx_b_fil = env.trajectory_utils.butter_filter(env.dq_b[0])
+
         env.dqy_b_fil = env.trajectory_utils.first_order_filter(env.dqy_b_fil, env.dq_b[1], env.fil_para_y)
         env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
+
+        # env.dqx_b_fil_fil = env.trajectory_utils.first_order_filter(env.dqx_b_fil_fil, env.dqx_b_fil, 0.01)
 
         # env.x_vel.append(env.dq_b[0])
         # env.x_vel_fltr.append(env.dqx_b_fil)
         # env.x_des_fltr.append(env.tg_velocity_x_fil)
+        # env.x_vel.append(env.v_x_ls)
         # env.y_vel.append(env.dq_b[1])
         # env.y_vel_fltr.append(env.dqy_b_fil)
         # env.y_des_fltr.append(env.lateral_move_fil)
@@ -276,18 +280,18 @@ class CassieTrajectory:
         #     env.v_x_desired = 0.2
         #     # filter_x_param = 0.1
 
-        env.tg_velocity_x_fil_prev = env.tg_velocity_x_fil
+        # env.tg_velocity_x_fil_prev = env.tg_velocity_x_fil
         env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, filter_x_param)
 
-        tg_velocity_x_fil_dot = (env.tg_velocity_x_fil - env.tg_velocity_x_fil_prev)*2000.
-        tg_velocity_x_fil_dot_dot = (tg_velocity_x_fil_dot - env.tg_velocity_x_fil_dot_prev)
-        env.tg_velocity_x_fil_dot_prev = tg_velocity_x_fil_dot
-
-        if np.abs(tg_velocity_x_fil_dot_dot) > 0.05:
-            env.tg_velocity_x_fil_dot_normalize = tg_velocity_x_fil_dot
-        tg_velocity_x_fil_dot /= env.tg_velocity_x_fil_dot_normalize
-
-        env.tg_velocity_x_is_transient = tg_velocity_x_fil_dot > 0.20
+        # tg_velocity_x_fil_dot = (env.tg_velocity_x_fil - env.tg_velocity_x_fil_prev)*2000.
+        # tg_velocity_x_fil_dot_dot = (tg_velocity_x_fil_dot - env.tg_velocity_x_fil_dot_prev)
+        # env.tg_velocity_x_fil_dot_prev = tg_velocity_x_fil_dot
+        #
+        # if np.abs(tg_velocity_x_fil_dot_dot) > 0.05:
+        #     env.tg_velocity_x_fil_dot_normalize = tg_velocity_x_fil_dot
+        # tg_velocity_x_fil_dot /= env.tg_velocity_x_fil_dot_normalize
+        #
+        # env.tg_velocity_x_is_transient = tg_velocity_x_fil_dot > 0.20
 
 
         env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.01)
