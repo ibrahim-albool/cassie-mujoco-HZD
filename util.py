@@ -71,6 +71,26 @@ def train_normalizer(policy, min_timesteps, max_traj_len=1000, noise=0.5):
                 timesteps += 1
                 total_t += 1
 
+def train_normalizer_optuna(hyperparams, policy, min_timesteps, max_traj_len=1000, noise=0.5):
+    with torch.no_grad():
+        env = env_factory(policy.env_name)()
+        env.dynamics_randomization = False
+
+        total_t = 0
+        while total_t < min_timesteps:
+            state = env.reset_w_params(hyperparams)
+            done = False
+            timesteps = 0
+
+            if hasattr(policy, 'init_hidden_state'):
+                policy.init_hidden_state()
+
+            while not done:  # and timesteps < max_traj_len:
+                action = policy.forward(state, update_norm=True).numpy() + np.random.normal(0, noise,
+                                                                                            size=policy.action_dim)
+                state, _, done, _ = env.step(action)
+                timesteps += 1
+                total_t += 1
 
 def eval_policy(model, env=None, episodes=5, max_traj_len=400, verbose=True, visualize=False):
     if env is None:
@@ -114,6 +134,48 @@ def eval_policy(model, env=None, episodes=5, max_traj_len=400, verbose=True, vis
 
     return np.mean(ep_returns)
 
+
+def eval_policy_optuna(hyperparams, model, env=None, episodes=5, max_traj_len=400, verbose=True, visualize=False):
+    if env is None:
+        env = env_factory(False)()
+
+    if model.nn_type == 'policy':
+        policy = model
+    elif model.nn_type == 'extractor':
+        policy = torch.load(model.policy_path)
+
+    with torch.no_grad():
+        steps = 0
+        ep_returns = []
+        for _ in range(episodes):
+            env.dynamics_randomization = False
+            state = torch.Tensor(env.reset_w_params(hyperparams))
+            done = False
+            traj_len = 0
+            ep_return = 0
+
+            if hasattr(policy, 'init_hidden_state'):
+                policy.init_hidden_state()
+
+            while not done:  # and traj_len < max_traj_len:
+                action = policy(state)
+                env.speed = 1
+                next_state, reward, done, _ = env.step(action.numpy())
+                if visualize:
+                    env.render()
+                state = torch.Tensor(next_state)
+                ep_return += reward
+                traj_len += 1
+                steps += 1
+
+                if model.nn_type == 'extractor':
+                    pass
+
+            ep_returns += [ep_return]
+            if verbose:
+                print('Return: {:6.2f}'.format(ep_return))
+
+    return np.mean(ep_returns)
 
 def env_factory(dynamics_randomization, verbose=False, **kwargs):
     from functools import partial
