@@ -108,8 +108,8 @@ class CassieHZD:
         #     Kpx = 0.05
         #     Kdx = 0.14
         # else:
-        #     Kpx = 0.05
-        #     Kdx = 0.14
+        # Kpx = 0.10
+        # Kdx = 0.03
 
         #0.5
         # if env.time > 700:
@@ -291,8 +291,8 @@ class CassieHZD:
             #     fixing_z = True
             # if env.time > 500:
             if env.time > 375:
-            #    fixing_x = False
-                fixing_y = False
+               fixing_x = False
+                # fixing_y = False
             #     # env.step_proc.init_desired_spd()
             #     # fixing_y=False
             #     # release_x_fix = True
@@ -337,7 +337,9 @@ class CassieHZD:
         env.long_beta, env.long_omega, env.long_lambda, env.long_Ks = env.smo
         env.long_omega = 0.1
         env.long_beta = 1.5
-        env.long_Ks = 0.20
+        # env.long_Ks = 2.0
+
+        # env.long_lambda = 0.1
 
         env.long_s_dot = -env.long_s * env.long_beta + Kp * e + Kd * e_dot
         env.long_tanh_term = env.long_Ks * np.tanh(env.long_s_dot/env.long_omega)

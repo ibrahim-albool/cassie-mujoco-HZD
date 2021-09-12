@@ -171,11 +171,11 @@ class CassieInitializer:
         env.hzd_y_fp_lower_thrsh = -0.085
 
         # SMO Wider Ranges
-        env.Kfp_max = np.array([0.10, 0.22, 0.95, 0.07])
-        env.Kfp_min = np.array([0.01, 0.08, 0.00, 0.00])
+        env.Kfp_max = np.array([0.20, 0.10, 0.95, 0.07])
+        env.Kfp_min = np.array([0.01, 0.00, 0.00, 0.00])
 
-        env.smox_max = np.array([4.00, 9.999, 8.00, 2.00])
-        env.smox_min = np.array([0.00, 0.001, 0.00, 0.00])
+        env.smox_max = np.array([4.00, 9.999, 8.00, 0.30])
+        env.smox_min = np.array([0.00, 0.001, 0.00, 0.15])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
         env.Kt = np.array([0.5, 0.5, -0.5, -0.5])
@@ -403,6 +403,7 @@ class CassieInitializer:
         env.override_s_slow_fast = True
         # env.fixing_height = 0.920
         #env.fixing_height = 0.981
+        # self.inject_gains()
         self.reset_gains()
 
     def reset(self):
@@ -769,3 +770,16 @@ class CassieInitializer:
         if hyperparams[0]["fil_para_y"]:
             env.fil_para_y = hyperparams[1][71]
         return self.reset()
+
+    def inject_gains(self):
+        env = self.env
+        env.P_init[:4] = np.array([831.9210638785785, 2244.8575410555877, 571.8504673866058, 465.1914363035248])
+        env.D_max[:4] = np.array([1.4136782255904758, 51.74737120060577, 29.795749672449546, 31.244578754631956])
+
+        env.Kfp_max = np.array([2.2952523341167064, 2.1555227209525474, 0.95, 0.07])
+        env.Kfp_min = np.array([0.7661171391739886, 1.1127468824340832, 0.00, 0.00])
+
+        env.Kt_max = np.array([2803.4888761733982, 39.941628521034275, -673.7662758438378, -49.80861346024088])
+
+        env.smox_max = np.array([4.00, 9.999, 0.5617598390940293, 8.523045500522255])
+        env.smox_min = np.array([0.00, 0.001, 0.04775106336789295, 2.744884538065383])

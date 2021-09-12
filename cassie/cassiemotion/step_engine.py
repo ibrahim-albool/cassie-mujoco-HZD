@@ -39,7 +39,7 @@ class CassieControlEngine:
         #         env.robot_is_initializing = False
         # print(env.tg_velocity_x_fil)
         env.step_proc.process_pd_gains(pd_gains)
-        if (env.s_prev > 0.99 and env.swing_grf > env.stance_thre_ub) or env.s_unsat_prev >= env.step_force_end_time or (
+        if (env.s_prev > 0.50 and env.swing_grf > env.stance_thre_ub) or env.s_unsat_prev >= env.step_force_end_time or (
                 env.task_prev == 2 and env.task == 1):
             env.trajectory.swap_legs_trajectories()
             # print(env.left_leg_swinging)
@@ -86,7 +86,7 @@ class CassieControlEngine:
         if env.time == 375:
             # a = np.random.uniform(0., 1.0)
             # if a >= 0.5:
-            env.v_x_desired = 0.
+            env.v_x_desired = 0.8
             # else:
             #     env.v_x_desired = 0.
             # env.v_x_desired = np.random.uniform(0., 0.3)
@@ -191,7 +191,7 @@ class CassieControlEngine:
         #     # print("min_max_Ks " + str(env.min_max_Ks))
         #     # env.state_plotter.plot_torso_controller_outputs()
         #     # env.state_plotter.plot_long_2_SMC_Vars()
-        #     env.state_plotter.plot_torso_velocities(longitudinal=False, lateral=True)
+        #     env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=False)
 
         # if done:
         #     print("done")
