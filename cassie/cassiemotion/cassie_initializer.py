@@ -134,12 +134,12 @@ class CassieInitializer:
         env.ref_traj_st_leg = np.zeros((4,))
 
         # swing joints limits                    LR         LY       LP      LK        LF      RR       RY       RP       RK      RF
-        env.swing_joints_upper_limit = np.array([ 0.0000, 0.0767 , 1.4200 ,-1.200  , -1.2494, 0.1500, 0.1090 , 1.4200, -1.200 , -1.2494])
-        env.swing_joints_lower_limit = np.array([-0.1500, -0.1090, 0.0000 , -2.9000, -2.2794, 0.0000, -0.0767, 0.0000, -2.9000, -2.2794])
+        env.swing_joints_upper_limit = np.array([ 0.0500, 0.0767 , 1.4200 ,-1.000  , -1.2494, 0.2000, 0.1090 , 1.4200, -1.000 , -1.2494])
+        env.swing_joints_lower_limit = np.array([-0.2000, -0.1090, 0.0000 , -2.9000, -2.2794,-0.0500, -0.0767, 0.0000, -2.9000, -2.2794])
 
         # stance joints limits                      LR       LY      LP        LK       LF      RR      RY       RP       RK        RF
-        env.stance_joints_upper_limit = np.array([0.0000, 0.0968 , 1.2728 , -1.3000, -1.3918, 0.1500, 0.0960 , 1.2728, -1.3000, -1.3918])
-        env.stance_joints_lower_limit = np.array([-0.1500, -0.0960, 0.0000, -1.3400, -1.8402, 0.0000, -0.0968, 0.0000 , -1.3400, -1.8402])
+        env.stance_joints_upper_limit = np.array([0.2000, 0.0968 , 1.2728 , -1.3500, -1.3918, 0.2500, 0.0960 , 1.2728, -1.3500, -1.3918])
+        env.stance_joints_lower_limit = np.array([-0.2500, -0.0960, 0.0000, -1.3500, -1.8402,-0.2000, -0.0968, 0.0000, -1.3500, -1.8402])
 
 
 
@@ -154,7 +154,7 @@ class CassieInitializer:
         # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)
         # env.joint_gain = np.array([0.54, 0.836, 2.319, 2.291, 2.056]).reshape(-1, 1)
 
-        env.P_init = np.array([1600, 1000, 1700., 1600., 0])
+        env.P_init = np.array([1000, 1000, 1000., 1600., 0])
         env.D_max = np.array([28.0, 25.0, 25.0, 25.0, 25.0])
 
         env.D = np.array([15.0, 15.0, 15.0, 15., 5.0])
@@ -172,14 +172,14 @@ class CassieInitializer:
 
         # SMO Wider Ranges
         env.Kfp_max = np.array([0.10, 0.22, 0.95, 0.07])
-        env.Kfp_min = np.array([0.01, 0.08, 0.35, 0.00])
+        env.Kfp_min = np.array([0.01, 0.08, 0.00, 0.00])
 
         env.smox_max = np.array([4.00, 9.999, 8.00, 2.00])
         env.smox_min = np.array([0.00, 0.001, 0.00, 0.00])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
         env.Kt = np.array([0.5, 0.5, -0.5, -0.5])
-        env.Kt_max = np.array([3000.0, 25.0, -3000.0, -25.0])
+        env.Kt_max = np.array([3500.0, 45.0, -3000.0, -25.0])
 
         env.delta_sw_hpitch = 0.
         env.delta_sw_hroll = 0.

@@ -17,8 +17,11 @@ class CassieHZD:
             sw_abduction = 5
         # @ (x,y)=(0,0) Kpy = 0.7 Kdy = 0.05
 
-        # Kpy = 0.00
-        # Kdy = 0.0
+        # Kpy = 0.6
+        # Kdy = 0.037
+
+        # Kpy = 0.30
+        # Kdy = 0.00
         #
         #
         # if env.time > 1000:
@@ -287,9 +290,9 @@ class CassieHZD:
             # if env.time < 200:
             #     fixing_z = True
             # if env.time > 500:
-            # if env.time > 275:
-            #     fixing_x = False
-            #     # fixing_y = False
+            if env.time > 375:
+            #    fixing_x = False
+                fixing_y = False
             #     # env.step_proc.init_desired_spd()
             #     # fixing_y=False
             #     # release_x_fix = True

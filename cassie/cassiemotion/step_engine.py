@@ -39,7 +39,7 @@ class CassieControlEngine:
         #         env.robot_is_initializing = False
         # print(env.tg_velocity_x_fil)
         env.step_proc.process_pd_gains(pd_gains)
-        if (env.s_prev > 0.5 and env.swing_grf > env.stance_thre_ub) or env.s_unsat_prev >= env.step_force_end_time or (
+        if (env.s_prev > 0.99 and env.swing_grf > env.stance_thre_ub) or env.s_unsat_prev >= env.step_force_end_time or (
                 env.task_prev == 2 and env.task == 1):
             env.trajectory.swap_legs_trajectories()
             # print(env.left_leg_swinging)
@@ -77,13 +77,13 @@ class CassieControlEngine:
             # print(qpos[0])
             # print(qpos[5])
             env.u.rightLeg.motorPd.pTarget[3] = qpos[8]
-            env.u.leftLeg.motorPd.pTarget[3] = qpos[3] - 0.143
+            env.u.leftLeg.motorPd.pTarget[3] = qpos[3] #- 0.143
             env.u.rightLeg.motorPd.pTarget[2] = qpos[7]
             env.u.leftLeg.motorPd.pTarget[2] = qpos[2] + 0.09 #+ env.delta_sw_hpitch
             env.u.leftLeg.motorPd.pTarget[0] = qpos[0]
             env.robot_is_initializing = False
 
-        if env.time == 475:
+        if env.time == 375:
             # a = np.random.uniform(0., 1.0)
             # if a >= 0.5:
             env.v_x_desired = 0.
@@ -191,7 +191,7 @@ class CassieControlEngine:
         #     # print("min_max_Ks " + str(env.min_max_Ks))
         #     # env.state_plotter.plot_torso_controller_outputs()
         #     # env.state_plotter.plot_long_2_SMC_Vars()
-        #     env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=False)
+        #     env.state_plotter.plot_torso_velocities(longitudinal=False, lateral=True)
 
         # if done:
         #     print("done")
@@ -211,7 +211,7 @@ class CassieControlEngine:
         #
         # if done or (env.counter == 0 and env.prev_counter == env.step_length - 1) or \
         #         (env.counter == env.step_length - 1 and env.prev_counter == env.step_length - 1):
-        # if done or (env.trajectories_cnt == 99):
+        # if done or (np.abs(env.s - 1.0) < 0.001):
         #     # env.state_plotter.plot_rewards()
         #     # env.state_plotter.plot_robot_hzd_velocity_control()
         #     # env.state_plotter.plot_robot_height()
@@ -220,8 +220,8 @@ class CassieControlEngine:
         #                                          plot_st=True,
         #                                          plot_orient=False,
         #                                          plot_cycles=False,
-        #                                          plot_roll=True, plot_yaw=False,
-        #                                          plot_pitch=False, plot_knee=False)
+        #                                          plot_roll=False, plot_yaw=False,
+        #                                          plot_pitch=True, plot_knee=True)
         # env.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True,
         #                                                include_orientation=False)
         # env.prev_counter = env.counter

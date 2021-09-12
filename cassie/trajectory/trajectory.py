@@ -14,35 +14,35 @@ class CassieTrajectory:
         env.step_start_time = 0.
         env.s = 0.
         env.s_prev = 0.
-        if not env.left_leg_swinging:
-            # the first execution
-            if not env.both_impacts_has_occurred:
-                env.end_traj_st_leg = qpos[[6, 8]]
-                env.end_traj_sw_leg = qpos[:4]
-                # print("both_impacts_has_occurred")
-            # at first impact feed with the desired Cassie pose
-            elif env.robot_is_initializing:
-                # knee
-                # qpos[3] = -1.335
-                # qpos[8] = -1.335
-                qpos[3] = -1.28
-                qpos[8] = -1.28
-                env.end_traj_st_leg = qpos[[6, 8]]
-                env.end_traj_sw_leg = qpos[:4]
-                # print("robot_is_initializing")
-                # env.impact_filter_alpha = 0.6
-        else:
-            # the first execution
-            if not env.both_impacts_has_occurred:
-                env.end_traj_st_leg = qpos[[1, 3]]
-                env.end_traj_sw_leg = qpos[5:-1]
-            # at first impact feed with the desired Cassie pose
-            elif env.robot_is_initializing:
-                # knee
-                qpos[3] = -1.28
-                qpos[8] = -1.28
-                env.end_traj_st_leg = qpos[[1, 3]]
-                env.end_traj_sw_leg = qpos[5:-1]
+        # if not env.left_leg_swinging:
+        #     # the first execution
+        #     if not env.both_impacts_has_occurred:
+        #         env.end_traj_st_leg = qpos[[6, 8]]
+        #         env.end_traj_sw_leg = qpos[:4]
+        #         # print("both_impacts_has_occurred")
+        #     # at first impact feed with the desired Cassie pose
+        #     elif env.robot_is_initializing:
+        #         # knee
+        #         # qpos[3] = -1.335
+        #         # qpos[8] = -1.335
+        #         qpos[3] = -1.28
+        #         qpos[8] = -1.28
+        #         env.end_traj_st_leg = qpos[[6, 8]]
+        #         env.end_traj_sw_leg = qpos[:4]
+        #         # print("robot_is_initializing")
+        #         # env.impact_filter_alpha = 0.6
+        # else:
+        #     # the first execution
+        #     if not env.both_impacts_has_occurred:
+        #         env.end_traj_st_leg = qpos[[1, 3]]
+        #         env.end_traj_sw_leg = qpos[5:-1]
+        #     # at first impact feed with the desired Cassie pose
+        #     elif env.robot_is_initializing:
+        #         # knee
+        #         qpos[3] = -1.28
+        #         qpos[8] = -1.28
+        #         env.end_traj_st_leg = qpos[[1, 3]]
+        #         env.end_traj_sw_leg = qpos[5:-1]
 
         if not env.left_leg_swinging:
             env.ref_traj_sw_leg[2] = qpos[7, 0]
@@ -67,19 +67,24 @@ class CassieTrajectory:
         env.swap_legs = True
         env.end_of_step_impact_is_ready = False
         if not env.left_leg_swinging:
-            env.start_traj_sw_leg = np.array([qpos[5, 0],
-                                              qpos[6, 0],
-                                              qpos[7, 0],
-                                              env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.start_traj_st_leg = np.array([env.u.leftLeg.motorPd.pTarget[1],
-                                              env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
+            env.start_traj_sw_leg = self.clip_right_joint_position(np.array([qpos[5, 0],
+                                                                             qpos[6, 0],
+                                                                             qpos[7, 0],
+                                                                             env.u.rightLeg.motorPd.pTarget[3]]),#+0.3]),
+                                                                   True).reshape(-1, 1)
+
+            env.start_traj_st_leg = self.clip_left_joint_position(np.array([0.,
+                                                                            env.u.leftLeg.motorPd.pTarget[1],
+                                                                            0.,
+                                                                            env.u.leftLeg.motorPd.pTarget[3]]),
+                                                                  False).reshape(-1, 1)[[1, 3]]
 
             env.end_traj_sw_leg = self.left_to_right_transform(np.array(
                 [env.u.leftLeg.motorPd.pTarget[0],
                  env.u.leftLeg.motorPd.pTarget[1],
                  env.u.leftLeg.motorPd.pTarget[2],
-                 env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1), True)
-            # print(qpos[:4])
+                 env.start_traj_st_leg[1, 0]]).reshape(-1, 1), True)
+
             env.end_traj_st_leg = self.right_to_left_transform(np.array(
                 [qpos[5, 0],
                  env.u.rightLeg.motorPd.pTarget[1],
@@ -87,18 +92,23 @@ class CassieTrajectory:
                  env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1), False)[[1, 3]]
         else:
 
-            env.start_traj_sw_leg = np.array([qpos[0, 0],
-                                              qpos[1, 0],
-                                              qpos[2, 0],
-                                              env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1)
-            env.start_traj_st_leg = np.array([env.u.rightLeg.motorPd.pTarget[1],
-                                              env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1)
+            env.start_traj_sw_leg = self.clip_left_joint_position(np.array([qpos[0, 0],
+                                                                            qpos[1, 0],
+                                                                            qpos[2, 0],
+                                                                            env.u.leftLeg.motorPd.pTarget[3]]),#+0.3]),
+                                                                  True).reshape(-1, 1)
+
+            env.start_traj_st_leg = self.clip_right_joint_position(np.array([0.,
+                                                                             env.u.rightLeg.motorPd.pTarget[1],
+                                                                             0.,
+                                                                             env.u.rightLeg.motorPd.pTarget[3]]),
+                                                                   False).reshape(-1, 1)[[1, 3]]
+
             env.end_traj_sw_leg = self.right_to_left_transform(np.array(
                 [env.u.rightLeg.motorPd.pTarget[0],
                  env.u.rightLeg.motorPd.pTarget[1],
                  env.u.rightLeg.motorPd.pTarget[2],
-                 env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1), True)
-
+                 env.start_traj_st_leg[1, 0]]).reshape(-1, 1), True)
             env.end_traj_st_leg = self.left_to_right_transform(np.array(
                 [qpos[0, 0],
                  env.u.leftLeg.motorPd.pTarget[1],
