@@ -23,6 +23,11 @@ if __name__ == "__main__":
         args = parser.parse_args()
 
         model = torch.load(model)
+        # Set seeds
+
+        import numpy as np
+        torch.manual_seed(0)
+        np.random.seed(0)
 
         eval_policy(model, max_traj_len=args.traj_len, visualize=True, verbose=True)
         exit()

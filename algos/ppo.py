@@ -314,7 +314,6 @@ class PPO:
                                                                                                    np.mean(kls),
                                                                                                    np.mean(a_loss),
                                                                                                    np.mean(c_loss)))
-            print(np.mean(sum_of_returns))
             if done:
                 break
 
