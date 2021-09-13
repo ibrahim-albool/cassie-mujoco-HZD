@@ -82,7 +82,7 @@ class CassieTrajectory:
             env.end_traj_sw_leg = self.left_to_right_transform(np.array(
                 [env.u.leftLeg.motorPd.pTarget[0],
                  env.u.leftLeg.motorPd.pTarget[1],
-                 env.u.leftLeg.motorPd.pTarget[2],
+                 env.ref_traj_sw_leg[2],
                  env.start_traj_st_leg[1, 0]]).reshape(-1, 1), True)
 
             env.end_traj_st_leg = self.right_to_left_transform(np.array(
@@ -107,7 +107,7 @@ class CassieTrajectory:
             env.end_traj_sw_leg = self.right_to_left_transform(np.array(
                 [env.u.rightLeg.motorPd.pTarget[0],
                  env.u.rightLeg.motorPd.pTarget[1],
-                 env.u.rightLeg.motorPd.pTarget[2],
+                 env.ref_traj_sw_leg[2],
                  env.start_traj_st_leg[1, 0]]).reshape(-1, 1), True)
             env.end_traj_st_leg = self.left_to_right_transform(np.array(
                 [qpos[0, 0],
@@ -284,7 +284,7 @@ class CassieTrajectory:
         # env.y_des_fltr.append(env.lateral_move_fil)
         # print("x vel " + str(env.dq_b[0]) + ", x fil " + str(env.dqx_b_fil))
         # print(env.time/250.)
-        filter_x_param = 0.005
+        filter_x_param = 0.01
         # filter the desired velocities
         # if env.time > 2500:
         #     env.v_x_desired = 0.2

@@ -104,12 +104,19 @@ class CassieHZD:
         #     Kdx = 0.25
 
         # Working gain for 2-SMO
-        # if env.time > 375:
-        #     Kpx = 0.05
-        #     Kdx = 0.14
+        # if env.time > 3750:
+        #     Kpx = 0.15
+        #     Kdx = 0.03068137931823731
         # else:
-        # Kpx = 0.10
-        # Kdx = 0.03
+        #     Kpx = 0.09936386078596114
+        #     Kdx = 0.04768137931823731
+
+
+
+        # Kpx = 0.4
+        # Kdx = 0.06
+
+
 
         #0.5
         # if env.time > 700:
@@ -129,6 +136,7 @@ class CassieHZD:
 
         u_sw = - self.sosmc_x(env.tg_velocity_x_fil - env.dqx_b_fil, env.v_x_ls - env.dqx_b_fil, Kpx, Kdx)
 
+        # u_sw_clipped = np.clip(u_sw+env.ref_traj_sw_leg[2],0.35 , 1.42)-env.ref_traj_sw_leg[2]
         env.delta_sw_hpitch = (offset_x + u_sw) * env.s_slow
         env.delta_sw_dhpitch = (offset_x + u_sw) * env.ds_slow
 
@@ -289,10 +297,10 @@ class CassieHZD:
             # cqvel[5] = 0.
             # if env.time < 200:
             #     fixing_z = True
-            # if env.time > 500:
-            if env.time > 375:
-               fixing_x = False
-                # fixing_y = False
+            if env.time > 1000:
+            # if env.time > 375:
+                fixing_x = False
+                fixing_y = False
             #     # env.step_proc.init_desired_spd()
             #     # fixing_y=False
             #     # release_x_fix = True
@@ -337,11 +345,24 @@ class CassieHZD:
         env.long_beta, env.long_omega, env.long_lambda, env.long_Ks = env.smo
         env.long_omega = 0.1
         env.long_beta = 1.5
-        # env.long_Ks = 2.0
 
-        # env.long_lambda = 0.1
+        # env.long_Ks =  2.0
 
-        env.long_s_dot = -env.long_s * env.long_beta + Kp * e + Kd * e_dot
+        env.long_lambda = 1.2
+
+        # temporarily taking the value of env.long_Ks
+        Ki = env.long_Ks
+        # Ki = 0.3
+
+        # if env.time>1250:
+        #     Ki = 0.55
+        #     env.long_lambda = 0.9
+        #     Kp = 0.25
+        #     Kd = 0.04
+
+        env.long_Ks = 0.23
+
+        env.long_s_dot = -env.long_s * env.long_beta + Kp * e + Kd * e_dot + Ki * self.integrator_x_2(e)
         env.long_tanh_term = env.long_Ks * np.tanh(env.long_s_dot/env.long_omega)
         u_sw = env.long_lambda * env.long_s + env.long_tanh_term
 
@@ -376,3 +397,9 @@ class CassieHZD:
         env.integrator_long_y_prev = env.integrator_long_y_prev + 5e-4 * env.integrator_long_u_prev
         env.integrator_long_u_prev = inp
         return env.integrator_long_y_prev
+
+    def integrator_x_2(self, inp):
+        env = self.env
+        env.integrator_long_y_prev_2 = env.integrator_long_y_prev_2 + 5e-4 * env.integrator_long_u_prev_2
+        env.integrator_long_u_prev_2 = inp
+        return env.integrator_long_y_prev_2

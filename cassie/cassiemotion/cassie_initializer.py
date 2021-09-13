@@ -117,7 +117,7 @@ class CassieInitializer:
         env.default_ipos = env.sim.get_body_ipos()
 
 
-        env.step_time = 0.400  # 350ms
+        env.step_time = 0.350  # 350ms
         env.step_const = 1.0 / env.step_time
         env.step_start_time = 0.0
         env.step_force_end_time = 1.0
@@ -171,11 +171,11 @@ class CassieInitializer:
         env.hzd_y_fp_lower_thrsh = -0.085
 
         # SMO Wider Ranges
-        env.Kfp_max = np.array([0.20, 0.10, 0.95, 0.07])
-        env.Kfp_min = np.array([0.01, 0.00, 0.00, 0.00])
+        env.Kfp_max = np.array([0.60, 0.10, 0.95, 0.07])
+        env.Kfp_min = np.array([0.00, 0.00, 0.00, 0.00])
 
-        env.smox_max = np.array([4.00, 9.999, 8.00, 0.30])
-        env.smox_min = np.array([0.00, 0.001, 0.00, 0.15])
+        env.smox_max = np.array([4.00, 9.999, 8.00, 1.00])
+        env.smox_min = np.array([0.00, 0.001, 0.00, 0.00])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
         env.Kt = np.array([0.5, 0.5, -0.5, -0.5])
@@ -219,8 +219,8 @@ class CassieInitializer:
 
         env.v_k_counter = 0.
 
-        # env.fil_para_x = 0.2
-        env.fil_para_x = 0.04
+        env.fil_para_x = 0.2
+        # env.fil_para_x = 0.04
 
         env.fil_para_y = 0.04
         env.init_lateral_velocity = 0.0
@@ -688,6 +688,9 @@ class CassieInitializer:
         env.integrator_long_y_prev = 0.
         env.long_s = 0.
         env.long_s_dot = 0.
+
+        env.integrator_long_y_prev_2 = 0.
+        env.integrator_long_u_prev_2 = 0.
 
 
         # 0.6

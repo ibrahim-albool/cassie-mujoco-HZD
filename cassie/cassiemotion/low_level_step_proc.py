@@ -23,7 +23,7 @@ class CassieLowStepProcessor:
         else:
             env.Kfp = pd_gains[9:13] * env.Kfp_gain + env.Kfp_offset
             env.smo = pd_gains[13:17] * env.smox_gain + env.smox_offset
-            env.fil_para_x = 0.04
+            # env.fil_para_x = 0.04
             # if env.tg_velocity_x_is_transient:
             #     # env.Kfp = pd_gains[9:13] * env.Kfp_gain + env.Kfp_offset
             #     # env.smo = pd_gains[13:17] * env.smox_gain + env.smox_offset
@@ -326,11 +326,11 @@ class CassieLowStepProcessor:
             env.u.leftLeg.motorPd.dTarget[0] += env.delta_sw_dhroll
             env.u.leftLeg.motorPd.torque[0] = env.s_L * env.u_st_hroll
 
-            env.u.leftLeg.motorPd.pGain[2] *= 1 - env.s_L
-            env.u.leftLeg.motorPd.dGain[2] *= 1 - env.s_L
+            # env.u.leftLeg.motorPd.pGain[2] *= 1 - env.s_L
+            # env.u.leftLeg.motorPd.dGain[2] *= 1 - env.s_L
             env.u.leftLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
             env.u.leftLeg.motorPd.dTarget[2] += env.delta_sw_dhpitch
-            env.u.leftLeg.motorPd.torque[2] = env.s_L * env.u_st_hpitch
+            # env.u.leftLeg.motorPd.torque[2] = env.s_L * env.u_st_hpitch
 
 
             # Stance legs
@@ -365,13 +365,11 @@ class CassieLowStepProcessor:
             env.u.rightLeg.motorPd.dTarget[0] += env.delta_sw_dhroll
             env.u.rightLeg.motorPd.torque[0] = env.s_R * env.u_st_hroll
 
-            env.u.rightLeg.motorPd.pGain[2] *= 1 - env.s_R
-            env.u.rightLeg.motorPd.dGain[2] *= 1 - env.s_R
-            # print(str(env.u.rightLeg.motorPd.pTarget[2]) + " before adding hpitch")
+            # env.u.rightLeg.motorPd.pGain[2] *= 1 - env.s_R
+            # env.u.rightLeg.motorPd.dGain[2] *= 1 - env.s_R
             env.u.rightLeg.motorPd.pTarget[2] += env.delta_sw_hpitch
-            # print(str(env.u.rightLeg.motorPd.pTarget[2]) + " after adding hpitch")
             env.u.rightLeg.motorPd.dTarget[2] += env.delta_sw_dhpitch
-            env.u.rightLeg.motorPd.torque[2] = env.s_R * env.u_st_hpitch
+            # env.u.rightLeg.motorPd.torque[2] = env.s_R * env.u_st_hpitch
 
 
             # Stance legs
