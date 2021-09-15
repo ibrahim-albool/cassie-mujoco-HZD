@@ -15,32 +15,21 @@ class CassieHZD:
         else:
             env.abduction_direction = 1
             sw_abduction = 5
-        # @ (x,y)=(0,0) Kpy = 0.7 Kdy = 0.05
 
-        # Kpy = 0.6
-        # Kdy = 0.037
 
-        # Kpy = 0.30
-        # Kdy = 0.00
-        #
-        #
-        # if env.time > 1000:
-        #     Kpy = 0.45
-        #     Kdy = 0.030
-        #     # Kpy = 0.38
-        #     # Kdy = 0.035
+        # Kpy = 0.5
+        # Kdy = 0.03
 
-        # @ (x,y)=(0.2,0)
-        # Kpx = 0.
-        # Kdx = 0.
+
 
         # foot placement in frontal plane + add roll angle in outputs
-        dqy_b_avg_1 = env.lateral_velocity_weight * env.dqy_b_fil + (1 - env.lateral_velocity_weight) * env.dqy_b_start
-        lateral_ftpl = Kpy * (dqy_b_avg_1 - env.v_y_desired) + Kdy * (dqy_b_avg_1 - env.v_final_avgy)
-        p = 1
+        lateral_ftpl = Kpy * (env.dqy_b_fil - env.v_y_desired) + Kdy * (env.dqy_b_fil - env.v_final_avgy)
 
-        env.delta_sw_hroll = p * lateral_ftpl * env.s_slow
-        env.delta_sw_dhroll = p * lateral_ftpl * env.ds_slow
+        env.delta_sw_hroll = lateral_ftpl * env.s_slow
+        env.delta_sw_dhroll = lateral_ftpl * env.ds_slow
+
+        # env.delta_sw_hroll = 0.
+        # env.delta_sw_dhroll = 0.
 
         # print(env.delta_sw_hroll)
 
@@ -172,7 +161,6 @@ class CassieHZD:
         # print("Kppitch ,Kdpitch " + str(Kppitch) + ', ' + str(Kdpitch))
         # print("Kproll ,Kdroll " + str(Kproll) + ', ' + str(Kdroll))
 
-        foot_theta = 0.
         if env.left_leg_swinging:
             foot_theta = env.theta_fl
         else:
@@ -233,20 +221,24 @@ class CassieHZD:
             env.s1 = env.t1 / env.shift_time
             env.lateral_shift = env.shift_distance * env.s1
         else:
-            env.lateral_shift = 0
+            env.lateral_shift = 0.
 
         left_tune = - env.s2 * max(env.s_L, env.s_R) * (env.Kp_lateral_stand * (env.phi - env.roll_des_fil - (-env.lateral_shift)) + env.Kd_lateral_stand * env.sim.qvel()[3])
         right_tune = env.s2 * max(env.s_L, env.s_R) * (env.Kp_lateral_stand * (env.phi - env.roll_des_fil - (-env.lateral_shift)) + env.Kd_lateral_stand * env.sim.qvel()[3])
 
         # Inverse kinematics
-        qthigh_d_L, qknee_d_L = env.trajectory_utils.inverse_kinematics_p(env.pitch_des_fil, min(env.LL_des_fil + left_tune, 0.81))
-        qthigh_d_R, qknee_d_R = env.trajectory_utils.inverse_kinematics_p(env.pitch_des_fil, min(env.LL_des_fil + right_tune, 0.81))
-        dqthigh_d_L, dqknee_d_L = env.trajectory_utils.inverse_kinematics_v(env.pitch_des_fil, min(env.LL_des_fil + left_tune, 0.81), 0, 0)
-        dqthigh_d_R, dqknee_d_R = env.trajectory_utils.inverse_kinematics_v(env.pitch_des_fil, min(env.LL_des_fil + right_tune, 0.81), 0, 0)
+        qthigh_d_L, qknee_d_L = env.trajectory_utils.inverse_kinematics_p(env.pitch_des_fil, min(env.LL_des_fil + left_tune, 0.90))
+        qthigh_d_R, qknee_d_R = env.trajectory_utils.inverse_kinematics_p(env.pitch_des_fil, min(env.LL_des_fil + right_tune, 0.90))
+        dqthigh_d_L, dqknee_d_L = env.trajectory_utils.inverse_kinematics_v(env.pitch_des_fil, min(env.LL_des_fil + left_tune, 0.90), 0, 0)
+        dqthigh_d_R, dqknee_d_R = env.trajectory_utils.inverse_kinematics_v(env.pitch_des_fil, min(env.LL_des_fil + right_tune, 0.90), 0, 0)
         y_thigh = np.array([qpos[2] - qthigh_d_L, qpos[7] - qthigh_d_R])
         dy_thigh = np.array([qvel[2] - dqthigh_d_L, qvel[7] - dqthigh_d_R])
         y_knee = np.array([qpos[3] - qknee_d_L, qpos[8] - qknee_d_R])
         dy_knee = np.array([qvel[3] - dqknee_d_L, qvel[8] - dqknee_d_R])
+
+        # These are only used at the beginning of walking by taking the correct reference values.
+        env.u.rightLeg.motorPd.pTarget[3] = qknee_d_R
+        env.u.leftLeg.motorPd.pTarget[3] = qknee_d_L
 
         Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
 
@@ -289,18 +281,20 @@ class CassieHZD:
             # fixing_y = True
             # fixing_z = False
             # release_x_fix = False
-            fixing_x = True
-            fixing_y = True
+            fixing_x = False
+            fixing_y = False
             fixing_z = False
             release_x_fix = False
             # env.s = 0.
             # cqvel[5] = 0.
             # if env.time < 200:
             #     fixing_z = True
-            if env.time > 1000:
+            # if env.time > 1000:
             # if env.time > 375:
-                fixing_x = False
-                fixing_y = False
+            # if env.time > 875:
+            # if env.time > 1250:
+            # #     fixing_x = False
+            #     fixing_y = False
             #     # env.step_proc.init_desired_spd()
             #     # fixing_y=False
             #     # release_x_fix = True
@@ -343,24 +337,40 @@ class CassieHZD:
     def sosmc_x(self, e, e_dot, Kp, Kd):
         env = self.env
         env.long_beta, env.long_omega, env.long_lambda, env.long_Ks = env.smo
-        env.long_omega = 0.1
-        env.long_beta = 1.5
+
+
 
         # env.long_Ks =  2.0
 
-        env.long_lambda = 1.2
+        # env.long_lambda = 1.2
 
         # temporarily taking the value of env.long_Ks
-        Ki = env.long_Ks
+        Ki = env.long_omega
         # Ki = 0.3
+        # Kp = 0.4
+        # Kd = 0.06
 
         # if env.time>1250:
-        #     Ki = 0.55
+        # if env.tg_velocity_x_fil > 0.7:
+        #     Ki = 0.2
         #     env.long_lambda = 0.9
         #     Kp = 0.25
         #     Kd = 0.04
+        #
+        # if env.tg_velocity_x_fil < 0.1 and env.time > 2500:
+        #     Ki = 0.2
+        #     env.long_lambda = 0.5
+        #     Kp = 0.2
+        #     Kd = 0.06
+        # if env.time > 2812:
+        #     Ki = 0.2
+        #     env.long_lambda = 1.2
+        #     Kp = 0.25
+        #     Kd = 0.04
 
-        env.long_Ks = 0.23
+        # env.long_Ks = 0.23
+        env.long_omega = 0.1
+        env.long_beta = 1.5
 
         env.long_s_dot = -env.long_s * env.long_beta + Kp * e + Kd * e_dot + Ki * self.integrator_x_2(e)
         env.long_tanh_term = env.long_Ks * np.tanh(env.long_s_dot/env.long_omega)
@@ -403,3 +413,10 @@ class CassieHZD:
         env.integrator_long_y_prev_2 = env.integrator_long_y_prev_2 + 5e-4 * env.integrator_long_u_prev_2
         env.integrator_long_u_prev_2 = inp
         return env.integrator_long_y_prev_2
+
+
+    def integrator_y_2(self, inp):
+        env = self.env
+        env.integrator_lat_y_prev_2 = env.integrator_lat_y_prev_2 + 5e-4 * env.integrator_lat_u_prev_2
+        env.integrator_lat_u_prev_2 = inp
+        return env.integrator_lat_y_prev_2

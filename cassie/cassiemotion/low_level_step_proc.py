@@ -18,8 +18,10 @@ class CassieLowStepProcessor:
         env.P = env.P_init
         # env.P = np.array([1100, 1000, 1300., 1600., 0])
         if env.robot_is_initializing:
+            env.Kt = np.array([1500, 25, -1000, -25])
             env.Kfp = np.array([0, 0, 0, 0])
-            env.P = np.array([400, 200, 200, 500., 600.])
+            env.D = np.array([4., 4., 10., 90., 80.])
+            env.P = np.array([400, 200, 200, 550., 600.])
         else:
             env.Kfp = pd_gains[9:13] * env.Kfp_gain + env.Kfp_offset
             env.smo = pd_gains[13:17] * env.smox_gain + env.smox_offset

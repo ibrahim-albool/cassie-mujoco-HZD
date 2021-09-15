@@ -9,9 +9,9 @@ class CassieStatePlotter:
 
     def capture_sample_for_plotting(self, include_stance=False, include_swing=False, include_orientation=False):
         env = self.env
+        env.height_list.append(env.sim.qpos()[2])
         if env.robot_is_initializing:
             return None
-        env.height_list.append(env.sim.qpos()[2])
         torques = np.array([env.cassie_state.motor.torque[0],
                             env.cassie_state.motor.torque[1],
                             env.cassie_state.motor.torque[2],
@@ -325,12 +325,12 @@ class CassieStatePlotter:
     def plot_robot_height(self):
         env = self.env
         plt.figure('Robot Height and reward')
-        plt.subplot(211)
+        plt.subplot(111)
         plt.title('Height')
-        plt.plot(env.height_list)
-        plt.subplot(212)
-        plt.title('Height reward')
-        plt.plot(env.reward_list[-1])
+        plt.plot(np.arange(len(env.height_list)) / 250., env.height_list)
+        # plt.subplot(212)
+        # plt.title('Height reward')
+        # plt.plot(env.reward_list[-1])
         plt.get_current_fig_manager().window.setGeometry(1920, 0, 960, 520)
         plt.show()
 
@@ -392,16 +392,17 @@ class CassieStatePlotter:
     def plot_torso_velocities(self, longitudinal=True, lateral=True):
         env = self.env
         if longitudinal:
-            x = np.arange(len(env.x_vel)) / 250.
+            x = np.arange(len(env.x_vel_fltr)) / 250.
             plt.figure('Longitudinal Torso Velocity')
             a, = plt.plot(x, env.x_des_fltr, label='Desired Velocity')
             b, = plt.plot(x, env.x_vel_fltr, label='Filtered Velocity')
-            c, = plt.plot(x, env.x_vel, label='Velocity')
-            plt.legend(handles=[a, b, c])
+            # c, = plt.plot(x, env.x_vel, label='Velocity')
+            # plt.legend(handles=[a, b, c])
+            plt.legend(handles=[a, b])
         if lateral:
-            x = np.arange(len(env.y_vel)) / 250.
+            x = np.arange(len(env.y_vel_fltr)) / 250.
             plt.figure('Lateral Torso Velocity')
-            plt.plot(x, env.y_vel)
+            # plt.plot(x, env.y_vel)
             plt.plot(x, env.y_vel_fltr)
             plt.plot(x, env.y_des_fltr)
         if lateral or longitudinal:

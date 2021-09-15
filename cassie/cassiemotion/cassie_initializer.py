@@ -1,6 +1,7 @@
 import numpy as np
 import os
 from ..cassiemujoco import pd_in_t
+from ..cassiemujoco.cassiemujoco_ctypes import cassie_user_in_t
 
 class CassieInitializer:
     def __init__(self, cassie_env, dynamics_randomization=False):
@@ -13,69 +14,19 @@ class CassieInitializer:
         env.sim.set_const()
 
         env.qpos_init = np.array(env.sim.qpos())
-        env.qvel_init = np.array(env.sim.qvel())
+        env.qvel_init = np.zeros_like(env.sim.qvel())
 
-        #Roll
-        env.qpos_init[7] = -0.04
-        env.qpos_init[21] = 0.04
 
-        # Yaw
-        env.qpos_init[8] = 0
-        env.qpos_init[22] = 0
 
-        # Pitch
-        # 0.4973
-        # env.qpos_init[9] = 0.8
-        # env.qpos_init[23] = 0.8
-        env.qpos_init[9] = 0.64942189260856
-        env.qpos_init[23] = 0.64942189260856
-
-        # #Knee
-        # env.qpos_init[14] = -1.2
-        # env.qpos_init[28] = -1.2
-        env.qpos_init[14] = - 1.3334320364727252
-        env.qpos_init[28] = - 1.3334320364727252
-
-        #Feet
-        env.qpos_init[20] = - 1.9092037919165366
-        env.qpos_init[34] = - 1.9092037919165366
-
-        #----------------
-        #Knee - 1.3334320364727252
-        #Pitch 0.64942189260856
-        #foot - 1.9092037919165366
-        #height 0.8606280830619402
-        #-------------
-
-        # env.qpos_init[2] = 1.005
-        # print("pelvis z " + str(env.qpos_init[2]))
-
-        env.qpos_init = np.array([1.86499139e-01, -3.19743790e-09, 9.24998678e-01, 9.99997806e-01, 1.53897272e-05, 1.70505807e-03, -1.21636573e-03
-         , -4.28015941e-02, 1.37060836e-02, 4.94333640e-01 # Left
-         , 9.52618240e-01, -1.56527558e-02, 2.82201705e-02, -3.02451819e-01
-         , -1.36881377e+00, -4.16509069e-02, 1.69620002e+00, -3.26879293e-02, -1.53991801e+00, 1.52149409e+00, -1.64777725e+00
-
-         , 4.27376108e-02, 1.46151867e-04, 5.97446874e-01
-         , 9.52787867e-01, 2.39545793e-03, -2.40013741e-02, -3.02677183e-01
-         , -1.36911228e+00, -4.09732288e-02, 1.69481853e+00, -3.21991366e-02, -1.64346685e+00, 1.62502639e+00, -1.75053889e+00])
-
-        env.qvel_init = np.zeros((32,))
-        env.qpos_init[14] = - 1.5
-        env.qpos_init[28] = - 1.5
-
-        env.qpos_init[9] = 0.7
-        env.qpos_init[23] = 0.7
-
-        #Roll
-        env.qpos_init[7] = -0.04
-        env.qpos_init[21] = 0.04
-
-        # env.qpos_init[7] = -0.0325
-        # env.qpos_init[21] = 0.0325
-        # env.qpos_init[9] = env.qpos_init[23]
-        # env.qpos_init[14:21] = env.qpos_init[28:35]
-
-        # print(env.qpos_init[14])
+        env.qpos_init = np.array(
+            [0.18607161235141106, 0.0200044060772234, 0.8730149386876728, 0.9997991557513793, -0.015756165690627526,
+             -0.011928444000251044, 0.003332210271218557, -0.006207757926454563, -0.005777367435468128,
+             0.6466728203558499, 0.924111157851909, -0.014399958491725557, 0.03788402945728628, -0.3799684321639365,
+             -1.5328839264855525, -0.046214936489505073, 1.8611300744672865, -0.029302760443227834, -1.7196217878462163,
+             1.7011374550263716, -1.8256491134133739, 0.020111333294967507, 0.003069480469484468, 0.6147479225788108,
+             0.9312548482041944, 0.0017853724948693082, -0.030446616409449633, -0.3630898286794243, -1.491064647870291,
+             -0.05119440612044344, 1.844110094554692, -0.04263335685431664, -1.7065783055718189, 1.6881281608474872,
+             -1.8129533656938435])
 
         env.sim.set_qpos(env.qpos_init.tolist())
 
@@ -100,7 +51,7 @@ class CassieInitializer:
         env.time = 0  # number of time steps in current episode
         # env.phase = 0  # portion of the phase the robot is in
         env.counter = 0  # number of phase cycles completed in episode
-        env.step_length = 100
+        env.step_length = 87
 
         # NOTE: a reference trajectory represents ONE phase cycle
         # env.phaselen = floor(len(env.trajectory) / env.simrate) - 1
@@ -134,21 +85,17 @@ class CassieInitializer:
         env.ref_traj_st_leg = np.zeros((4,))
 
         # swing joints limits                    LR         LY       LP      LK        LF      RR       RY       RP       RK      RF
-        env.swing_joints_upper_limit = np.array([ 0.0500, 0.0767 , 1.4200 ,-1.000  , -1.2494, 0.2000, 0.1090 , 1.4200, -1.000 , -1.2494])
-        env.swing_joints_lower_limit = np.array([-0.2000, -0.1090, 0.0000 , -2.9000, -2.2794,-0.0500, -0.0767, 0.0000, -2.9000, -2.2794])
+        env.swing_joints_upper_limit = np.array([ 0.2000, 0.0767 , 1.4200 ,-1.000  , -1.2494, 0.2000, 0.1090 , 1.4200, -1.000 , -1.2494])
+        env.swing_joints_lower_limit = np.array([-0.2500, -0.1090, 0.0000 , -2.9000, -2.2794,-0.1500, -0.0767, 0.0000, -2.9000, -2.2794])
 
         # stance joints limits                      LR       LY      LP        LK       LF      RR      RY       RP       RK        RF
-        env.stance_joints_upper_limit = np.array([0.2000, 0.0968 , 1.2728 , -1.3500, -1.3918, 0.2500, 0.0960 , 1.2728, -1.3500, -1.3918])
-        env.stance_joints_lower_limit = np.array([-0.2500, -0.0960, 0.0000, -1.3500, -1.8402,-0.2000, -0.0968, 0.0000, -1.3500, -1.8402])
+        env.stance_joints_upper_limit = np.array([0.2000, 0.0968 , 1.2728 , -1.3600, -1.3918, 0.2500, 0.0960 , 1.2728, -1.3600, -1.3918])
+        env.stance_joints_lower_limit = np.array([-0.2500, -0.0960, 0.0000, -1.3600, -1.8402,-0.2000, -0.0968, 0.0000, -1.3600, -1.8402])
 
 
 
         # env.joints_torque_limit = np.array([160, 120, 160, 200, 45])
         env.joints_torque_limit = np.array([300, 300, 300, 400, 45])
-
-        env.init_counter = 0
-
-        env.init_joints = np.array([0.0860, 9.2e-5, 0.4538, -1.2080, -1.6546, -0.0857, -1.2271e-4, 0.4537, -1.2078, -1.6547])
 
         # Absolute limits
         # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)
@@ -171,10 +118,10 @@ class CassieInitializer:
         env.hzd_y_fp_lower_thrsh = -0.085
 
         # SMO Wider Ranges
-        env.Kfp_max = np.array([0.60, 0.10, 0.95, 0.07])
+        env.Kfp_max = np.array([0.60, 0.60, 0.95, 0.10])
         env.Kfp_min = np.array([0.00, 0.00, 0.00, 0.00])
 
-        env.smox_max = np.array([4.00, 9.999, 8.00, 1.00])
+        env.smox_max = np.array([4.00, 1.000, 8.00, 0.40])
         env.smox_min = np.array([0.00, 0.001, 0.00, 0.00])
 
         # Kproll:+, Kdroll:+, Kppitch:-, Kdpitch:-
@@ -219,9 +166,8 @@ class CassieInitializer:
 
         env.v_k_counter = 0.
 
-        env.fil_para_x = 0.2
-        # env.fil_para_x = 0.04
 
+        env.fil_para_x = 0.04
         env.fil_para_y = 0.04
         env.init_lateral_velocity = 0.0
         env.lateral_velocity_weight = 1.
@@ -232,8 +178,6 @@ class CassieInitializer:
         env.dqx_b_fil = 0.
         env.dqy_b_fil = 0.
         env.dqz_b_fil = 0.
-
-        env.dqx_b_fil_fil = 0.
 
         env.phi_desired = 0.
         env.phi_rate_desired = 0.
@@ -248,23 +192,6 @@ class CassieInitializer:
 
         # yaw
         env.psi = 0.
-
-
-        taw_step = 0.004 / (env.step_time - 0.004)
-        taw = np.arange(0, 1.002, taw_step).reshape(-1, 1)
-
-        # Bezier Position
-        taws_pos = np.power(1.0 - taw, np.arange(5, -1, -1)) * np.power(taw, np.arange(6))
-        taws_pos *= np.array([1.0, 5, 10.0, 10.0, 5.0, 1.0])
-        env.taws_pos = np.transpose(taws_pos)
-
-        # Bezier Velocity
-        taws_vel = np.power(1.0 - taw, np.arange(4, -1, -1)) * np.power(taw, np.arange(5))
-        taws_vel = np.concatenate((taws_vel, np.zeros_like(taw)), axis=1) * np.arange(-5, 1, 1) + \
-                 np.concatenate((np.zeros_like(taw), taws_vel), axis=1) * np.arange(6)
-        taws_vel *= np.array([1.0, 5, 10.0, 10.0, 5.0, 1.0])
-        env.taws_vel = np.transpose(taws_vel)
-
 
         # env.impact_filter_alpha = 0.015
         env.impact_filter_alpha = 0.6
@@ -389,12 +316,12 @@ class CassieInitializer:
         env.s2 = 0.
         env.pitch_des_fil = 0.0
         env.roll_des_fil = 0.0
-        env.LL_des_fil = 0.90
+        env.LL_des_fil = 0.81
         env.lateral_shift = 0.
         env.Kp_lateral_stand = 2.
         env.Kd_lateral_stand = 0.025
 
-        env.stand_offset = 0.005
+        env.stand_offset = 0.0225
         env.standing_abduction_offset = 0.04
 
         env.fix_pelvis_translation = True
@@ -411,6 +338,9 @@ class CassieInitializer:
         # env.phase = random.randint(0, env.phaselen)
 
         env.u = pd_in_t()
+        # env.cassie_state = env.sim.step_pd(env.u)
+        env.u_ = cassie_user_in_t()
+        env.cassie_state = env.sim.step_w_state_out(env.u_)
 
         env.time = 0
         env.counter = 0
@@ -591,7 +521,6 @@ class CassieInitializer:
         env.dqx_b_fil = 0.
         env.dqy_b_fil = 0.
         env.dqz_b_fil = 0.
-        env.dqx_b_fil_fil = 0.
 
         env.tg_velocity_x_fil = 0.
         env.tg_velocity_x_fil_prev = 0.
@@ -659,18 +588,19 @@ class CassieInitializer:
         env.t2 = 0.
         env.pitch_des_fil = 0.0
         env.roll_des_fil = 0.0
-        env.LL_des_fil = 0.90
+        env.LL_des_fil = 0.848
         env.lateral_shift = 0.
 
         env.t1 = 0.
         env.s1 = 0.
-        env.shift_time = 0.5
-        env.shift_distance = 0.05
         env.task_next = 2
         env.task = 2
         env.task_prev = 2
-        env.time_to_go_walking = 1.1
-        env.standing_switch_time = 0.6
+
+        env.shift_time = 0.5
+        env.shift_distance = 0.04
+        env.time_to_go_walking = 0.501
+        env.standing_switch_time = env.time_to_go_walking - env.shift_time
 
         env.swing_grf = 0.
         env.stance_grf = 0.
@@ -692,6 +622,9 @@ class CassieInitializer:
         env.integrator_long_y_prev_2 = 0.
         env.integrator_long_u_prev_2 = 0.
 
+        env.integrator_lat_y_prev_2 = 0.
+        env.integrator_lat_u_prev_2 = 0.
+
 
         # 0.6
         # env.long_beta =  1.5
@@ -712,6 +645,8 @@ class CassieInitializer:
         env.dont_release = True
 
         self.reset_gains()
+
+        env.update_prev_speed = False
 
         # for 2-SMC long debugging and observation
         env.long_s_list = []
@@ -776,13 +711,42 @@ class CassieInitializer:
 
     def inject_gains(self):
         env = self.env
-        env.P_init[:4] = np.array([831.9210638785785, 2244.8575410555877, 571.8504673866058, 465.1914363035248])
-        env.D_max[:4] = np.array([1.4136782255904758, 51.74737120060577, 29.795749672449546, 31.244578754631956])
+        # env.P_init[:4] = np.array([831.9210638785785, 2244.8575410555877, 571.8504673866058, 465.1914363035248])
+        # env.D_max[:4] = np.array([35.97354555452854, 14.312396147702538, 31.52232068420772, 21.327233525962537])
 
-        env.Kfp_max = np.array([2.2952523341167064, 2.1555227209525474, 0.95, 0.07])
-        env.Kfp_min = np.array([0.7661171391739886, 1.1127468824340832, 0.00, 0.00])
+        # env.Kfp_max = np.array([0.21783586998806626, 0.6331988778508347, 0.7215908457221254, 0.13945560526542616])
+        # env.Kfp_min = np.array([0.00012408310554258735, 0.024064399143157448, 0.18172866502031537, 0.0459548459418932])
 
-        env.Kt_max = np.array([2803.4888761733982, 39.941628521034275, -673.7662758438378, -49.80861346024088])
+        # env.Kt_max = np.array([2796.5104721123926, 29.476484986639893, -813.9004483436879, -33.02670283677246])
 
-        env.smox_max = np.array([4.00, 9.999, 0.5617598390940293, 8.523045500522255])
-        env.smox_min = np.array([0.00, 0.001, 0.04775106336789295, 2.744884538065383])
+        # env.smox_max = np.array([4.00, 9.999, 2.8045364246711717, 0.3147948975139483])
+        # env.smox_max = np.array([4.00, 9.999, 4.0045364246711717, 0.6047948975139483])
+        # env.smox_min = np.array([0.00, 0.001, 0.003840558375958812, 0.1206024189869055])
+
+        # env.fil_para_x = 0.041265310385818176
+        # env.fil_para_y = 0.03702523311482363
+
+        env.Kfp_max = np.array([0.42424052141766646, 0.4477459246587584, 2.0015908457221254, 2.00945560526542616])
+        env.Kfp_min = np.array([0.00078562902553875, 0.20435552285584238, 0.00172866502031537, 0.0059548459418932])
+        # env.Kfp_min = np.array([0.25078562902553875, 0.20435552285584238, 0.00172866502031537, 0.0059548459418932])
+
+        # env.smox_max = np.array([4.00, 0.15336887785934572, 1.5967691369609147, 0.1731936825124723])
+        env.smox_max = np.array([4.00, 0.55336887785934572, 1.5967691369609147, 0.1731936825124723])
+        env.smox_min = np.array([0.00, 0.08101466950436559, 0.557975473553709, 0.13534732977301572])
+
+
+
+
+
+        # {
+        #     "Kfp_px_max": 0.32424052141766646,
+        #     "Kfp_dx_max": 0.4477459246587584,
+        #     "Kfp_px_min": 0.25078562902553875,
+        #     "Kfp_dx_min": 0.20435552285584238,
+        #     "Kfp_ix_max": 0.15336887785934572,
+        #     "smox_max_lmda": 1.5967691369609147,
+        #     "smox_max_ks": 0.1731936825124723,
+        #     "Kfp_ix_min": 0.08101466950436559,
+        #     "smox_min_lmda": 0.557975473553709,
+        #     "smox_min_ks": 0.13534732977301572
+        # }

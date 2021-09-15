@@ -80,16 +80,15 @@ class CassieTrajectory:
                                                                   False).reshape(-1, 1)[[1, 3]]
 
             env.end_traj_sw_leg = self.left_to_right_transform(np.array(
-                [env.u.leftLeg.motorPd.pTarget[0],
+                [env.ref_traj_sw_leg[0],
                  env.u.leftLeg.motorPd.pTarget[1],
                  env.ref_traj_sw_leg[2],
-                 env.start_traj_st_leg[1, 0]]).reshape(-1, 1), True)
-
+                 env.ref_traj_sw_leg[3]]).reshape(-1, 1), True)
             env.end_traj_st_leg = self.right_to_left_transform(np.array(
                 [qpos[5, 0],
                  env.u.rightLeg.motorPd.pTarget[1],
                  qpos[7, 0],
-                 env.u.rightLeg.motorPd.pTarget[3]]).reshape(-1, 1), False)[[1, 3]]
+                 env.ref_traj_st_leg[1]]).reshape(-1, 1), False)[[1, 3]]
         else:
 
             env.start_traj_sw_leg = self.clip_left_joint_position(np.array([qpos[0, 0],
@@ -105,15 +104,15 @@ class CassieTrajectory:
                                                                    False).reshape(-1, 1)[[1, 3]]
 
             env.end_traj_sw_leg = self.right_to_left_transform(np.array(
-                [env.u.rightLeg.motorPd.pTarget[0],
+                [env.ref_traj_sw_leg[0],
                  env.u.rightLeg.motorPd.pTarget[1],
                  env.ref_traj_sw_leg[2],
-                 env.start_traj_st_leg[1, 0]]).reshape(-1, 1), True)
+                 env.ref_traj_sw_leg[3]]).reshape(-1, 1), True)
             env.end_traj_st_leg = self.left_to_right_transform(np.array(
                 [qpos[0, 0],
                  env.u.leftLeg.motorPd.pTarget[1],
                  qpos[2, 0],
-                 env.u.leftLeg.motorPd.pTarget[3]]).reshape(-1, 1), False)[[1, 3]]
+                 env.ref_traj_st_leg[1]]).reshape(-1, 1), False)[[1, 3]]
 
     # Generates speed and position trajectories basically for all the motors of the swinging leg except for the ankle's motor.
     # The function also generates the trajectory for the hip motors (roll and pitch) of the stance leg in the reverse direction
@@ -273,7 +272,7 @@ class CassieTrajectory:
         env.dqy_b_fil = env.trajectory_utils.first_order_filter(env.dqy_b_fil, env.dq_b[1], env.fil_para_y)
         env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
 
-        # env.dqx_b_fil_fil = env.trajectory_utils.first_order_filter(env.dqx_b_fil_fil, env.dqx_b_fil, 0.01)
+
 
         # env.x_vel.append(env.dq_b[0])
         # env.x_vel_fltr.append(env.dqx_b_fil)
@@ -307,12 +306,13 @@ class CassieTrajectory:
         env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.01)
         # print(env.v_x_desired)
 
-        if env.s >= env.step_force_end_time:
+        if env.update_prev_speed:
             env.v_x_ls = env.dqx_b_fil
             env.v_y_ls = env.dqy_b_fil
             env.v_final_avgy = env.lateral_velocity_weight * env.dqy_b_fil \
                                + (1 - env.lateral_velocity_weight) * env.dqy_b_start
             env.dqy_b_start = env.dqy_b_fil
+            env.update_prev_speed = False
 
     # calculating s for the next step
     def calc_s(self):
