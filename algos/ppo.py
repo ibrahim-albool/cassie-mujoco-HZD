@@ -475,7 +475,7 @@ def run_experiment(args):
     while timesteps < args.timesteps:
         kl, a_loss, c_loss, steps = algo.do_iteration(args.sample, args.traj_len, args.epochs,
                                                       batch_size=args.batch_size, kl_thresh=args.kl)
-        eval_reward = eval_policy(algo.actor, env, episodes=5, max_traj_len=args.traj_len, verbose=False,
+        eval_reward = eval_policy(algo.actor, env, episodes=3, max_traj_len=args.traj_len, verbose=False,
                                   visualize=False)
 
         timesteps += steps
@@ -510,7 +510,7 @@ def run_experiment_with_optuna(args):
     # repeat the optimization
     number_of_repetitions = 5
     for s_num in range(number_of_repetitions):
-        study.optimize(lambda trial: objective(args, trial), n_trials=1000)
+        study.optimize(lambda trial: objective(args, trial), n_trials=5000)
 
         pruned_trials = study.get_trials(deepcopy=False, states=[TrialState.PRUNED])
         complete_trials = study.get_trials(deepcopy=False, states=[TrialState.COMPLETE])
@@ -642,10 +642,10 @@ def objective(args, trial):
 
 def prepare_hyperparams(trial):
     params_dict = {
-        "P_init": True,
-        "D_max": True,
+        "P_init": False,
+        "D_max": False,
         "Kfp": True,
-        "Kt_max": True,
+        "Kt_max": False,
         "smox": True,
         "swing_joints": False,
         "stance_joints": False,
@@ -672,10 +672,10 @@ def prepare_hyperparams(trial):
         ])
     if params_dict["Kfp"]:
         hyperparams[10:14] = np.array([
-            tflt("Kfp_px_max", 0., 20.),
-            tflt("Kfp_dx_max", 0., 20.),
-            0.95,  # tflt("Kfp_py_max", 0., 20.),
-            0.07,  # tflt("Kfp_dy_max", 0., 20.)
+            tflt("Kfp_px_max", 0., 2.),
+            tflt("Kfp_dx_max", 0., 0.8),
+            2.,  # tflt("Kfp_py_max", 0., 2.),
+            1.,  # tflt("Kfp_dy_max", 0., 1.0)
         ])
         hyperparams[14:18] = np.array([
             tflt("Kfp_px_min", 0., hyperparams[10]),
@@ -690,30 +690,32 @@ def prepare_hyperparams(trial):
                                        tflt("Kt_max_dp", -80., 0.)])
     if params_dict["smox"]:
         hyperparams[22:26] = np.array([
-            0.,  # tflt("smox_max_0", 0., 20.),
-            0.,  # tflt("smox_max_1", 0., 20.),
-            tflt("smox_max_lmda", 0., 20.),
-            tflt("smox_max_ks", 0., 20.)
+            0.,  # tflt("smox_max_0", 0., 0.5),
+            tflt("Kfp_ix_max", 0., 1.0),
+            tflt("smox_max_lmda", 0., 8.),
+            tflt("smox_max_ks", 0., 0.4)
         ])
         hyperparams[26:30] = np.array([
             0.,  # tflt("smox_min_0", 0., hyperparams[22]),
-            0.,  # tflt("smox_min_1", 0., hyperparams[23]),
+            tflt("Kfp_ix_min", 0., hyperparams[23]),
             tflt("smox_min_lmda", 0., hyperparams[24]),
             tflt("smox_min_ks", 0., hyperparams[25])
         ])
     if params_dict["swing_joints"]:
         hyperparams[30:35] = np.array([
             tflt("swing_joints_max_roll", -0.270, 0.401),
-            tflt("swing_joints_max_yaw", -0.418, 0.418),
-            tflt("swing_joints_max_pitch", -0.899, 1.420),
-            tflt("swing_joints_max_knee", -2.900, -0.609),
-            -1.2494])
+            0.0767,  # tflt("swing_joints_max_yaw", -0.418, 0.418),
+            1.4200,  # tflt("swing_joints_max_pitch", -0.899, 1.420),
+            -1.000,  # tflt("swing_joints_max_knee", -2.900, -0.609),
+            -1.2494
+        ])
         hyperparams[40:45] = np.array([
             tflt("swing_joints_min_roll", -0.270, hyperparams[30]),
-            tflt("swing_joints_min_yaw", -0.418, hyperparams[31]),
-            tflt("swing_joints_min_pitch", -0.899, hyperparams[32]),
-            tflt("swing_joints_min_knee", -2.900, hyperparams[33]),
-            -2.2794])
+            - 0.1090,  # tflt("swing_joints_min_yaw", -0.418, hyperparams[31]),
+            0.0000,  # tflt("swing_joints_min_pitch", -0.899, hyperparams[32]),
+            -2.9000,  # tflt("swing_joints_min_knee", -2.900, hyperparams[33]),
+            -2.2794
+        ])
         hyperparams[35:40] = np.array([
             max(-hyperparams[30], -hyperparams[40]),
             max(-hyperparams[31], -hyperparams[41]),
