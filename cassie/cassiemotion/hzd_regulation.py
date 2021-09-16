@@ -16,28 +16,47 @@ class CassieHZD:
             env.abduction_direction = 1
             sw_abduction = 5
 
+        # Kiy = env.smo[0]
+        Kpy = 0.5
+        Kdy = 0.03
+        # Kiy = 0.05
+        # Kpy = 0.45
+        # Kdy = 0.45
+        # for filter 0.025
+        # Kpy, Kdy, Kiy = 0.2, 0.6, 0.5
 
-        # Kpy = 0.5
-        # Kdy = 0.03
+        #for filter 0.04 @ spd 0.1
+        # Kpy, Kdy, Kiy = 0.45, 0.35, 0.55
 
+        # for filter 0.04 @ spd 0.2
+        # Kpy, Kdy, Kiy = 0.40, 0.35, 0.25
+
+        # if env.time > 1000:
+        #     Kpy, Kdy, Kiy = 0.00, 0.0, 0.0
+            # for filter 0.04 @ spd 0.2
+            # Kpy, Kdy, Kiy = 0.35, 0.35, 0.25
+            # for filter 0.04 @ spd = 0.1
+            # Kpy, Kdy, Kiy = 0.4, 0.6, 0.4
+        #     # Kpy = 0.7
+        #     # Kdy = 0.03
+        Kiy = 0.0
+        #     # Kiy = 0.1
+        # Kpy, Kdy, Kiy = 0., 0., 0.
 
 
         # foot placement in frontal plane + add roll angle in outputs
-        lateral_ftpl = Kpy * (env.dqy_b_fil - env.v_y_desired) + Kdy * (env.dqy_b_fil - env.v_final_avgy)
+        lateral_ftpl = Kpy * (env.dqy_b_fil - env.lateral_move_fil) + Kdy * (env.dqy_b_fil - env.v_final_avgy) + Kiy * self.integrator_y_2(env.dqy_b_fil - env.lateral_move_fil)
 
         env.delta_sw_hroll = lateral_ftpl * env.s_slow
         env.delta_sw_dhroll = lateral_ftpl * env.ds_slow
 
-        # env.delta_sw_hroll = 0.
-        # env.delta_sw_dhroll = 0.
 
         # print(env.delta_sw_hroll)
 
         # env.delta_sw_hroll = np.median([env.swing_joints_lower_limit[sw_abduction] + 0.001, env.delta_sw_hroll,
         #                                 env.swing_joints_upper_limit[sw_abduction] - 0.001])
 
-        # print(str(Kpy) + " Kpy")
-        # print(str(Kdy) + " Kdy")
+        # print("Kpy, Kdy, Kiy" + str([Kpy, Kdy, Kiy]))
 
         # foot placement in saggital plane + add pitch angle in outputs
         #0.1 --> reward 11917.021640682957,, 10727.90473971598

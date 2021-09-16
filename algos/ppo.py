@@ -600,10 +600,10 @@ def objective(args, trial):
 
 
     global best_reward
+    best_reward_local = None
     itr = 0
     timesteps = 0
-
-    while itr < 3:
+    while itr < 10:
         kl, a_loss, c_loss, steps = algo.do_iteration_optuna(hyperparams, args.sample, args.traj_len, args.epochs,
                                                              batch_size=args.batch_size, kl_thresh=args.kl)
         eval_reward = eval_policy_optuna(hyperparams, algo.actor, env, episodes=2, max_traj_len=args.traj_len, verbose=False,
@@ -617,6 +617,9 @@ def objective(args, trial):
         # Handle pruning based on the intermediate value.
         if trial.should_prune():
             raise optuna.exceptions.TrialPruned()
+
+        if best_reward_local is None or eval_reward > best_reward_local:
+            best_reward_local = eval_reward
 
         if best_reward is None or eval_reward > best_reward:
             print("\t(best policy so far! saving to {})".format(args.save_actor))
@@ -637,15 +640,15 @@ def objective(args, trial):
             logger.add_scalar('cassie/actor_loss', a_loss, itr)
             logger.add_scalar('cassie/critic_loss', c_loss, itr)
         itr += 1
-    return eval_reward
+    return best_reward_local
 
 
 def prepare_hyperparams(trial):
     params_dict = {
         "P_init": False,
-        "D_max": False,
+        "D_max": True,
         "Kfp": True,
-        "Kt_max": False,
+        "Kt_max": True,
         "smox": True,
         "swing_joints": False,
         "stance_joints": False,
@@ -674,14 +677,14 @@ def prepare_hyperparams(trial):
         hyperparams[10:14] = np.array([
             tflt("Kfp_px_max", 0., 2.),
             tflt("Kfp_dx_max", 0., 0.8),
-            2.,  # tflt("Kfp_py_max", 0., 2.),
-            1.,  # tflt("Kfp_dy_max", 0., 1.0)
+            tflt("Kfp_py_max", 0., 2.),
+            tflt("Kfp_dy_max", 0., 1.0)
         ])
         hyperparams[14:18] = np.array([
             tflt("Kfp_px_min", 0., hyperparams[10]),
             tflt("Kfp_dx_min", 0., hyperparams[11]),
-            0.,  # tflt("Kfp_py_min", 0., hyperparams[12]),
-            0.,  # tflt("Kfp_dy_min", 0., hyperparams[13])
+            tflt("Kfp_py_min", 0., hyperparams[12]),
+            tflt("Kfp_dy_min", 0., hyperparams[13])
         ])
     if params_dict["Kt_max"]:
         hyperparams[18:22] = np.array([tflt("Kt_max_pr", 0., 4000.),

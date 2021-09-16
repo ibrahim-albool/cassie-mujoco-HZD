@@ -80,8 +80,19 @@ class CassieControlEngine:
             env.robot_is_initializing = False
 
         if env.time == 375:
-            env.v_x_desired = 0.
-            env.v_y_desired = 0.
+            # env.v_x_desired = 0.3
+            # env.v_y_desired = np.random.uniform(-0.15, 0.15)
+            env.v_y_desired = 0.0
+            # if np.random.uniform(0., 1.0) > 0.6:
+            #     env.v_y_desired = np.random.uniform(-0.15, 0.15)
+            #     env.v_x_desired = 0.
+            # print("env.v_y_desired = " + str(env.v_y_desired))
+            # else:
+            # env.v_x_desired = np.random.uniform(0., 0.8)
+            #     env.v_y_desired = 0.
+            print("env.v_x_desired = " + str(env.v_x_desired))
+
+
         # if env.time == 1250:
         #     # a = np.random.uniform(0., 1.0)
         #     # if a >= 0.5:
@@ -184,20 +195,20 @@ class CassieControlEngine:
         #         if Ks > env.min_max_Ks[1]:
         #             env.min_max_Ks[1] = Ks
 
-        # if done:
-        #     # import matplotlib.pyplot as plt
-        #     # plt.plot(np.arange(len(env.long_list)) / 2000., env.long_list)
-        #     # plt.show()
-        #
-        #     # print("min_max_kpx " + str(env.min_max_kpx))
-        #     # print("min_max_kdx " + str(env.min_max_kdx))
-        #     # print("min_max_beta " + str(env.min_max_beta))
-        #     # print("min_max_omega " + str(env.min_max_omega))
-        #     # print("min_max_lambda_ " + str(env.min_max_lambda_))
-        #     # print("min_max_Ks " + str(env.min_max_Ks))
-        #     # env.state_plotter.plot_torso_controller_outputs()
-        #     # env.state_plotter.plot_long_2_SMC_Vars()
-        #     env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=False)
+        if done:
+            # import matplotlib.pyplot as plt
+            # plt.plot(np.arange(len(env.long_list)) / 2000., env.long_list)
+            # plt.show()
+
+            # print("min_max_kpx " + str(env.min_max_kpx))
+            # print("min_max_kdx " + str(env.min_max_kdx))
+            # print("min_max_beta " + str(env.min_max_beta))
+            # print("min_max_omega " + str(env.min_max_omega))
+            # print("min_max_lambda_ " + str(env.min_max_lambda_))
+            # print("min_max_Ks " + str(env.min_max_Ks))
+            # env.state_plotter.plot_torso_controller_outputs()
+            # env.state_plotter.plot_long_2_SMC_Vars()
+            env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=True)
 
         # if done:
         #     print("done")
@@ -266,7 +277,7 @@ class CassieControlEngine:
             env.tg_velocity_x_fil,
             env.lateral_move_fil,
             env.dqx_b_fil,
-            env.dqy_b_fil,
+            env.dqy_b_fil_2,
             env.phi,
             env.theta,
             env.psi,

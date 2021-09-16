@@ -265,46 +265,37 @@ class CassieTrajectory:
         Rz = env.trajectory_utils.Rz(env.psi)
         env.dq_b = np.matmul(np.transpose(Rz), qvel[:3])
 
+        # reference signals filter
+        env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, 0.01)
+        env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.01)
+
         # filter the x, y, and z velocities
         env.dqx_b_fil = env.trajectory_utils.first_order_filter(env.dqx_b_fil, env.dq_b[0], env.fil_para_x)
         # env.dqx_b_fil = env.trajectory_utils.butter_filter(env.dq_b[0])
 
         env.dqy_b_fil = env.trajectory_utils.first_order_filter(env.dqy_b_fil, env.dq_b[1], env.fil_para_y)
+        env.dqy_b_fil_2 = env.trajectory_utils.first_order_filter(env.dqy_b_fil_2, env.dqy_b_fil, env.fil_para_y_2)
+
         env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
+
+
+        env.dqy_b_fil_error = env.trajectory_utils.first_order_filter(env.dqy_b_fil_error, env.lateral_move_fil-env.dqy_b_fil, env.fil_para_y_2)
 
 
 
         # env.x_vel.append(env.dq_b[0])
-        # env.x_vel_fltr.append(env.dqx_b_fil)
-        # env.x_des_fltr.append(env.tg_velocity_x_fil)
+        env.x_vel_fltr.append(env.dqx_b_fil)
+        env.x_des_fltr.append(env.tg_velocity_x_fil)
         # env.x_vel.append(env.v_x_ls)
         # env.y_vel.append(env.dq_b[1])
-        # env.y_vel_fltr.append(env.dqy_b_fil)
-        # env.y_des_fltr.append(env.lateral_move_fil)
-        # print("x vel " + str(env.dq_b[0]) + ", x fil " + str(env.dqx_b_fil))
-        # print(env.time/250.)
-        filter_x_param = 0.01
-        # filter the desired velocities
-        # if env.time > 2500:
-        #     env.v_x_desired = 0.2
-        #     # filter_x_param = 0.1
-
-        # env.tg_velocity_x_fil_prev = env.tg_velocity_x_fil
-        env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, filter_x_param)
-
-        # tg_velocity_x_fil_dot = (env.tg_velocity_x_fil - env.tg_velocity_x_fil_prev)*2000.
-        # tg_velocity_x_fil_dot_dot = (tg_velocity_x_fil_dot - env.tg_velocity_x_fil_dot_prev)
-        # env.tg_velocity_x_fil_dot_prev = tg_velocity_x_fil_dot
-        #
-        # if np.abs(tg_velocity_x_fil_dot_dot) > 0.05:
-        #     env.tg_velocity_x_fil_dot_normalize = tg_velocity_x_fil_dot
-        # tg_velocity_x_fil_dot /= env.tg_velocity_x_fil_dot_normalize
-        #
-        # env.tg_velocity_x_is_transient = tg_velocity_x_fil_dot > 0.20
+        # env.y_vel.append(env.dqy_b_fil_2)
+        # env.y_vel_2.append(env.dqy_b_fil_error)
+        env.y_vel_fltr.append(env.dqy_b_fil)
+        env.y_des_fltr.append(env.lateral_move_fil)
 
 
-        env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.01)
-        # print(env.v_x_desired)
+
+
 
         if env.update_prev_speed:
             env.v_x_ls = env.dqx_b_fil

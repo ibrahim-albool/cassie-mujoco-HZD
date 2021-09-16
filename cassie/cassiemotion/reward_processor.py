@@ -67,7 +67,8 @@ class CassieRewardProcessor:
             forward_diff = 0
 
         # lateral_diff = 100.0 * np.abs(qvel[1] - env.v_y_desired)
-        lateral_diff = np.abs(env.lateral_move_fil - env.dqx_b_fil)
+        # lateral_diff = np.abs(env.lateral_move_fil - env.dqx_b_fil)
+        lateral_diff = np.abs(env.dqy_b_fil_error)
         if lateral_diff < 0.001:
             lateral_diff = 0
 

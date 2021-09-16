@@ -403,8 +403,12 @@ class CassieStatePlotter:
             x = np.arange(len(env.y_vel_fltr)) / 250.
             plt.figure('Lateral Torso Velocity')
             # plt.plot(x, env.y_vel)
-            plt.plot(x, env.y_vel_fltr)
+
             plt.plot(x, env.y_des_fltr)
+            plt.plot(x, env.y_vel_fltr)
+            # plt.plot(x, env.y_vel)
+            # plt.plot(x, env.y_vel_2)
+
         if lateral or longitudinal:
             plt.show()
 
