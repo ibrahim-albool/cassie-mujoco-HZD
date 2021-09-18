@@ -17,8 +17,8 @@ class CassieHZD:
             sw_abduction = 5
 
         # Kiy = env.smo[0]
-        Kpy = 0.5
-        Kdy = 0.03
+        # Kpy = 0.5
+        # Kdy = 0.03
         # Kiy = 0.05
         # Kpy = 0.45
         # Kdy = 0.45
@@ -39,7 +39,7 @@ class CassieHZD:
             # Kpy, Kdy, Kiy = 0.4, 0.6, 0.4
         #     # Kpy = 0.7
         #     # Kdy = 0.03
-        Kiy = 0.0
+        Kiy = 0.00
         #     # Kiy = 0.1
         # Kpy, Kdy, Kiy = 0., 0., 0.
 
@@ -138,7 +138,9 @@ class CassieHZD:
         #     # Kdx = 0.16376561522483826
 
         # print("Kpx,Kdx,beta,omega,lambda,Ks= " + str([Kpx, Kdx]) + str([env.long_beta, env.long_omega, env.long_lambda, env.long_Ks]))
-        # print("Kpx,Kdx,lambda= " + str([Kpx, Kdx]) + str([env.long_lambda]))
+        # if env.time > 1051:
+        #     print("t, Kpx, Kix, Kdx,lambda,Ks= " + str(
+        #         [env.time / 250., Kpx, env.Kix, Kdx, env.long_lambda, env.long_Ks]))
 
 
 
@@ -147,7 +149,13 @@ class CassieHZD:
         # u_sw_clipped = np.clip(u_sw+env.ref_traj_sw_leg[2],0.35 , 1.42)-env.ref_traj_sw_leg[2]
         env.delta_sw_hpitch = (offset_x + u_sw) * env.s_slow
         env.delta_sw_dhpitch = (offset_x + u_sw) * env.ds_slow
-
+        # if env.time > 1051:
+        #     # print(env.left_leg_swinging)
+        #     print(env.delta_sw_hpitch)
+        #     env.delta_sw_hpitch = -0.112 * env.s_slow
+        #     if env.delta_sw_hpitch <- 0.1 :
+        #         while True:
+        #             pass
         # env.delta_sw_hpitch_list.append(tg_velocity_x_fil_dot)
         # env.delta_sw_dhpitch_list.append(env.tg_velocity_x_is_transient)
         # env.delta_sw_hpitch = 0.
@@ -170,6 +178,7 @@ class CassieHZD:
 
         # Kppitch = -400.
         # Kdpitch = -10.0
+        # Kppitch, Kdpitch = -1551.2055158615112, -11.20060533285141
 
         Kpyaw = 2500.
         Kdyaw = 5.0
@@ -258,6 +267,8 @@ class CassieHZD:
         # These are only used at the beginning of walking by taking the correct reference values.
         env.u.rightLeg.motorPd.pTarget[3] = qknee_d_R
         env.u.leftLeg.motorPd.pTarget[3] = qknee_d_L
+        env.u.rightLeg.motorPd.pTarget[2] = qthigh_d_R
+        env.u.leftLeg.motorPd.pTarget[2] = qthigh_d_L
 
         Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
 
@@ -301,7 +312,7 @@ class CassieHZD:
             # fixing_z = False
             # release_x_fix = False
             fixing_x = False
-            fixing_y = False
+            fixing_y = True
             fixing_z = False
             release_x_fix = False
             # env.s = 0.
@@ -310,10 +321,10 @@ class CassieHZD:
             #     fixing_z = True
             # if env.time > 1000:
             # if env.time > 375:
-            # if env.time > 875:
+            if env.time > 750:
             # if env.time > 1250:
             # #     fixing_x = False
-            #     fixing_y = False
+                fixing_y = False
             #     # env.step_proc.init_desired_spd()
             #     # fixing_y=False
             #     # release_x_fix = True
@@ -365,9 +376,11 @@ class CassieHZD:
 
         # temporarily taking the value of env.long_Ks
         Ki = env.long_omega
+        env.Kix = Ki
         # Ki = 0.3
         # Kp = 0.4
         # Kd = 0.06
+        # env.long_lambda = 0.8
 
         # if env.time>1250:
         # if env.tg_velocity_x_fil > 0.7:
@@ -387,7 +400,7 @@ class CassieHZD:
         #     Kp = 0.25
         #     Kd = 0.04
 
-        # env.long_Ks = 0.23
+        env.long_Ks = 0.23
         env.long_omega = 0.1
         env.long_beta = 1.5
 
@@ -397,7 +410,7 @@ class CassieHZD:
 
         # capture the 2-SMC readings
         # env.long_s_list.append(env.long_s)
-        # env.long_s_dot_list.append(env.long_s_dot)
+        # env.long_s_dot_list.append(u_sw)
         # env.long_tanh_term_list.append(env.long_tanh_term)
         # env.long_e_list.append(e)
         # env.long_e_dot_list.append(e_dot)

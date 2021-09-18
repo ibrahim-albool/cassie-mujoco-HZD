@@ -429,27 +429,29 @@ class CassieStatePlotter:
 
     def plot_long_2_SMC_Vars(self):
         env = self.env
-        x = np.arange(len(env.x_vel)) / 250.
+        x = np.arange(len(env.x_vel_fltr)) / 250.
+        x_2 = np.arange(len(env.long_s_dot_list)) / 2000.
         plt.figure('2-SMC Controller internal states')
         # plt.plot(x, env.x_vel)
 
         plt.subplot(311)
         plt.title('S')
-        a, = plt.plot(env.long_e_list, label='e')
-        b, = plt.plot(env.long_s_list, label='s')
+        a, = plt.plot(x_2, env.long_e_list, label='e')
+        b, = plt.plot(x_2, env.long_s_list, label='s')
         plt.legend(handles=[a, b])
         plt.subplot(312)
         plt.title('S_dot, tanh')
-        a, = plt.plot(env.long_e_dot_list, label='e_dot')
-        b, = plt.plot(env.long_s_dot_list, label='s_dot')
-        c, = plt.plot(env.long_tanh_term_list, label='tanh')
+        a, = plt.plot(x_2, env.long_e_dot_list, label='e_dot')
+        b, = plt.plot(x_2, env.long_s_dot_list, label='s_dot')
+        c, = plt.plot(x_2, env.long_tanh_term_list, label='tanh')
         plt.legend(handles=[a, b, c])
         plt.subplot(313)
         plt.title('des x, vel')
         a, = plt.plot(x, env.x_des_fltr, label='des x')
         b, = plt.plot(x, env.x_vel_fltr, label='vel fltrd x')
-        c, = plt.plot(x, env.x_vel, label='vel x')
-        plt.legend(handles=[a, b, c])
+        # c, = plt.plot(x, env.x_vel, label='vel x')
+        # plt.legend(handles=[a, b, c])
+        plt.legend(handles=[a, b])
         # plt.subplot(414)
         # plt.title('hpitch, dhpitch')
         # a, = plt.plot(env.delta_sw_hpitch_list, label='hpitch')

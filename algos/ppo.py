@@ -646,9 +646,9 @@ def objective(args, trial):
 def prepare_hyperparams(trial):
     params_dict = {
         "P_init": False,
-        "D_max": True,
+        "D_max": False,
         "Kfp": True,
-        "Kt_max": True,
+        "Kt_max": False,
         "smox": True,
         "swing_joints": False,
         "stance_joints": False,
@@ -693,16 +693,16 @@ def prepare_hyperparams(trial):
                                        tflt("Kt_max_dp", -80., 0.)])
     if params_dict["smox"]:
         hyperparams[22:26] = np.array([
-            0.,  # tflt("smox_max_0", 0., 0.5),
+            0.,  # tflt("Kfp_iy_max", 0., 0.4),
             tflt("Kfp_ix_max", 0., 1.0),
             tflt("smox_max_lmda", 0., 8.),
-            tflt("smox_max_ks", 0., 0.4)
+            0.  # tflt("smox_max_ks", 0., 0.4)
         ])
         hyperparams[26:30] = np.array([
-            0.,  # tflt("smox_min_0", 0., hyperparams[22]),
+            0.,  # tflt("Kfp_iy_min", 0., hyperparams[22]),
             tflt("Kfp_ix_min", 0., hyperparams[23]),
             tflt("smox_min_lmda", 0., hyperparams[24]),
-            tflt("smox_min_ks", 0., hyperparams[25])
+            0.  # tflt("smox_min_ks", 0., hyperparams[25])
         ])
     if params_dict["swing_joints"]:
         hyperparams[30:35] = np.array([

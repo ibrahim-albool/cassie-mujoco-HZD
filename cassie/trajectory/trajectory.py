@@ -271,15 +271,8 @@ class CassieTrajectory:
 
         # filter the x, y, and z velocities
         env.dqx_b_fil = env.trajectory_utils.first_order_filter(env.dqx_b_fil, env.dq_b[0], env.fil_para_x)
-        # env.dqx_b_fil = env.trajectory_utils.butter_filter(env.dq_b[0])
-
         env.dqy_b_fil = env.trajectory_utils.first_order_filter(env.dqy_b_fil, env.dq_b[1], env.fil_para_y)
-        env.dqy_b_fil_2 = env.trajectory_utils.first_order_filter(env.dqy_b_fil_2, env.dqy_b_fil, env.fil_para_y_2)
-
         env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
-
-
-        env.dqy_b_fil_error = env.trajectory_utils.first_order_filter(env.dqy_b_fil_error, env.lateral_move_fil-env.dqy_b_fil, env.fil_para_y_2)
 
 
 
