@@ -139,8 +139,8 @@ class CassieHZD:
 
         # print("Kpx,Kdx,beta,omega,lambda,Ks= " + str([Kpx, Kdx]) + str([env.long_beta, env.long_omega, env.long_lambda, env.long_Ks]))
         # if env.time > 1051:
-        #     print("t, Kpx, Kix, Kdx,lambda,Ks= " + str(
-        #         [env.time / 250., Kpx, env.Kix, Kdx, env.long_lambda, env.long_Ks]))
+        # print("t, Kpx, Kix, Kdx,lambda= " + str(
+        #         [env.time / 250., Kpx, env.Kix, Kdx, env.long_lambda]))
 
 
 
@@ -294,10 +294,9 @@ class CassieHZD:
 
         # calculate the toe torque
         P_feedback_toe = (np.copy(env.sim.qpos())[0] - env.stand_offset - (ft_pos[0] + ft_pos[3]) / 2.)
-        env.P_feedback_toe_fil = env.trajectory_utils.first_order_filter(env.P_feedback_toe_fil, P_feedback_toe, 0.02)
+        env.P_feedback_toe_fil = env.trajectory_utils.first_order_filter(env.P_feedback_toe_fil, P_feedback_toe, 0.2)
         u_toe = - (Kp_toe_stand * env.P_feedback_toe_fil + Kd_toe_stand * (env.dqx_b_fil - 0))
-        env.u_stance[[4, 9]] = min(env.s_L, env.s_R) * u_toe
-        env.u_stance[[4, 9]] = env.trajectory_utils.clamp(env.u_stance[[4, 9]], -15, 15)
+        env.u_stance[[4, 9]] = max(env.s_L, env.s_R) * u_toe
 
         env.t2 = env.t2 + 5e-4
         env.s2 = min(env.t2 / env.standing_switch_time, 1)
@@ -321,10 +320,10 @@ class CassieHZD:
             #     fixing_z = True
             # if env.time > 1000:
             # if env.time > 375:
-            if env.time > 750:
+            # if env.time > 750:
             # if env.time > 1250:
             # #     fixing_x = False
-                fixing_y = False
+            #     fixing_y = False
             #     # env.step_proc.init_desired_spd()
             #     # fixing_y=False
             #     # release_x_fix = True
@@ -376,11 +375,20 @@ class CassieHZD:
 
         # temporarily taking the value of env.long_Ks
         Ki = env.long_omega
+        # if env.time>750:
+        #     Ki = 0.0
+        #     Kp = 0.44
+        #     Kd = 0.55
+        #     env.long_lambda = 3.0
+        # elif env.time > 1363:
+        #     # Ki = 0.65
+        #     Ki = 0.0
+        # Kp = 0.25
+        # Kd = 0.22
+        #     env.long_lambda = 0.8
+
         env.Kix = Ki
-        # Ki = 0.3
-        # Kp = 0.4
-        # Kd = 0.06
-        # env.long_lambda = 0.8
+
 
         # if env.time>1250:
         # if env.tg_velocity_x_fil > 0.7:

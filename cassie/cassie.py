@@ -30,7 +30,7 @@ class CassieEnv:
     def render(self):
         if self.vis is None:
             self.vis = CassieVis(self.sim)
-            self.vis.set_cam('cassie-pelvis', 3, 120, -20)
+            self.vis.set_cam('cassie-pelvis', 3, 90, -20)
             self.vis.ispaused()
 
         return self.vis.draw(self.sim)

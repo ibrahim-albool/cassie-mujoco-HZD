@@ -678,7 +678,7 @@ def prepare_hyperparams(trial):
             tflt("Kfp_px_max", 0., 2.),
             tflt("Kfp_dx_max", 0., 0.8),
             tflt("Kfp_py_max", 0., 2.),
-            tflt("Kfp_dy_max", 0., 1.0)
+            tflt("Kfp_dy_max", 0., 0.6)
         ])
         hyperparams[14:18] = np.array([
             tflt("Kfp_px_min", 0., hyperparams[10]),
@@ -694,7 +694,7 @@ def prepare_hyperparams(trial):
     if params_dict["smox"]:
         hyperparams[22:26] = np.array([
             0.,  # tflt("Kfp_iy_max", 0., 0.4),
-            tflt("Kfp_ix_max", 0., 1.0),
+            tflt("Kfp_ix_max", 0., 0.8),
             tflt("smox_max_lmda", 0., 8.),
             0.  # tflt("smox_max_ks", 0., 0.4)
         ])
@@ -706,17 +706,17 @@ def prepare_hyperparams(trial):
         ])
     if params_dict["swing_joints"]:
         hyperparams[30:35] = np.array([
-            tflt("swing_joints_max_roll", -0.270, 0.401),
+            tflt("swing_joints_max_roll", 0.050, 0.350),
             0.0767,  # tflt("swing_joints_max_yaw", -0.418, 0.418),
             1.4200,  # tflt("swing_joints_max_pitch", -0.899, 1.420),
-            -1.000,  # tflt("swing_joints_max_knee", -2.900, -0.609),
+            tflt("swing_joints_max_knee", -1.200, -0.609),
             -1.2494
         ])
         hyperparams[40:45] = np.array([
-            tflt("swing_joints_min_roll", -0.270, hyperparams[30]),
+            tflt("swing_joints_min_roll", -0.270, -0.100),
             - 0.1090,  # tflt("swing_joints_min_yaw", -0.418, hyperparams[31]),
             0.0000,  # tflt("swing_joints_min_pitch", -0.899, hyperparams[32]),
-            -2.9000,  # tflt("swing_joints_min_knee", -2.900, hyperparams[33]),
+            tflt("swing_joints_min_knee", -2.900, -2.000),
             -2.2794
         ])
         hyperparams[35:40] = np.array([

@@ -85,8 +85,12 @@ class CassieInitializer:
         env.ref_traj_st_leg = np.zeros((4,))
 
         # swing joints limits                    LR         LY       LP      LK        LF      RR       RY       RP       RK      RF
-        env.swing_joints_upper_limit = np.array([ 0.0500, 0.0767 , 1.4200 ,-0.9000 , -1.2494, 0.2500, 0.1090 , 1.4200, -0.9000, -1.2494])
-        env.swing_joints_lower_limit = np.array([-0.2500, -0.1090, 0.0000 , -2.9000, -2.2794,-0.0500, -0.0767, 0.0000, -2.9000, -2.2794])
+        env.swing_joints_upper_limit = np.array(
+            [0.10385005066958909, 0.0767, 1.4200, -0.9090212650413219, -1.2494, 0.21743738927775602, 0.1090, 1.4200,
+             -0.9090212650413219, -1.2494])
+        env.swing_joints_lower_limit = np.array(
+            [-0.21743738927775602, -0.1090, 0.0000, -2.7877338309715727, -2.2794, -0.10385005066958909, -0.0767, 0.0000,
+             -2.7877338309715727, -2.2794])
 
         # stance joints limits                      LR       LY      LP        LK       LF      RR      RY       RP       RK        RF
         env.stance_joints_upper_limit = np.array([0.2000, 0.0968 , 1.2728 , -1.3600, -1.3918, 0.2500, 0.0960 , 1.2728, -1.3600, -1.3918])
@@ -95,7 +99,7 @@ class CassieInitializer:
 
 
         # env.joints_torque_limit = np.array([160, 120, 160, 200, 45])
-        env.joints_torque_limit = np.array([300, 300, 300, 400, 45])
+        env.joints_torque_limit = np.array([300, 300, 300, 400, 200])
 
         # Absolute limits
         # env.joint_offset = np.array([-0.27, -0.418, -0.899, -2.9, -2.51]).reshape(-1, 1)
@@ -167,7 +171,7 @@ class CassieInitializer:
         env.v_k_counter = 0.
 
 
-        env.fil_para_x = 0.04
+        env.fil_para_x = 0.20
         env.fil_para_y = 0.04
         # env.fil_para_y = 0.015
 
@@ -325,7 +329,8 @@ class CassieInitializer:
         env.Kp_lateral_stand = 2.
         env.Kd_lateral_stand = 0.025
 
-        env.stand_offset = 0.0225
+        # env.stand_offset = 0.0225
+        env.stand_offset = 0.1
         # env.stand_offset = 0
         env.standing_abduction_offset = 0.04
 
@@ -562,6 +567,7 @@ class CassieInitializer:
         env.prev_counter = 0
         env.step_start_time = 0.0
         env.s = 0.
+        env.s_index = 0
         env.s_prev = 0.
         env.s_unsat = 0.
         env.s_unsat_prev = 0.
@@ -605,11 +611,11 @@ class CassieInitializer:
         env.task = 2
         env.task_prev = 2
 
-        env.shift_time = 0.2
+        env.shift_time = 0.3
         # env.shift_distance = 0.21505
         # env.shift_distance = 0.38
         env.shift_distance = 0.0
-        env.time_to_go_walking = 0.21
+        env.time_to_go_walking = 0.31
         env.standing_switch_time = env.time_to_go_walking - env.shift_time
 
         env.swing_grf = 0.
@@ -726,25 +732,32 @@ class CassieInitializer:
         # env.D_max[:4] = np.array([52.662572587271356, 19.79423609474966, 55.515057322486406, 58.499842013715245])
 
         # env.Kt_max = np.array([3984.4017612049524, 18.576780413087384, -2586.3051870073245, -58.96870583915912])
+        # print("injecting the gains")
+        env.Kfp_max = np.array([0.27094812844490046, 0.23862586076482462, 1.1399298214025297, 0.3545236567489039])
+        env.Kfp_min = np.array([0.1556123512944451, 0.15587060789069765, 0.7433519641090308, 0.15294804131894335])
 
-        env.Kfp_max = np.array([0.6308567018483677, 0.2909686167540981, 1.1403935408357593, 0.43860151346232035])
-        env.Kfp_min = np.array([0.6235222596712562, 0.029691837430287447, 0.23820170348127578, 0.07075059868023659])
+        env.smox_max = np.array([0., 0.7172372766808505, 2.9404949603831723, 0.])
+        env.smox_min = np.array([0., 0.3126185719982206, 2.6226961304716347, 0.])
 
-        env.smox_max = np.array([0.11340753863286666, 0.6531083254653984, 2.026332820318257, 0.3154182049226075])
-        env.smox_min = np.array([0.006447000424306857, 0.30455144800665795, 0.49528759919856724, 0.2452084976515947])
 
+        # env.swing_joints_upper_limit = np.array(
+        #     [0.10385005066958909, 0.0767, 1.4200, -0.9090212650413219, -1.2494, 0.21743738927775602, 0.1090, 1.4200,
+        #      -0.9090212650413219, -1.2494])
+        # env.swing_joints_lower_limit = np.array(
+        #     [-0.21743738927775602, -0.1090, 0.0000, -2.7877338309715727, -2.2794, -0.10385005066958909, -0.0767, 0.0000,
+        #      -2.7877338309715727, -2.2794])
 
         # {
-        #     "Kfp_px_max": 0.6308567018483677,
-        #     "Kfp_dx_max": 0.2909686167540981,
-        #     "Kfp_py_max": 1.1403935408357593,
-        #     "Kfp_dy_max": 0.43860151346232035,
-        #     "Kfp_px_min": 0.6235222596712562,
-        #     "Kfp_dx_min": 0.029691837430287447,
-        #     "Kfp_py_min": 0.23820170348127578,
-        #     "Kfp_dy_min": 0.07075059868023659,
-        #     "Kfp_ix_max": 0.6531083254653984,
-        #     "smox_max_lmda": 2.026332820318257,
-        #     "Kfp_ix_min": 0.30455144800665795,
-        #     "smox_min_lmda": 0.49528759919856724
+        #     "Kfp_px_max": 0.27094812844490046,
+        #     "Kfp_dx_max": 0.23862586076482462,
+        #     "Kfp_py_max": 1.1399298214025297,
+        #     "Kfp_dy_max": 0.3545236567489039,
+        #     "Kfp_px_min": 0.1556123512944451,
+        #     "Kfp_dx_min": 0.15587060789069765,
+        #     "Kfp_py_min": 0.7433519641090308,
+        #     "Kfp_dy_min": 0.15294804131894335,
+        #     "Kfp_ix_max": 0.7172372766808505,
+        #     "smox_max_lmda": 2.9404949603831723,
+        #     "Kfp_ix_min": 0.3126185719982206,
+        #     "smox_min_lmda": 2.6226961304716347
         # }

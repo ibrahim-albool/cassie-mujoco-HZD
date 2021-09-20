@@ -175,11 +175,12 @@ class CassieTrajectory:
         # 3) Yaw Vel
         # 4) Knee Vel
 
-        env.ref_traj_sw_leg[:4] = env.trajectory_utils.bezier(env.alphas_sw, env.s)
-        env.ref_traj_sw_leg[4:] = env.trajectory_utils.dbezier(env.alphas_sw, env.s)
 
-        env.ref_traj_st_leg[:2] = env.trajectory_utils.bezier(env.alphas_st, env.s)
-        env.ref_traj_st_leg[2:] = env.trajectory_utils.dbezier(env.alphas_st, env.s)
+        env.ref_traj_sw_leg[:4] = np.dot(env.alphas_sw, env.taws[env.s_index])
+        env.ref_traj_sw_leg[4:] = np.dot(env.alphas_sw, env.taws_dot[env.s_index])
+        env.ref_traj_st_leg[:2] = np.dot(env.alphas_st, env.taws[env.s_index])
+        env.ref_traj_st_leg[2:] = np.dot(env.alphas_st, env.taws_dot[env.s_index])
+
 
         # print("alphas_sw: " + str(alphas_sw))
         # print("alphas_st: " + str(alphas_st))
@@ -266,7 +267,7 @@ class CassieTrajectory:
         env.dq_b = np.matmul(np.transpose(Rz), qvel[:3])
 
         # reference signals filter
-        env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, 0.01)
+        env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, 0.005)
         env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.01)
 
         # filter the x, y, and z velocities
@@ -276,13 +277,18 @@ class CassieTrajectory:
 
 
 
-        # env.x_vel.append(env.dq_b[0])
-        env.x_vel_fltr.append(env.dqx_b_fil)
-        env.x_des_fltr.append(env.tg_velocity_x_fil)
+        # env.x_vel.append(np.abs(env.v_x_ls - env.tg_velocity_x_fil))
         # env.x_vel.append(env.v_x_ls)
         # env.y_vel.append(env.dq_b[1])
         # env.y_vel.append(env.dqy_b_fil_2)
         # env.y_vel_2.append(env.dqy_b_fil_error)
+
+        # env.fil_para_x = np.interp(np.abs(env.v_x_ls - env.tg_velocity_x_fil), [0.05, 0.25], [0.04, 0.2])
+        # print(env.fil_para_x)
+
+
+        env.x_vel_fltr.append(env.dqx_b_fil)
+        env.x_des_fltr.append(env.tg_velocity_x_fil)
         env.y_vel_fltr.append(env.dqy_b_fil)
         env.y_des_fltr.append(env.lateral_move_fil)
 
@@ -305,3 +311,4 @@ class CassieTrajectory:
         env.s_unsat_prev = env.s_unsat
         env.s_unsat = env.s_prev + env.step_const * 5.0e-4
         env.s = min(env.s_unsat, 1.00)
+        env.s_index = int(env.s * 700 + 0.0001)
