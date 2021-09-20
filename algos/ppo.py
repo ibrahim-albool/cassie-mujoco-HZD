@@ -677,14 +677,14 @@ def prepare_hyperparams(trial):
         hyperparams[10:14] = np.array([
             tflt("Kfp_px_max", 0., 2.),
             tflt("Kfp_dx_max", 0., 0.8),
-            tflt("Kfp_py_max", 0., 2.),
-            tflt("Kfp_dy_max", 0., 0.6)
+            0.,  # tflt("Kfp_py_max", 0., 2.),
+            0.,  # tflt("Kfp_dy_max", 0., 0.6)
         ])
         hyperparams[14:18] = np.array([
             tflt("Kfp_px_min", 0., hyperparams[10]),
             tflt("Kfp_dx_min", 0., hyperparams[11]),
-            tflt("Kfp_py_min", 0., hyperparams[12]),
-            tflt("Kfp_dy_min", 0., hyperparams[13])
+            0.,  # tflt("Kfp_py_min", 0., hyperparams[12]),
+            0.,  # tflt("Kfp_dy_min", 0., hyperparams[13])
         ])
     if params_dict["Kt_max"]:
         hyperparams[18:22] = np.array([tflt("Kt_max_pr", 0., 4000.),

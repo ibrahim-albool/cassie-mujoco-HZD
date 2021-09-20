@@ -171,7 +171,7 @@ class CassieInitializer:
         env.v_k_counter = 0.
 
 
-        env.fil_para_x = 0.20
+        env.fil_para_x = 0.08
         env.fil_para_y = 0.04
         # env.fil_para_y = 0.015
 
@@ -340,7 +340,7 @@ class CassieInitializer:
         env.override_s_slow_fast = True
         # env.fixing_height = 0.920
         #env.fixing_height = 0.981
-        self.inject_gains()
+        # self.inject_gains()
         self.reset_gains()
 
     def reset(self):
@@ -755,7 +755,7 @@ class CassieInitializer:
         #     "Kfp_px_min": 0.1556123512944451,
         #     "Kfp_dx_min": 0.15587060789069765,
         #     "Kfp_py_min": 0.7433519641090308,
-        #     "Kfp_dy_min": 0.15294804131894335,
+        #     "Kfp_ dy_min": 0.15294804131894335,
         #     "Kfp_ix_max": 0.7172372766808505,
         #     "smox_max_lmda": 2.9404949603831723,
         #     "Kfp_ix_min": 0.3126185719982206,
