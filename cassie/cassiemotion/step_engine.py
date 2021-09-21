@@ -288,7 +288,7 @@ class CassieControlEngine:
             env.lateral_move_fil,
             env.dqx_b_fil,
             env.dqy_b_fil,
-            env.tg_velocity_x_fil - env.dqx_b_fil,
+            env.dqx_err_fil,
             env.lateral_move_fil - env.dqy_b_fil,
             env.phi,
             env.theta,

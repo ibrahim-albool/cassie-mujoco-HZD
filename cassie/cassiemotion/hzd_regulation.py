@@ -45,7 +45,7 @@ class CassieHZD:
 
 
         # foot placement in frontal plane + add roll angle in outputs
-        lateral_ftpl = Kpy * (env.dqy_b_fil - env.lateral_move_fil) + Kdy * (env.dqy_b_fil - env.v_final_avgy) + Kiy * self.integrator_y_2(env.dqy_b_fil - env.lateral_move_fil)
+        lateral_ftpl = Kpy * (env.dqy_b_fil - env.lateral_move_fil) + Kdy * (env.dqy_b_fil - env.v_final_avgy) #+ Kiy * self.integrator_y_2(env.dqy_b_fil - env.lateral_move_fil)
 
         env.delta_sw_hroll = lateral_ftpl * env.s_slow
         env.delta_sw_dhroll = lateral_ftpl * env.ds_slow

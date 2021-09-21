@@ -275,9 +275,10 @@ class CassieTrajectory:
         env.dqy_b_fil = env.trajectory_utils.first_order_filter(env.dqy_b_fil, env.dq_b[1], env.fil_para_y)
         env.dqz_b_fil = env.trajectory_utils.first_order_filter(env.dqz_b_fil, env.dq_b[2], env.fil_para_x)
 
+        env.dqx_err_fil = env.trajectory_utils.first_order_filter(env.dqx_err_fil,
+                                                                  env.tg_velocity_x_fil - env.dqx_b_fil, 0.05)
 
-
-        # env.x_vel.append(np.abs(env.v_x_ls - env.tg_velocity_x_fil))
+        # env.x_vel.append(env.dqx_err_fil)
         # env.x_vel.append(env.v_x_ls)
         # env.y_vel.append(env.dq_b[1])
         # env.y_vel.append(env.dqy_b_fil_2)
