@@ -81,18 +81,18 @@ class CassieControlEngine:
 
         if env.time == 750:
             # env.v_x_desired = 0.8
-            a = np.random.uniform(0., 1.)
-            if a > 0.5:
-                env.v_x_desired = 0.7
-            else:
-                env.v_x_desired = 0.3
+            # a = np.random.uniform(0., 1.)
+            # if a > 0.5:
+            #     env.v_x_desired = 0.7
+            # else:
+            env.v_x_desired = 0.3
             # print(env.v_x_desired)
 
-        # if env.time == 2500:
-        #     env.v_x_desired = 0.6
-        #
-        # if env.time == 2500:
-        #     env.v_x_desired = 0.8
+        if env.time == 1500:
+            env.v_x_desired = 0.6
+
+        if env.time == 2500:
+            env.v_x_desired = 0.8
 
 
 
@@ -156,7 +156,7 @@ class CassieControlEngine:
                not (np.abs(env.phi) < 0.5) or \
                not (np.abs(env.theta) < 0.5) or \
                not (env.steps_counter < 10000) or \
-               not (env.time < 2500) # episode time 30 sec
+               not (env.time < 3750) # episode time 30 sec
 
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
 
@@ -288,6 +288,8 @@ class CassieControlEngine:
             env.lateral_move_fil,
             env.dqx_b_fil,
             env.dqy_b_fil,
+            env.tg_velocity_x_fil - env.dqx_b_fil,
+            env.lateral_move_fil - env.dqy_b_fil,
             env.phi,
             env.theta,
             env.psi,

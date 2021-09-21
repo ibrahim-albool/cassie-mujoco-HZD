@@ -35,7 +35,7 @@ class CassieInitializer:
         # state_est_size = 46
         # clock_size     = 2
         # speed_size     = 1
-        state_est_size = 10
+        state_est_size = 12
 
         # env.observation_space = np.zeros(state_est_size + clock_size + speed_size)
         env.observation_space = np.zeros(state_est_size)
@@ -215,46 +215,39 @@ class CassieInitializer:
 
         env.steps_counter = 0
 
-        env.states_normal_multp = np.array([
-            0.666666667,
-            1.666666667,
-            0.025,
-            0.025,
-            0.5,  # 0.159154943,
-            0.5,  # 0.318309886,
-            0.5,  # 0.159154943,
-            0.025,  # 0.033333333,
-            0.025,  # 0.025,
-            0.025  # 0.033333333
-        ])
-
         env.states_normal_up_clip = np.array([
             1.0,
             0.3,
-            20.0,
-            20.0,
-            1.0,  # np.pi,
-            1.0,  # np.pi/2,
-            1.0,  # np.pi,
-            20.0,  # 15.0,
-            20.0,  # 20.0,
-            20.0  # 15.0
+            1.5,
+            1.5,
+            1.5,
+            1.5,
+            0.5,  # np.pi,
+            0.5,  # np.pi/2,
+            0.5,  # np.pi,
+            5.0,  # 15.0,
+            5.0,  # 20.0,
+            5.0  # 15.0
         ])
 
         env.states_normal_low_clip = np.array([
             -0.5,
             -0.3,
-            -20.0,
-            -20.0,
-            -1.0,  # np.pi,
-            -1.0,  # np.pi/2,
-            -1.0,  # np.pi,
-            -20.0,  # 15.0,
-            -20.0,  # 20.0,
-            -20.0  # 15.0
+            -1.5,
+            -1.5,
+            -1.5,
+            -1.5,
+            -0.5,  # np.pi,
+            -0.5,  # np.pi/2,
+            -0.5,  # np.pi,
+            -5.0,  # 15.0,
+            -5.0,  # 20.0,
+            -5.0  # 15.0
         ])
 
         env.states_normal_bias = -env.states_normal_low_clip
+
+        env.states_normal_multp = 1 / (env.states_normal_up_clip - env.states_normal_low_clip)
 
         env.trigger_swinging = False
         env.countert = 0
@@ -340,7 +333,7 @@ class CassieInitializer:
         env.override_s_slow_fast = True
         # env.fixing_height = 0.920
         #env.fixing_height = 0.981
-        # self.inject_gains()
+        self.inject_gains()
         self.reset_gains()
 
     def reset(self):
@@ -733,12 +726,12 @@ class CassieInitializer:
 
         # env.Kt_max = np.array([3984.4017612049524, 18.576780413087384, -2586.3051870073245, -58.96870583915912])
         # print("injecting the gains")
-        env.Kfp_max = np.array([0.27094812844490046, 0.23862586076482462, 1.1399298214025297, 0.3545236567489039])
-        env.Kfp_min = np.array([0.1556123512944451, 0.15587060789069765, 0.7433519641090308, 0.15294804131894335])
 
-        env.smox_max = np.array([0., 0.7172372766808505, 2.9404949603831723, 0.])
-        env.smox_min = np.array([0., 0.3126185719982206, 2.6226961304716347, 0.])
+        env.Kfp_max = np.array([0.5406558104774293, 0.1972241989366914, 1.1399298214025297, 0.3545236567489039])
+        env.Kfp_min = np.array([0.029938448086959637, 0.05948254908590388, 0.7433519641090308, 0.15294804131894335])
 
+        env.smox_max = np.array([0., 0.45417790876139, 3.649124534403837, 0.])
+        env.smox_min = np.array([0., 0.00, 0.0, 0.])
 
         # env.swing_joints_upper_limit = np.array(
         #     [0.10385005066958909, 0.0767, 1.4200, -0.9090212650413219, -1.2494, 0.21743738927775602, 0.1090, 1.4200,
@@ -748,16 +741,12 @@ class CassieInitializer:
         #      -2.7877338309715727, -2.2794])
 
         # {
-        #     "Kfp_px_max": 0.27094812844490046,
-        #     "Kfp_dx_max": 0.23862586076482462,
-        #     "Kfp_py_max": 1.1399298214025297,
-        #     "Kfp_dy_max": 0.3545236567489039,
-        #     "Kfp_px_min": 0.1556123512944451,
-        #     "Kfp_dx_min": 0.15587060789069765,
-        #     "Kfp_py_min": 0.7433519641090308,
-        #     "Kfp_ dy_min": 0.15294804131894335,
-        #     "Kfp_ix_max": 0.7172372766808505,
-        #     "smox_max_lmda": 2.9404949603831723,
-        #     "Kfp_ix_min": 0.3126185719982206,
-        #     "smox_min_lmda": 2.6226961304716347
+        #     "Kfp_px_max": 0.5406558104774293,
+        #     "Kfp_dx_max": 0.1972241989366914,
+        #     "Kfp_px_min": 0.029938448086959637,
+        #     "Kfp_dx_min": 0.05948254908590388,
+        #     "Kfp_ix_max": 0.3145417790876139,
+        #     "smox_max_lmda": 3.649124534403837,
+        #     "Kfp_ix_min": 0.21492052690052826,
+        #     "smox_min_lmda": 2.5384238804363566
         # }
