@@ -475,7 +475,7 @@ def run_experiment(args):
     while timesteps < args.timesteps:
         kl, a_loss, c_loss, steps = algo.do_iteration(args.sample, args.traj_len, args.epochs,
                                                       batch_size=args.batch_size, kl_thresh=args.kl)
-        eval_reward = eval_policy(algo.actor, env, episodes=3, max_traj_len=args.traj_len, verbose=False,
+        eval_reward = eval_policy(algo.actor, env, episodes=5, max_traj_len=args.traj_len, verbose=False,
                                   visualize=False)
 
         timesteps += steps
@@ -606,7 +606,7 @@ def objective(args, trial):
     while itr < 10:
         kl, a_loss, c_loss, steps = algo.do_iteration_optuna(hyperparams, args.sample, args.traj_len, args.epochs,
                                                              batch_size=args.batch_size, kl_thresh=args.kl)
-        eval_reward = eval_policy_optuna(hyperparams, algo.actor, env, episodes=2, max_traj_len=args.traj_len, verbose=False,
+        eval_reward = eval_policy_optuna(hyperparams, algo.actor, env, episodes=5, max_traj_len=args.traj_len, verbose=False,
                                   visualize=False)
 
         timesteps += steps
@@ -761,7 +761,7 @@ def prepare_hyperparams(trial):
             -1.8402
         ])
     if params_dict["fil_para_x"]:
-        hyperparams[70] = tflt("fil_para_x", 0.001, 0.1)
+        hyperparams[70] = tflt("fil_para_x", 0.025, 0.2)
     if params_dict["fil_para_y"]:
         hyperparams[71] = tflt("fil_para_y", 0.001, 0.1)
 

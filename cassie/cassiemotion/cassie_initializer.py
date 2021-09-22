@@ -220,8 +220,8 @@ class CassieInitializer:
             0.3,
             1.5,
             1.5,
-            1.5,
-            1.5,
+            0.8,
+            0.8,
             0.5,  # np.pi,
             0.5,  # np.pi/2,
             0.5,  # np.pi,
@@ -235,8 +235,8 @@ class CassieInitializer:
             -0.3,
             -1.5,
             -1.5,
-            -1.5,
-            -1.5,
+            -0.8,
+            -0.8,
             -0.5,  # np.pi,
             -0.5,  # np.pi/2,
             -0.5,  # np.pi,
@@ -532,7 +532,6 @@ class CassieInitializer:
         env.tg_velocity_x_fil_prev = 0.
         env.tg_velocity_x_fil_dot_prev = 0.
         env.tg_velocity_x_fil_dot_normalize = 1.0
-        env.dqx_err_fil = 0.
         env.tg_velocity_x_is_transient = False
         env.lateral_move_fil = 0.
         env.v_final_avgy = 0.
