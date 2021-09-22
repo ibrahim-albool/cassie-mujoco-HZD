@@ -70,8 +70,10 @@ class CassieControlEngine:
             env.task = env.task_next
             env.P_feedback_toe_fil = 0
             qpos = np.copy(env.sim.qpos())[env.pos_idx]
-            env.ref_traj_sw_leg[3] = env.stance_joints_upper_limit[3]
-            env.ref_traj_st_leg[1] = env.stance_joints_upper_limit[3]
+            env.ref_traj_sw_leg[3] = -1.37632633
+            env.ref_traj_st_leg[1] = -1.35336031
+            env.u.leftLeg.motorPd.pTarget[3] = -1.37632633
+            env.u.rightLeg.motorPd.pTarget[3] = -1.35336031
             # env.u.rightLeg.motorPd.pTarget[2] = qpos[7]
             # env.u.leftLeg.motorPd.pTarget[2] = qpos[2]
             env.ref_traj_sw_leg[2] = qpos[2] # env.u.leftLeg.motorPd.pTarget[2] - 0.1
@@ -94,7 +96,18 @@ class CassieControlEngine:
         # if env.time == 2500:
         #     env.v_x_desired = 0.8
 
-
+        #
+        # if env.time == 3750:
+        #     env.v_x_desired = 0.6
+        #
+        # if env.time == 5000:
+        #     env.v_x_desired = 0.3
+        #
+        # if env.time == 6250:
+        #     env.v_x_desired = 0.0
+        #
+        # if env.time == 7500:
+        #     env.v_x_desired = -0.2
 
         # if env.time > 1250 and env.s > 0.99:
         #     print(env.s)

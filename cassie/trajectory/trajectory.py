@@ -8,52 +8,6 @@ class CassieTrajectory:
         self.alphas = np.zeros((4, 6))
         self.env = cassie_env
 
-    def prepare_standing_trajectories(self):
-        env = self.env
-        qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]
-        env.step_start_time = 0.
-        env.s = 0.
-        env.s_prev = 0.
-        # if not env.left_leg_swinging:
-        #     # the first execution
-        #     if not env.both_impacts_has_occurred:
-        #         env.end_traj_st_leg = qpos[[6, 8]]
-        #         env.end_traj_sw_leg = qpos[:4]
-        #         # print("both_impacts_has_occurred")
-        #     # at first impact feed with the desired Cassie pose
-        #     elif env.robot_is_initializing:
-        #         # knee
-        #         # qpos[3] = -1.335
-        #         # qpos[8] = -1.335
-        #         qpos[3] = -1.28
-        #         qpos[8] = -1.28
-        #         env.end_traj_st_leg = qpos[[6, 8]]
-        #         env.end_traj_sw_leg = qpos[:4]
-        #         # print("robot_is_initializing")
-        #         # env.impact_filter_alpha = 0.6
-        # else:
-        #     # the first execution
-        #     if not env.both_impacts_has_occurred:
-        #         env.end_traj_st_leg = qpos[[1, 3]]
-        #         env.end_traj_sw_leg = qpos[5:-1]
-        #     # at first impact feed with the desired Cassie pose
-        #     elif env.robot_is_initializing:
-        #         # knee
-        #         qpos[3] = -1.28
-        #         qpos[8] = -1.28
-        #         env.end_traj_st_leg = qpos[[1, 3]]
-        #         env.end_traj_sw_leg = qpos[5:-1]
-
-        if not env.left_leg_swinging:
-            env.ref_traj_sw_leg[2] = qpos[7, 0]
-        else:
-            env.ref_traj_sw_leg[2] = qpos[2, 0]
-        env.ref_traj_sw_leg[0] = 0.
-        env.ref_traj_sw_leg[3] = env.end_traj_st_leg[1, 0]
-        env.ref_traj_sw_leg[1] = 0.
-        env.ref_traj_st_leg[1] = env.end_traj_sw_leg[3, 0]
-        env.ref_traj_st_leg[0] = 0.
-
     def swap_legs_trajectories(self):
         env = self.env
         qpos = np.copy(env.sim.qpos()).reshape(-1, 1)[env.pos_idx]

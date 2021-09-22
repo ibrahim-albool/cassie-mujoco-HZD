@@ -93,8 +93,8 @@ class CassieInitializer:
              -2.7877338309715727, -2.2794])
 
         # stance joints limits                      LR       LY      LP        LK       LF      RR      RY       RP       RK        RF
-        env.stance_joints_upper_limit = np.array([0.2000, 0.0968 , 1.2728 , -1.3600, -1.3918, 0.2500, 0.0960 , 1.2728, -1.3600, -1.3918])
-        env.stance_joints_lower_limit = np.array([-0.2500, -0.0960, 0.0000, -1.3600, -1.8402,-0.2000, -0.0968, 0.0000, -1.3600, -1.8402])
+        env.stance_joints_upper_limit = np.array([0.2000, 0.0968 , 1.2728 , -0.9090212650413219, -1.3918, 0.2500, 0.0960 , 1.2728, -0.9090212650413219, -1.3918])
+        env.stance_joints_lower_limit = np.array([-0.2500, -0.0960, 0.0000, -1.5600, -1.8402,-0.2000, -0.0968, 0.0000, -1.5600, -1.8402])
 
 
 
@@ -317,7 +317,7 @@ class CassieInitializer:
         env.s2 = 0.
         env.pitch_des_fil = 0.0
         env.roll_des_fil = 0.0
-        env.LL_des_fil = 0.81
+        env.LL_des_fil = 0.862
         env.lateral_shift = 0.
         env.Kp_lateral_stand = 2.
         env.Kd_lateral_stand = 0.025
@@ -595,7 +595,7 @@ class CassieInitializer:
         env.t2 = 0.
         env.pitch_des_fil = 0.0
         env.roll_des_fil = 0.0
-        env.LL_des_fil = 0.848
+        env.LL_des_fil = 0.862
         env.lateral_shift = 0.
 
         env.t1 = 0.
