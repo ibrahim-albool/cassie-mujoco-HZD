@@ -86,7 +86,7 @@ class CassieControlEngine:
             # env.v_x_desired = 0.7
             # else:
             env.v_x_desired = np.random.uniform(-0.2, 0.7)
-            print(env.v_x_desired)
+            # print(env.v_x_desired)
 
         # if env.time == 1500:
         #     env.v_x_desired = 0.6
