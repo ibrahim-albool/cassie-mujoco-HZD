@@ -81,13 +81,14 @@ class CassieControlEngine:
             env.u.leftLeg.motorPd.pTarget[0] = qpos[0]
             env.robot_is_initializing = False
 
-        if env.time == 750:
+        if env.time == 700:
+            # print(env.s)
             # env.v_x_desired = 0.8
             # a = np.random.uniform(0., 1.)
             # if a > 0.5:
-            # env.v_x_desired = 0.7
+            env.v_x_desired = 0.3
             # else:
-            env.v_x_desired = np.random.uniform(-0.2, 0.7)
+            # env.v_x_desired = np.random.uniform(-0.2, 0.7)
             # print(env.v_x_desired)
 
         # if env.time == 1500:
@@ -95,10 +96,11 @@ class CassieControlEngine:
         #
         # if env.time == 2500:
         #     env.v_x_desired = 0.8
-
         #
-        # if env.time == 3750:
-        #     env.v_x_desired = 0.6
+        #
+        if env.time == 3750:
+            # env.v_x_desired = 0.6
+            env.v_x_desired = 0.0
         #
         # if env.time == 5000:
         #     env.v_x_desired = 0.3
@@ -148,7 +150,7 @@ class CassieControlEngine:
         #     env.v_x_desired = 0.0
         # 11000
 
-        # if env.time >= 7500 and env.time <= 7525:
+        # if env.time >= 3750 and env.time <= 3775:
         #     print('Applying Force')
         #     forces = [-40., 0., 0., 0., 0., 0.]
         #     env.vis.apply_force(forces, body_name="cassie-pelvis")
@@ -170,6 +172,7 @@ class CassieControlEngine:
                not (np.abs(env.theta) < 0.5) or \
                not (env.steps_counter < 10000) or \
                not (env.time < 2500) # episode time 30 sec
+               # not (env.time < 8750) # episode time 30 sec
 
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
 

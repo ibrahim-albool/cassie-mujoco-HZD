@@ -652,7 +652,7 @@ def prepare_hyperparams(trial):
         "smox": True,
         "swing_joints": False,
         "stance_joints": False,
-        "fil_para_x": False,
+        "fil_para_x": True,
         "fil_para_y": False
     }
     hyperparams = np.zeros((72,))
@@ -696,13 +696,13 @@ def prepare_hyperparams(trial):
             0.,  # tflt("Kfp_iy_max", 0., 0.4),
             tflt("Kfp_ix_max", 0., 0.8),
             tflt("smox_max_lmda", 0., 8.),
-            0.  # tflt("smox_max_ks", 0., 0.4)
+            tflt("smox_max_ks", 0., 0.5)
         ])
         hyperparams[26:30] = np.array([
             0.,  # tflt("Kfp_iy_min", 0., hyperparams[22]),
             tflt("Kfp_ix_min", 0., hyperparams[23]),
             tflt("smox_min_lmda", 0., hyperparams[24]),
-            0.  # tflt("smox_min_ks", 0., hyperparams[25])
+            tflt("smox_min_ks", 0., hyperparams[25])
         ])
     if params_dict["swing_joints"]:
         hyperparams[30:35] = np.array([
@@ -761,7 +761,7 @@ def prepare_hyperparams(trial):
             -1.8402
         ])
     if params_dict["fil_para_x"]:
-        hyperparams[70] = tflt("fil_para_x", 0.025, 0.2)
+        hyperparams[70] = tflt("fil_para_x", 0.030, 0.2)
     if params_dict["fil_para_y"]:
         hyperparams[71] = tflt("fil_para_y", 0.001, 0.1)
 

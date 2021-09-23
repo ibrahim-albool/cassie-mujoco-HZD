@@ -333,7 +333,7 @@ class CassieInitializer:
         env.override_s_slow_fast = True
         # env.fixing_height = 0.920
         #env.fixing_height = 0.981
-        self.inject_gains()
+        # self.inject_gains()
         self.reset_gains()
 
     def reset(self):
@@ -605,8 +605,7 @@ class CassieInitializer:
         env.task_prev = 2
 
         env.shift_time = 0.3
-        # env.shift_distance = 0.21505
-        # env.shift_distance = 0.38
+        # env.shift_distance = 0.317
         env.shift_distance = 0.0
         env.time_to_go_walking = 0.31
         env.standing_switch_time = env.time_to_go_walking - env.shift_time

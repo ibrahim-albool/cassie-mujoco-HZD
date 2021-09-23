@@ -221,7 +221,7 @@ class CassieTrajectory:
         env.dq_b = np.matmul(np.transpose(Rz), qvel[:3])
 
         # reference signals filter
-        env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, 0.005)
+        env.tg_velocity_x_fil = env.trajectory_utils.first_order_filter(env.tg_velocity_x_fil, env.v_x_desired, 0.01)
         env.lateral_move_fil = env.trajectory_utils.first_order_filter(env.lateral_move_fil, env.v_y_desired, 0.01)
 
         # filter the x, y, and z velocities
