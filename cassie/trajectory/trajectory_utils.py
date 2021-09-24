@@ -598,12 +598,12 @@ class TrajectoryUtils:
             env.ds_slow = self.dsslow_lookup[env.s_index]
             # print(indx)
             # env.s_slow = self.bezier(self.sslow_b, s)[0]
-            # self.sslow_lookup[indx] = env.s_slow
+            # self.sslow_lookup[env.s_index] = env.s_slow
             # env.ds_slow = self.dbezier(self.sslow_b, s)[0]
-            # self.dsslow_lookup[indx] = env.ds_slow
+            # self.dsslow_lookup[env.s_index] = env.ds_slow
             # self.lst.append(env.s)
-            # if indx == 700:
-            #     print(self.lst)
+            # if env.s_index == 700:
+            # #     print(self.lst)
             #     # print(self.sslow_lookup.tolist())
             #     # print(self.dsslow_lookup.tolist())
             #     while True:

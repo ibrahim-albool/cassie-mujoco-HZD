@@ -13,12 +13,12 @@ class CassieLowStepProcessor:
     def process_pd_gains(self, pd_gains):
         env = self.env
         # print(pd_gains.shape)
-        env.Kt = pd_gains[5:9] * env.Kt_max
+        env.Kt = pd_gains[5:11] * env.Kt_max
         env.D = pd_gains[:5] * env.D_max
         env.P = env.P_init
         # env.P = np.array([1100, 1000, 1300., 1600., 0])
         if env.robot_is_initializing:
-            env.Kt = np.array([1500, 25, -1000, -25])
+            env.Kt = np.array([1500, 25, -1000, -25, 2500, 5])
             env.Kfp = np.array([0, 0, 0, 0])
             env.D = np.array([4., 4., 10., 90., 50.])
             env.P = np.array([400, 200, 200, 550., 200.])

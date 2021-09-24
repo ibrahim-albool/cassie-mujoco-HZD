@@ -17,8 +17,8 @@ class CassieHZD:
             sw_abduction = 5
 
         # Kiy = env.smo[0]
-        # Kpy = 0.5
-        # Kdy = 0.03
+        Kpy = 0.4
+        Kdy = 0.03
         # Kiy = 0.05
         # Kpy = 0.45
         # Kdy = 0.45
@@ -39,7 +39,7 @@ class CassieHZD:
             # Kpy, Kdy, Kiy = 0.4, 0.6, 0.4
         #     # Kpy = 0.7
         #     # Kdy = 0.03
-        Kiy = 0.00
+        Kiy = 0.20
         #     # Kiy = 0.1
         # Kpy, Kdy, Kiy = 0., 0., 0.
 
@@ -174,14 +174,14 @@ class CassieHZD:
 
     def torso_orient_controller(self):
         env = self.env
-        Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
+        Kproll, Kdroll, Kppitch, Kdpitch, Kpyaw, Kdyaw = env.Kt
 
         # Kppitch = -400.
         # Kdpitch = -10.0
         # Kppitch, Kdpitch = -1551.2055158615112, -11.20060533285141
+        # Kpyaw = 2500.
+        # Kdyaw = 5.0
 
-        Kpyaw = 2500.
-        Kdyaw = 5.0
         env.u_st_hroll = Kproll * (env.phi - env.phi_desired) + Kdroll * (env.sim.qvel()[3] - env.phi_rate_desired)
         env.u_st_hpitch = Kppitch * (env.theta - env.theta_desired) + Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
         env.u_st_hyaw = Kpyaw * (env.psi) + Kdyaw * (env.sim.qvel()[5])
@@ -270,7 +270,7 @@ class CassieHZD:
         env.u.rightLeg.motorPd.pTarget[2] = qthigh_d_R
         env.u.leftLeg.motorPd.pTarget[2] = qthigh_d_L
 
-        Kproll, Kdroll, Kppitch, Kdpitch = env.Kt
+        Kproll, Kdroll, Kppitch, Kdpitch, _, _ = env.Kt
 
         # env.u_st_hpitch = Kppitch * (env.theta - env.theta_desired) + Kdpitch * (env.sim.qvel()[4] - env.theta_rate_desired)
 
@@ -311,7 +311,7 @@ class CassieHZD:
             # fixing_z = False
             # release_x_fix = False
             fixing_x = False
-            fixing_y = True
+            fixing_y = False
             fixing_z = False
             release_x_fix = False
             # env.s = 0.
@@ -389,28 +389,67 @@ class CassieHZD:
 
         env.Kix = Ki
 
-
-        # if env.time>1250:
-        # if env.tg_velocity_x_fil > 0.7:
-        #     Ki = 0.2
-        #     env.long_lambda = 0.9
-        #     Kp = 0.25
-        #     Kd = 0.04
+        # Ki = 0.0
+        # env.long_lambda = 3.0
+        # Kp = 0.3
+        # Kd = 0.04
         #
+        # if env.time > 700:
+        #     env.fil_para_x = 0.04
+        #     Kp = 0.0
+        #     Ki = 1.20
+        #     Kd = 1.2
+        #     env.long_lambda = 1.8
+        #     # Kp = 0.30
+        #     # Ki = 0.23
+        #     # Kd = 0.13
+        #     # env.long_lambda = 1.8
+        # # if env.time > 1000:
+        # #     env.fil_para_x = 0.025
+        # #     Kp = 0.20
+        # #     Ki = 0.23
+        # #     Kd = 0.08
+        # #     env.long_lambda = 3.0
+
+
+
+        # env.long_Ks = 0.23
+        # if env.time > 770:
+        # env.long_Ks = 0.35 @ filter = 0.2
+        # env.long_Ks = 0.28
+        # Ki = 0.2
+        # env.long_lambda = 3.0
+        # env.long_lambda = 2.0
+        # Kp = 0.2
+        # Kd = 0.04
+
+        # if env.time > 750:
+        #     # if env.tg_velocity_x_fil > 0.7:
+        #     Ki = 0.0
+        #     env.long_lambda = 3.0
+        #     Kp = 0.10
+        #     Kd = 0.04
+        # if env.time > 800:
+        #     Ki = 0.2
+        #     env.long_lambda = 3.0
+        #     Kp = 0.3
+        #     Kd = 0.04
         # if env.tg_velocity_x_fil < 0.1 and env.time > 2500:
         #     Ki = 0.2
         #     env.long_lambda = 0.5
         #     Kp = 0.2
         #     Kd = 0.06
         # if env.time > 2812:
-        #     Ki = 0.2
-        #     env.long_lambda = 1.2
+        # Ki = 0.3
+        # env.long_lambda = 1.2
         #     Kp = 0.25
         #     Kd = 0.04
 
-        env.long_Ks = 0.23
+        # env.long_Ks = 0.23
         env.long_omega = 0.1
         env.long_beta = 1.5
+
+        # e_integral = np.clip(e, -0.2, 0.2)
 
         env.long_s_dot = -env.long_s * env.long_beta + Kp * e + Kd * e_dot + Ki * self.integrator_x_2(e)
         env.long_tanh_term = env.long_Ks * np.tanh(env.long_s_dot/env.long_omega)

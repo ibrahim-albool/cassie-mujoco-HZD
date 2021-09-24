@@ -606,7 +606,7 @@ def objective(args, trial):
     while itr < 10:
         kl, a_loss, c_loss, steps = algo.do_iteration_optuna(hyperparams, args.sample, args.traj_len, args.epochs,
                                                              batch_size=args.batch_size, kl_thresh=args.kl)
-        eval_reward = eval_policy_optuna(hyperparams, algo.actor, env, episodes=5, max_traj_len=args.traj_len, verbose=False,
+        eval_reward = eval_policy_optuna(hyperparams, algo.actor, env, episodes=3, max_traj_len=args.traj_len, verbose=False,
                                   visualize=False)
 
         timesteps += steps

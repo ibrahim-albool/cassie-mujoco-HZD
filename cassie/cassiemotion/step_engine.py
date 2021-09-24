@@ -91,16 +91,16 @@ class CassieControlEngine:
             # env.v_x_desired = np.random.uniform(-0.2, 0.7)
             # print(env.v_x_desired)
 
-        # if env.time == 1500:
-        #     env.v_x_desired = 0.6
-        #
-        # if env.time == 2500:
-        #     env.v_x_desired = 0.8
-        #
-        #
-        if env.time == 3750:
+        if env.time == 2500:
+            env.v_x_desired = 0.6
+
+        if env.time == 5000:
+            env.v_x_desired = 0.8
+
+
+        if env.time == 7500:
             # env.v_x_desired = 0.6
-            env.v_x_desired = 0.0
+            env.v_x_desired = 0.5
         #
         # if env.time == 5000:
         #     env.v_x_desired = 0.3
@@ -171,7 +171,7 @@ class CassieControlEngine:
                not (np.abs(env.phi) < 0.5) or \
                not (np.abs(env.theta) < 0.5) or \
                not (env.steps_counter < 10000) or \
-               not (env.time < 2500) # episode time 30 sec
+               not (env.time < 8750) # episode time 30 sec
                # not (env.time < 8750) # episode time 30 sec
 
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
@@ -221,20 +221,20 @@ class CassieControlEngine:
         #         if Ks > env.min_max_Ks[1]:
         #             env.min_max_Ks[1] = Ks
 
-        # if done:
-        #     # import matplotlib.pyplot as plt
-        #     # plt.plot(np.arange(len(env.long_list)) / 2000., env.long_list)
-        #     # plt.show()
-        #
-        #     # print("min_max_kpx " + str(env.min_max_kpx))
-        #     # print("min_max_kdx " + str(env.min_max_kdx))
-        #     # print("min_max_beta " + str(env.min_max_beta))
-        #     # print("min_max_omega " + str(env.min_max_omega))
-        #     # print("min_max_lambda_ " + str(env.min_max_lambda_))
-        #     # print("min_max_Ks " + str(env.min_max_Ks))
-        #     # env.state_plotter.plot_torso_controller_outputs()
-        #     # env.state_plotter.plot_long_2_SMC_Vars()
-        #     env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=False)
+        if done:
+            # import matplotlib.pyplot as plt
+            # plt.plot(np.arange(len(env.long_list)) / 2000., env.long_list)
+            # plt.show()
+
+            # print("min_max_kpx " + str(env.min_max_kpx))
+            # print("min_max_kdx " + str(env.min_max_kdx))
+            # print("min_max_beta " + str(env.min_max_beta))
+            # print("min_max_omega " + str(env.min_max_omega))
+            # print("min_max_lambda_ " + str(env.min_max_lambda_))
+            # print("min_max_Ks " + str(env.min_max_Ks))
+            # env.state_plotter.plot_torso_controller_outputs()
+            # env.state_plotter.plot_long_2_SMC_Vars()
+            env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=True)
 
         # if done:
         #     print("done")
@@ -254,18 +254,18 @@ class CassieControlEngine:
 
         # if done or (env.counter == 0 and env.prev_counter == env.step_length - 1) or \
         #         (env.counter == env.step_length - 1 and env.prev_counter == env.step_length - 1):
-        # if done:# or (np.abs(env.s - 1.0) < 0.01):
+        # if done or (np.abs(env.s - 1.0) < 0.01) and env.time> 3750:
         #     # env.state_plotter.plot_rewards()
         #     # env.state_plotter.plot_robot_hzd_velocity_control()
-        #     env.state_plotter.plot_robot_height()
+        #     # env.state_plotter.plot_robot_height()
         #
-        #     # env.state_plotter.plot_trajectories(plot_sw=True,
-        #     #                                      plot_st=False,
-        #     #                                      plot_orient=False,
-        #     #                                      plot_cycles=False,
-        #     #                                      plot_roll=False, plot_yaw=False,
-        #     #                                      plot_pitch=False, plot_knee=True)
-        # env.state_plotter.capture_sample_for_plotting(include_stance=False, include_swing=False,
+        #     env.state_plotter.plot_trajectories(plot_sw=True,
+        #                                          plot_st=True,
+        #                                          plot_orient=False,
+        #                                          plot_cycles=False,
+        #                                          plot_roll=False, plot_yaw=False,
+        #                                          plot_pitch=True, plot_knee=False)
+        # env.state_plotter.capture_sample_for_plotting(include_stance=True, include_swing=True,
         #                                                include_orientation=False)
         # env.prev_counter = env.counter
 

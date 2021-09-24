@@ -396,7 +396,7 @@ class CassieStatePlotter:
             plt.figure('Longitudinal Torso Velocity')
             a, = plt.plot(x, env.x_des_fltr, label='Desired Velocity')
             b, = plt.plot(x, env.x_vel_fltr, label='Filtered Velocity')
-            c, = plt.plot(x, env.x_vel, label='Velocity')
+            # c, = plt.plot(x, env.x_vel, label='Velocity')
             # plt.legend(handles=[a, b, c])
             plt.legend(handles=[a, b])
         if lateral:

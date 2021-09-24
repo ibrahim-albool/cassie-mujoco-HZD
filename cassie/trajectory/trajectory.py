@@ -239,10 +239,10 @@ class CassieTrajectory:
         # print(env.fil_para_x)
 
 
-        # env.x_vel_fltr.append(env.dqx_b_fil)
-        # env.x_des_fltr.append(env.tg_velocity_x_fil)
-        # env.y_vel_fltr.append(env.dqy_b_fil)
-        # env.y_des_fltr.append(env.lateral_move_fil)
+        env.x_vel_fltr.append(env.dqx_b_fil)
+        env.x_des_fltr.append(env.tg_velocity_x_fil)
+        env.y_vel_fltr.append(env.dqy_b_fil)
+        env.y_des_fltr.append(env.lateral_move_fil)
 
 
 
