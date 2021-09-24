@@ -172,7 +172,7 @@ class CassieInitializer:
 
 
         env.fil_para_x = 0.08
-        env.fil_para_y = 0.04
+        env.fil_para_y = 0.08
         # env.fil_para_y = 0.015
 
         env.fil_para_y_2 = 0.9
@@ -659,10 +659,16 @@ class CassieInitializer:
 
         # for 2-SMC long debugging and observation
         env.long_s_list = []
-        env.long_s_dot_list = []
-        env.long_tanh_term_list = []
         env.long_e_list = []
         env.long_e_dot_list = []
+        env.long_integral_term_list = []
+        env.long_s_dot_list = []
+        env.long_s_term_list = []
+        env.long_e_term_list = []
+        env.long_e_dot_term_list = []
+        env.long_integral_term_ki_list = []
+        env.u_sw_list = []
+
         env.delta_sw_hpitch_list = []
         env.delta_sw_dhpitch_list = []
         env.vis_counter = 0

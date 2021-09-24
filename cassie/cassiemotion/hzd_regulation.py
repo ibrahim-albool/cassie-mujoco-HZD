@@ -17,8 +17,10 @@ class CassieHZD:
             sw_abduction = 5
 
         # Kiy = env.smo[0]
-        Kpy = 0.4
-        Kdy = 0.03
+        Kpy = 0.6
+        Kdy = 0.09
+        # Kpy = 0.5
+        # Kdy = 0.03
         # Kiy = 0.05
         # Kpy = 0.45
         # Kdy = 0.45
@@ -39,13 +41,13 @@ class CassieHZD:
             # Kpy, Kdy, Kiy = 0.4, 0.6, 0.4
         #     # Kpy = 0.7
         #     # Kdy = 0.03
-        Kiy = 0.20
+        Kiy = 0.0
         #     # Kiy = 0.1
         # Kpy, Kdy, Kiy = 0., 0., 0.
 
 
         # foot placement in frontal plane + add roll angle in outputs
-        lateral_ftpl = Kpy * (env.dqy_b_fil - env.lateral_move_fil) + Kdy * (env.dqy_b_fil - env.v_final_avgy) #+ Kiy * self.integrator_y_2(env.dqy_b_fil - env.lateral_move_fil)
+        lateral_ftpl = Kpy * (env.dqy_b_fil - env.lateral_move_fil) + Kdy * (env.dqy_b_fil - env.v_final_avgy) + Kiy * self.integrator_y_2(env.dqy_b_fil - env.lateral_move_fil)
 
         env.delta_sw_hroll = lateral_ftpl * env.s_slow
         env.delta_sw_dhroll = lateral_ftpl * env.ds_slow
@@ -139,8 +141,8 @@ class CassieHZD:
 
         # print("Kpx,Kdx,beta,omega,lambda,Ks= " + str([Kpx, Kdx]) + str([env.long_beta, env.long_omega, env.long_lambda, env.long_Ks]))
         # if env.time > 1051:
-        # print("t, Kpx, Kix, Kdx,lambda= " + str(
-        #         [env.time / 250., Kpx, env.Kix, Kdx, env.long_lambda]))
+        # print("t, Kpx, Kix, Kdx,lambda, Ks= " + str(
+        #         [env.time / 250., Kpx, env.Kix, Kdx, env.long_lambda, env.long_Ks]))
 
 
 
@@ -457,10 +459,16 @@ class CassieHZD:
 
         # capture the 2-SMC readings
         # env.long_s_list.append(env.long_s)
-        # env.long_s_dot_list.append(u_sw)
-        # env.long_tanh_term_list.append(env.long_tanh_term)
         # env.long_e_list.append(e)
         # env.long_e_dot_list.append(e_dot)
+        # env.long_integral_term_list.append(integral_term)
+        # env.long_s_dot_list.append(env.long_s_dot)
+        # env.long_s_term_list.append(-env.long_beta * env.long_s)
+        # env.long_e_term_list.append(prop_term)
+        # env.long_e_dot_term_list.append(deriv_term)
+        # env.long_integral_term_ki_list.append(Ki * integral_term)
+        # env.u_sw_list.append(u_sw)
+
 
         # ---------------------------------
 
