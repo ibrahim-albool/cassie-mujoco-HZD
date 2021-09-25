@@ -17,8 +17,8 @@ class CassieHZD:
             sw_abduction = 5
 
         # Kiy = env.smo[0]
-        Kpy = 0.6
-        Kdy = 0.09
+        # Kpy = 0.6
+        # Kdy = 0.09
         # Kpy = 0.5
         # Kdy = 0.03
         # Kiy = 0.05

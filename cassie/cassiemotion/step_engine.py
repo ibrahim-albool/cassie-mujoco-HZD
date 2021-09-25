@@ -221,20 +221,20 @@ class CassieControlEngine:
         #         if Ks > env.min_max_Ks[1]:
         #             env.min_max_Ks[1] = Ks
 
-        if done:
-            # import matplotlib.pyplot as plt
-            # plt.plot(np.arange(len(env.long_list)) / 2000., env.long_list)
-            # plt.show()
-
-            # print("min_max_kpx " + str(env.min_max_kpx))
-            # print("min_max_kdx " + str(env.min_max_kdx))
-            # print("min_max_beta " + str(env.min_max_beta))
-            # print("min_max_omega " + str(env.min_max_omega))
-            # print("min_max_lambda_ " + str(env.min_max_lambda_))
-            # print("min_max_Ks " + str(env.min_max_Ks))
-            # env.state_plotter.plot_torso_controller_outputs()
-            # env.state_plotter.plot_long_2_SMC_Vars()
-            env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=True)
+        # if done:
+        #     # import matplotlib.pyplot as plt
+        #     # plt.plot(np.arange(len(env.long_list)) / 2000., env.long_list)
+        #     # plt.show()
+        #
+        #     # print("min_max_kpx " + str(env.min_max_kpx))
+        #     # print("min_max_kdx " + str(env.min_max_kdx))
+        #     # print("min_max_beta " + str(env.min_max_beta))
+        #     # print("min_max_omega " + str(env.min_max_omega))
+        #     # print("min_max_lambda_ " + str(env.min_max_lambda_))
+        #     # print("min_max_Ks " + str(env.min_max_Ks))
+        #     # env.state_plotter.plot_torso_controller_outputs()
+        #     # env.state_plotter.plot_long_2_SMC_Vars()
+        #     env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=True)
 
         # if done:
         #     print("done")
