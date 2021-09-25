@@ -81,74 +81,12 @@ class CassieControlEngine:
             env.u.leftLeg.motorPd.pTarget[0] = qpos[0]
             env.robot_is_initializing = False
 
-        if env.time == 700:
-            # print(env.s)
-            # env.v_x_desired = 0.8
-            # a = np.random.uniform(0., 1.)
-            # if a > 0.5:
-            env.v_x_desired = 0.3
-            # else:
-            # env.v_x_desired = np.random.uniform(-0.2, 0.7)
-            # print(env.v_x_desired)
 
-        if env.time == 2500:
-            env.v_x_desired = 0.6
-
-        if env.time == 5000:
-            env.v_x_desired = 0.8
-
-
-        if env.time == 7500:
-            # env.v_x_desired = 0.6
-            env.v_x_desired = 0.5
-        #
-        # if env.time == 5000:
-        #     env.v_x_desired = 0.3
-        #
-        # if env.time == 6250:
-        #     env.v_x_desired = 0.0
-        #
-        # if env.time == 7500:
-        #     env.v_x_desired = -0.2
-
-        # if env.time > 1250 and env.s > 0.99:
-        #     print(env.s)
-        #     print("now")
-        #     print(env.sim.qpos())
-        #     print(env.sim.qvel())
-        #     while True:
-        #         pass
-        # if env.time == 1250:
-        #     # a = np.random.uniform(0., 1.0)
-        #     # if a >= 0.5:
-        #     env.v_x_desired = 0.8
-        #     # else:
-        #     #     env.v_x_desired = 0.
-        #     # env.v_x_desired = np.random.uniform(0., 0.3)
-        #     # print(env.v_x_desired)
-        # if env.time == 2750:
-        #     env.v_x_desired = 0.0
-        # if env.time == 3774:
-        #     env.v_x_desired = 0.8
+        env.trajectory_utils.apply_logitudinal_desired_curve()
 
 
 
-        # print(env.sim.get_geom_friction())
-        # if env.time == 500:
-        #     env.v_x_desired = 0.5
-        # if env.time == 2000:
-        #     env.v_x_desired = 0.2
-        # if env.time == 3500:
-        #     env.v_x_desired = 0.5
-        # if env.time == 5000:
-        #     env.v_x_desired = 0.75
-        # if env.time == 6500:
-        #     env.v_x_desired = 1.00
-        # if env.time == 8000:
-        #     env.v_x_desired = 0.5
-        # if env.time == 9500:
-        #     env.v_x_desired = 0.0
-        # 11000
+
 
         # if env.time >= 3750 and env.time <= 3775:
         #     print('Applying Force')
@@ -171,7 +109,7 @@ class CassieControlEngine:
                not (np.abs(env.phi) < 0.5) or \
                not (np.abs(env.theta) < 0.5) or \
                not (env.steps_counter < 10000) or \
-               not (env.time < 8750) # episode time 30 sec
+               not (env.time < env.termination_time_raw) # episode time 30 sec
                # not (env.time < 8750) # episode time 30 sec
 
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))

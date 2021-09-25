@@ -463,7 +463,6 @@ class CassieRewardProcessor:
 
         # print("r,s : " + str(reward) + ", " + str(np.sum(reward)))
         # print("fv,fe : " + str(env.v_x_avg) + ", " + str(forward_diff))
-        env.reward_list.append(reward)
 
         COM_reward = 0.
         # if r>distance:

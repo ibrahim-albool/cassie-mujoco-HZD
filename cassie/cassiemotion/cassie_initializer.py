@@ -679,6 +679,15 @@ class CassieInitializer:
         # zi = signal.lfilter_zi(env.b_x, env.a_x)
         # env.z_x = zi * 0
 
+        env.desired_long_times_lst = [3.0, 8., 12., 17., 22., 27., 32., 37., 42.]
+        env.desired_long_speeds_lst = [-0.1, -0.3, 0.0, 0.3, 0.6, 0.8, 0.5, 0.2, 0.]
+        env.termination_time = 47.
+
+        env.termination_time_raw = env.termination_time * 250
+        env.desired_long_times_raw_lst = (np.array(env.desired_long_times_lst) * 250).tolist()
+
+
+
         return env.control_engine.get_full_state()
 
     def reset_gains(self):

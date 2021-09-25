@@ -772,13 +772,10 @@ class TrajectoryUtils:
 
     def calc_s_LR(self):
         env = self.env
-
         s_L = (-env.cassie_state.leftFoot.heelForce[2] - env.stance_thre_lb) / (env.stance_thre_ub - env.stance_thre_lb)
         s_R = (-env.cassie_state.rightFoot.heelForce[2] - env.stance_thre_lb) / (env.stance_thre_ub - env.stance_thre_lb)
         env.s_L = np.median([0, 1, s_L])
         env.s_R = np.median([0, 1, s_R])
-        env.knee_joint_list.append(env.s_L)
-        env.qsL_1.append(env.s_R)
 
     def clamp(self, a, lim1, lim2):
         # CLAMP Clamp value between two bounds.
@@ -808,3 +805,10 @@ class TrajectoryUtils:
         taws_dot *= np.array([1.0, 5, 10.0, 10.0, 5.0, 1.0]) #* 2.5
         env.taws = taws
         env.taws_dot = taws_dot
+
+    def apply_logitudinal_desired_curve(self):
+        env = self.env
+        if len(env.desired_long_speeds_lst) > 0:
+            if env.time >= env.desired_long_times_raw_lst[0]:
+                env.v_x_desired = env.desired_long_speeds_lst.pop(0)
+                env.desired_long_times_raw_lst.pop(0)
