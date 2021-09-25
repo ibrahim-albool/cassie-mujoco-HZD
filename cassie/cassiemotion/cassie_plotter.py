@@ -389,7 +389,7 @@ class CassieStatePlotter:
 
         plt.show()
 
-    def plot_torso_velocities(self, longitudinal=True, lateral=True):
+    def plot_torso_velocities(self, longitudinal=True, lateral=True, print_to_file=False):
         env = self.env
         if longitudinal:
             x = np.arange(len(env.x_vel_fltr)) / 250.
@@ -408,6 +408,14 @@ class CassieStatePlotter:
             plt.plot(x, env.y_vel_fltr)
             # plt.plot(x, env.y_vel)
             # plt.plot(x, env.y_vel_2)
+        if print_to_file:
+            output_file = open("output_spd_file.csv", "w")
+            output_file.write("des_x,x,des_y,y\n")
+            for i in range(len(env.x_des_fltr)):
+                output_file.write(
+                    str(env.x_des_fltr[i]) + "," + str(env.x_vel_fltr[i]) + "," + str(env.y_des_fltr[i]) + "," +
+                    str(env.y_vel_fltr[i]) + "\n")
+            output_file.close()
 
         if lateral or longitudinal:
             plt.show()

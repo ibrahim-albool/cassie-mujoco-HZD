@@ -74,9 +74,7 @@ class CassieControlEngine:
             env.ref_traj_st_leg[1] = -1.35336031
             env.u.leftLeg.motorPd.pTarget[3] = -1.37632633
             env.u.rightLeg.motorPd.pTarget[3] = -1.35336031
-            # env.u.rightLeg.motorPd.pTarget[2] = qpos[7]
-            # env.u.leftLeg.motorPd.pTarget[2] = qpos[2]
-            env.ref_traj_sw_leg[2] = qpos[2] # env.u.leftLeg.motorPd.pTarget[2] - 0.1
+            env.ref_traj_sw_leg[2] = qpos[2]
             env.ref_traj_sw_leg[0] = qpos[0]
             env.u.leftLeg.motorPd.pTarget[0] = qpos[0]
             env.robot_is_initializing = False
@@ -106,11 +104,11 @@ class CassieControlEngine:
         # Early termination
         done = not (height > 0.75 and height < 1.1) or \
                not (foot_distance > 0.05) or \
+               not (np.abs(env.psi) < 0.5) or \
                not (np.abs(env.phi) < 0.5) or \
                not (np.abs(env.theta) < 0.5) or \
                not (env.steps_counter < 10000) or \
-               not (env.time < env.termination_time_raw) # episode time 30 sec
-               # not (env.time < 8750) # episode time 30 sec
+               not (env.time < env.termination_time_raw)
 
         # print("height, foot_distance, psi, phi, theta, steps_counter:" + str([height,foot_distance, env.psi, env.phi, env.theta, env.steps_counter]))
 
@@ -172,7 +170,7 @@ class CassieControlEngine:
         #     # print("min_max_Ks " + str(env.min_max_Ks))
         #     # env.state_plotter.plot_torso_controller_outputs()
         #     # env.state_plotter.plot_long_2_SMC_Vars()
-        #     env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=True)
+        #     env.state_plotter.plot_torso_velocities(longitudinal=True, lateral=True, print_to_file=True)
 
         # if done:
         #     print("done")
