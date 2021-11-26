@@ -1,11 +1,9 @@
-from .cassiemujoco import CassieSim, CassieVis
 from .cassiemotion import CassieControlEngine
 import numpy as np
 
 
 class CassieEnv:
     def __init__(self, dynamics_randomization=False):
-        # self.sim = CassieSim("./cassie/cassiemujoco/cassie.xml")
         self.vis = None
         self.control_engine = CassieControlEngine(self, dynamics_randomization)
 
