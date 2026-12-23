@@ -16,7 +16,7 @@ This project makes the two-legged robot Cassie walk at a commanded speed and rec
   <img src="media/speed_tracking.png" alt="Commanded and measured forward speed over 47 seconds" width="700">
 </p>
 
-**Push recovery.** A force of 40 N hits the torso for 150 ms. The robot is pushed backward while walking at 0 and 0.8 m/s, and forward at 0 and 0.5 m/s. It stays up in all four tests and settles back to its speed within about five seconds.
+**Push recovery.** A force of 40 N hits the torso for 150 ms. It was tested in four cases. The robot is pushed backward while stepping in place and while walking at 0.8 m/s. It is pushed forward while stepping in place and while walking at 0.5 m/s. It stays up every time and settles back to its speed within about five seconds.
 
 <p align="center">
   <img src="media/cassie_push_recovery.gif" alt="Cassie recovering from a backward push and a forward push" width="786">
