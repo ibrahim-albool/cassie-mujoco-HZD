@@ -18,6 +18,8 @@
 #define CASSIEMUJOCO_H
 
 #include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "cassie_out_t.h"
 #include "cassie_in_t.h"
 #include "cassie_user_in_t.h"
@@ -34,11 +36,13 @@ typedef struct cassie_state cassie_state_t;
 extern "C" {
 #endif
 
+cassie_out_t cassie_sim_get_cassie_out(cassie_sim_t *c);
+
 // Pass a null-terminated string containing the path to the directory
 // containing cassie.xml, mjpro150/, mjkey.txt, etc. If NULL is
 // passed, the directory containing the current executable is used
 // instead. Returns true if loading was successful, false otherwise.
-bool cassie_mujoco_init(const char *basedir);
+bool cassie_mujoco_init(const char *modelfile);
 
 // Unloads the MuJoCo library and Cassie model. After calling this
 // function, cassie_mujoco_init can be called again.
@@ -49,10 +53,18 @@ void cassie_cleanup(void);
  * Cassie simulator functions
  ******************************************************************************/
 
+// Reloads the xml file used for the cassie mujoco model. Overwrites the 
+// previously used model. Returns whether successful or not. This is used for overwriting
+// the global mjModel that all new cassie sim objects will use by default (reinit set to false)
+bool cassie_reload_xml(const char *modelfile);
+
 // Creates an instance of the Cassie simulator. If called before
 // cassie_mujoco_init, cassie_mujoco_init is called with the parameter
-// NULL.
-cassie_sim_t *cassie_sim_init(void);
+// NULL. The "reinit" arg allows for the created cassie sim object to use a 
+// different mjModel than the global one loaded by cassie_mujoco_init. If reinit
+// is true, then a new mjModel is made using the inputted "modelfile" arg. Note that
+// in this case the global "initial_model" that is used by default is not changed.
+cassie_sim_t *cassie_sim_init(const char *modelfile, bool reinit);
 
 // Creates an instance of the Cassie simulator with the same state as
 // an existing instance.
@@ -78,6 +90,8 @@ void cassie_sim_step(cassie_sim_t *sim, cassie_out_t *y, const cassie_user_in_t 
 // estimator output. Only one cassie_sim_step_* function should be
 // called on a given Cassie simulator instance.
 void cassie_sim_step_pd(cassie_sim_t *sim, state_out_t *y, const pd_in_t *u);
+
+void cassie_sim_step_w_state_out(cassie_sim_t *sim, state_out_t *y, const cassie_user_in_t *u);
 
 // Returns a read-write pointer to the simulator time.
 double *cassie_sim_time(cassie_sim_t *sim);
@@ -157,6 +171,8 @@ double *cassie_sim_qpos(cassie_sim_t *sim);
 // [31] Right foot            (Motor [9], Joint [5])
 double *cassie_sim_qvel(cassie_sim_t *sim);
 
+double *cassie_sim_qacc(cassie_sim_t *c);
+
 // Returns the mjModel* used by the simulator
 void *cassie_sim_mjmodel(cassie_sim_t *sim);
 
@@ -174,12 +190,18 @@ bool cassie_sim_check_self_collision(const cassie_sim_t *sim);
 // Returns the contact forces on the left and right feet
 // cfrc[0-2]:  Contact force acting on the left foot, in world coordinates
 // cfrc[3-5]:  Currently zero, reserved for torque acting on the left foot
-// cfrc[6-8]:  Contact force acting on the right foot, in world coordinates
+// cfrc[6-8]:  Contact force acting on the left foot, in world coordinates
 // cfrc[9-11]: Currently zero, reserved for torque acting on the right foot
 void cassie_sim_foot_forces(const cassie_sim_t *c, double cfrc[12]);
 
+// Returns CoM velocities of the feet. Returns 12 long array, with 6 values for
+// each foot (left then right) in order of 3D rotation and then 3D translation
+void cassie_sim_foot_velocities(const cassie_sim_t *c, double cvel[12]);
+
+void cassie_sim_body_velocities(const cassie_sim_t *c, double cvel[6], const char* name);
+
 // Applies an external force to a specified body.
-void cassie_sim_apply_force(cassie_sim_t *sim, double xfrc[6], int body);
+void cassie_sim_apply_force(cassie_sim_t *sim, double xfrc[6], const char* name);
 
 // Sets all external forces to zero.
 void cassie_sim_clear_forces(cassie_sim_t *sim);
@@ -195,6 +217,38 @@ void cassie_sim_release(cassie_sim_t *sim);
 // to enable the motors, which is the default state.
 void cassie_sim_radio(cassie_sim_t *sim, double channels[16]);
 
+// Does a "full reset", i.e. sets qpos to a starting position and zeros
+// out all other data used for computation (like velocities, accelerations, forces)
+void cassie_sim_full_reset(cassie_sim_t *sim);
+
+double* cassie_sim_xpos(cassie_sim_t *c, const char* name);
+
+double* cassie_sim_xquat(cassie_sim_t *c, const char* name);
+
+void cassie_sim_foot_orient(const cassie_sim_t *c, double corient[4]);
+
+void cassie_sim_set_geom_name_quat(cassie_sim_t *c, const char* name, double *quat);
+
+void cassie_sim_set_geom_name_friction(cassie_sim_t *c, const char* name, double *fric);
+
+void cassie_sim_set_body_name_mass(cassie_sim_t *c, const char* name, double mass);
+
+int cassie_sim_get_hfield_nrow(cassie_sim_t *c);
+
+int cassie_sim_get_hfield_ncol(cassie_sim_t *c);
+
+int cassie_sim_get_nhfielddata(cassie_sim_t *c);
+
+double* cassie_sim_get_hfield_size(cassie_sim_t *c);
+
+void cassie_sim_set_hfield_size(cassie_sim_t *c, double* size);
+
+float* cassie_sim_hfielddata(cassie_sim_t *c);
+
+void cassie_sim_set_hfielddata(cassie_sim_t *c, float* data);
+
+void cassie_vis_set_cam(cassie_vis_t* v, const char* body_name, double zoom, double azi, double elev);
+
 
 /*******************************************************************************
  * Cassie visualizer functions
@@ -203,7 +257,7 @@ void cassie_sim_radio(cassie_sim_t *sim, double channels[16]);
 // Creates an instance of the Cassie simulation visualizer. If called
 // before cassie_mujoco_init, cassie_mujoco_init is called with the
 // parameter NULL.
-cassie_vis_t *cassie_vis_init(void);
+cassie_vis_t *cassie_vis_init(cassie_sim_t *sim, const char* modelfile);
 
 // Closes the visualization window without freeing the instance. After
 // calling this, cassie_vis_draw can still be called, but the
@@ -219,6 +273,42 @@ bool cassie_vis_draw(cassie_vis_t *vis, cassie_sim_t *sim);
 // Returns true if the visualizer has been closed but not freed.
 bool cassie_vis_valid(cassie_vis_t *vis);
 
+// Returns value of vis->paused
+bool cassie_vis_paused(cassie_vis_t *vis);
+
+// Returns value of vis->slowmotion
+bool cassie_vis_slowmo(cassie_vis_t *vis);
+
+// add a spherical marker for visualization purposes into scene.
+void cassie_vis_add_marker(cassie_vis_t* v, double pos[3], double size[3], double rgba[4], double so3[9]);
+
+// remove a visualization marker
+void cassie_vis_remove_marker(cassie_vis_t* v, int id);
+
+// remove all visualization markers
+void cassie_vis_clear_markers(cassie_vis_t* v);
+
+// update existing marker
+void cassie_vis_update_marker_pos(cassie_vis_t* v, int id, double pos[3]);
+void cassie_vis_update_marker_size(cassie_vis_t* v, int id, double size[3]);
+void cassie_vis_update_marker_rgba(cassie_vis_t* v, int id, double rgba[4]);
+void cassie_vis_update_marker_orient(cassie_vis_t* v, int id, double so3[9]);
+
+// Apply inputted perturbation to any body in the vis's mjData
+void cassie_vis_apply_force(cassie_vis_t *vis, double xfrc[6], const char* name);
+
+// Does a "full reset", i.e. sets qpos to a starting position and zeros
+// out all other data used for computation (like velocities, accelerations, forces)
+void cassie_vis_full_reset(cassie_vis_t *sim);
+
+// initialize a video renderer
+void cassie_vis_init_recording(cassie_vis_t *sim, const char* videofile, int width, int height);
+
+//Record Current frame
+void cassie_vis_record_frame(cassie_vis_t *sim);
+
+// close a video renderer
+void cassie_vis_close_recording(cassie_vis_t *sim);
 
 /*******************************************************************************
  * Cassie simulation state functions
