@@ -70,8 +70,12 @@ These are preliminary results from 2021. Everything here is in simulation and ha
 
 ## Credits
 
-This work was done by [Ibrahim Albool](https://ibrahim-albool.github.io) in collaboration with Dr. Fares Abu-Dakka. It builds on:
+This project was done by [Ibrahim Albool](https://ibrahim-albool.github.io) and supervised by Dr. Fares Abu-Dakka. Many thanks to him for his guidance and help.
 
-- **Training code and Cassie interface.** J. Siekmann, S. Valluri, J. Dao, L. Bermillo, H. Duan, A. Fern and J. Hurst, [Learning Memory-Based Control for Human-Scale Bipedal Locomotion](https://arxiv.org/abs/2006.02402), RSS 2020. [Code](https://github.com/osudrl/RSS-2020-learning-memory-based-control).
-- **Reinforcement learning with hybrid zero dynamics.** G. A. Castillo, B. Weng, W. Zhang and A. Hereid, [Hybrid Zero Dynamics Inspired Feedback Control Policy Design for 3D Bipedal Locomotion using Reinforcement Learning](https://arxiv.org/abs/1910.01748), 2019.
-- **Simulator.** [cassie-mujoco-sim](https://github.com/osudrl/cassie-mujoco-sim), Oregon State University Dynamic Robotics Laboratory.
+- **Method.** The project started as a re-simulation of the paper below. The idea of shaping the gait with Bézier polynomials comes from it. This project adds a second-order sliding mode controller for the forward step.
+
+  G. A. Castillo, B. Weng, W. Zhang and A. Hereid, [Hybrid Zero Dynamics Inspired Feedback Control Policy Design for 3D Bipedal Locomotion using Reinforcement Learning](https://arxiv.org/abs/1910.01748), 2019.
+
+- **Code.** The code base is forked from the Oregon State University [RSS 2020 repository](https://github.com/osudrl/RSS-2020-learning-memory-based-control), which provides the PPO training code and the Cassie interface. The simulator is their [cassie-mujoco-sim](https://github.com/osudrl/cassie-mujoco-sim).
+
+  J. Siekmann, S. Valluri, J. Dao, L. Bermillo, H. Duan, A. Fern and J. Hurst, [Learning Memory-Based Control for Human-Scale Bipedal Locomotion](https://arxiv.org/abs/2006.02402), RSS 2020.
